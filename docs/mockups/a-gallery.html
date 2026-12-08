@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta A — galeria</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter Tight','sans-serif']},colors:{navy:'#0f3452',sky2:'#5cc3f0',teak:'#c29467'}}}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+<style>[x-cloak]{display:none}</style>
+<script>
+function gallery(){
+  const items=[
+    ['v022','Łódź motorowa — teak / black, klepka z ramką','klasyczne'],['v011','Kokpit z frezowanym logo lwa','logo'],
+    ['v015','Regal — teak z logo na platformie','logo'],['v012','Wzór karo, grey / black','nowoczesne'],
+    ['v019','Szara klepka na dziobie','klasyczne'],['v009','Rinker — platforma kąpielowa z logo','logo'],
+    ['v021','Konsola — grafika na burcie','nowoczesne'],['v017','Gold Lady — teak, kokpit','klasyczne'],
+    ['v023','Jacht żaglowy — pokład dziobowy','klasyczne'],['v018','Bowrider — szara klepka','klasyczne'],
+    ['v014','Wzór karo na stoliku','nowoczesne'],['v020','Jacht — pokład rufowy','klasyczne'],
+  ].map(([src,alt,cat])=>({src:`img/${src}.jpg`,alt,cat}));
+  const p=new URLSearchParams(location.search);
+  return {items, filter:'wszystkie', open: p.has('lb') ? 1 : null,
+    get list(){return this.filter==='wszystkie'?this.items:this.items.filter(i=>i.cat===this.filter)},
+    next(){this.open=(this.open+1)%this.list.length}, prev(){this.open=(this.open-1+this.list.length)%this.list.length}};
+}
+</script>
+</head>
+<body class="bg-[#f3f4f6] font-sans text-navy antialiased" x-data="gallery()"
+  @keydown.escape.window="open=null" @keydown.arrow-right.window="open!==null&&next()" @keydown.arrow-left.window="open!==null&&prev()">
+<div class="p-3">
+  <section class="relative h-[360px] rounded-[28px] overflow-hidden">
+    <img src="img/v019.jpg" class="absolute inset-0 w-full h-full object-cover" alt="">
+    <div class="absolute inset-0 bg-gradient-to-b from-navy/60 to-navy/70"></div>
+    <header class="relative flex items-center justify-between px-8 pt-6 text-white text-[13px]">
+      <nav class="flex gap-8"><a>Pokłady</a><a class="underline underline-offset-4">Galeria</a><a>Jak pracujemy</a><a>FAQ</a><a>Kontakt</a></nav>
+      <img src="img/logo.svg" class="h-9 brightness-0 invert" alt="Vendeck">
+      <div class="flex items-center gap-6"><span class="opacity-80">PL / <span class="opacity-50">EN</span></span><a>Katalog ↗</a><a>Skanowanie ↗</a><span class="w-10 h-10 rounded-full bg-white grid place-items-center text-navy">≡</span></div>
+    </header>
+    <div class="relative px-8 mt-16 flex items-end justify-between text-white">
+      <h1 class="text-[120px] font-medium leading-[.85] tracking-[-0.05em]">Galeria</h1>
+      <p class="max-w-xs text-white/80 text-sm mb-3">Realizacje pokładów Vendeck na łodziach motorowych i jachtach. Kliknij zdjęcie, by powiększyć — strzałki ← → przełączają, Esc zamyka.</p>
+    </div>
+  </section>
+
+  <div class="flex items-center justify-between px-5 py-8">
+    <div class="flex gap-2 text-sm" role="tablist">
+      <template x-for="f in ['wszystkie','klasyczne','nowoczesne','logo']">
+        <button role="tab" @click="filter=f" :aria-selected="filter===f"
+          :class="filter===f?'bg-navy text-white':'bg-white text-navy hover:bg-navy/5'"
+          class="px-5 py-2.5 rounded-full capitalize transition focus-visible:ring-2 focus-visible:ring-sky2 outline-none" x-text="f==='logo'?'Z logo':f"></button>
+      </template>
+    </div>
+    <span class="text-sm text-navy/50" x-text="list.length+' realizacji'"></span>
+  </div>
+
+  <div class="columns-4 gap-3 px-2">
+    <template x-for="(it,i) in list" :key="it.src">
+      <button @click="open=i" class="group relative block w-full mb-3 rounded-2xl overflow-hidden break-inside-avoid outline-none focus-visible:ring-4 focus-visible:ring-sky2">
+        <img :src="it.src" :alt="it.alt" class="w-full transition duration-500 group-hover:scale-105" :class="i%3==1?'aspect-[3/4] object-cover':''">
+        <span class="absolute inset-x-2 bottom-2 rounded-xl bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs text-left p-2.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition" x-text="it.alt"></span>
+      </button>
+    </template>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div x-cloak x-show="open!==null" x-transition.opacity class="fixed inset-0 z-50 bg-navy/95 backdrop-blur-sm flex flex-col" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between px-8 py-5 text-white text-sm">
+    <span x-text="(open+1)+' / '+list.length"></span>
+    <span class="text-white/50">← → nawigacja · Esc zamknij</span>
+    <button @click="open=null" class="w-11 h-11 rounded-full bg-white text-navy grid place-items-center" aria-label="Zamknij">✕</button>
+  </div>
+  <div class="flex-1 flex items-center justify-between gap-6 px-8 min-h-0">
+    <button @click="prev()" class="shrink-0 w-14 h-14 rounded-full border border-white/30 text-white text-2xl" aria-label="Poprzednie">‹</button>
+    <img :src="open!==null&&list[open].src" class="max-h-full max-w-full rounded-2xl object-contain" alt="">
+    <button @click="next()" class="shrink-0 w-14 h-14 rounded-full bg-white text-navy text-2xl" aria-label="Następne">›</button>
+  </div>
+  <p class="text-center text-white py-5" x-text="open!==null&&list[open].alt"></p>
+  <div class="flex justify-center gap-2 pb-6">
+    <template x-for="(it,i) in list"><img :src="it.src" @click="open=i" class="w-16 h-12 object-cover rounded-lg cursor-pointer transition" :class="i===open?'ring-2 ring-sky2 opacity-100':'opacity-40'"></template>
+  </div>
+</div>
+</body></html>

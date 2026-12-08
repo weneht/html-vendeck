@@ -1,0 +1,71 @@
+# Teksty interfejsu
+pl:
+  skip: Przejdź do treści
+  menuOpen: Otwórz menu
+  menuClose: Zamknij menu
+  mainNav: Menu główne
+  langSwitch: Zmiana języka
+  quote: Zapytaj o wycenę
+  filter: Filtr
+  sampleSoon: Zdjęcie próbki wkrótce
+  home: Start
+  breadcrumbs: Ścieżka nawigacji
+  all: Wszystkie
+  more: Pokaż więcej
+  close: Zamknij
+  prev: Poprzednie
+  next: Następne
+  galleryHint: "← → przełączanie · Esc zamyka"
+  enlarge: Powiększ zdjęcie
+  download: Pobierz PDF
+  order: Zamów
+  contact: Kontakt
+  production: Produkcja / Szablony
+  registration: Dane rejestrowe
+  social: Social media
+  nip: NIP
+  externalNote: otwiera products.vendeck.com
+  footerClaim: Pokłady z pianki do łodzi motorowych i jachtów — projekt, frezowanie CNC, montaż.
+  rights: Wszelkie prawa zastrzeżone.
+  notFoundTitle: Nie znaleziono strony
+  notFoundText: Ta strona nie istnieje albo zmieniła adres.
+  backHome: Wróć na stronę główną
+  offlineTitle: Jesteś offline
+  offlineText: Brak połączenia z internetem. Strony, które już odwiedziłeś, są dostępne offline.
+  colorsNote: Kliknij próbkę, aby ją powiększyć.
+  items: realizacji
+en:
+  skip: Skip to content
+  menuOpen: Open menu
+  menuClose: Close menu
+  mainNav: Main navigation
+  langSwitch: Change language
+  quote: Request a quote
+  filter: Filter
+  sampleSoon: Sample photo coming soon
+  home: Home
+  breadcrumbs: Breadcrumbs
+  all: All
+  more: Show more
+  close: Close
+  prev: Previous
+  next: Next
+  galleryHint: "← → navigate · Esc closes"
+  enlarge: Enlarge photo
+  download: Download PDF
+  order: Order
+  contact: Contact
+  production: Production / Templates
+  registration: Company details
+  social: Social media
+  nip: VAT ID (NIP)
+  externalNote: opens products.vendeck.com
+  footerClaim: Foam decking for motorboats and yachts — design, CNC milling, shipping.
+  rights: All rights reserved.
+  notFoundTitle: Page not found
+  notFoundText: This page does not exist or has moved.
+  backHome: Back to the home page
+  offlineTitle: You are offline
+  offlineText: No internet connection. Pages you have already visited are available offline.
+  colorsNote: Click a swatch to enlarge it.
+  items: projects

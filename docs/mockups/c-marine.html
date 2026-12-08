@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta C — Marine dark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],display:['Space Grotesk','sans-serif']},colors:{navy:'#0f3452',deep:'#071b2c',sky2:'#5cc3f0',teak:'#c29467'}}}}</script>
+</head>
+<body class="bg-deep font-sans text-white antialiased">
+<header class="fixed top-4 inset-x-0 z-10 max-w-[1320px] mx-auto flex items-center justify-between px-5 py-3 rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10">
+  <img src="img/logo.svg" class="h-8 brightness-0 invert" alt="Vendeck">
+  <nav class="flex gap-8 text-sm text-white/70"><a class="text-white">Pokłady</a><a>Kolory</a><a>Wzory</a><a>Galeria</a><a>Jak pracujemy</a><a>FAQ</a></nav>
+  <div class="flex items-center gap-4 text-sm"><kbd class="px-2 py-1 rounded-md border border-white/20 text-[11px] text-white/60">⌘K</kbd><span>PL</span><a class="px-4 py-2 rounded-xl bg-sky2 text-deep font-semibold">Wycena</a></div>
+</header>
+
+<section class="relative h-[820px] overflow-hidden">
+  <img src="img/v020.jpg" class="absolute inset-0 w-full h-full object-cover opacity-60" alt="">
+  <div class="absolute inset-0 bg-gradient-to-r from-deep via-deep/70 to-transparent"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-deep to-transparent"></div>
+  <div class="relative max-w-[1320px] mx-auto px-5 pt-52">
+    <span class="inline-flex items-center gap-2 text-xs tracking-[.3em] uppercase text-sky2"><span class="w-8 h-px bg-sky2"></span>Pianka na pokład</span>
+    <h1 class="font-display text-[104px] leading-[.95] tracking-[-0.03em] font-medium mt-6 max-w-4xl">Pokład gotowy na&nbsp;każdą&nbsp;falę.</h1>
+    <p class="mt-8 max-w-xl text-lg text-white/70">Ultralekkie, antypoślizgowe pokłady z nowozelandzkiej pianki polietylenowej. Projekt, frezowanie CNC i montaż — od szablonu do gotowej łodzi.</p>
+    <div class="flex gap-3 mt-10"><a class="px-7 py-4 rounded-xl bg-sky2 text-deep font-semibold">Zamów wycenę</a><a class="px-7 py-4 rounded-xl border border-white/20">Zobacz galerię →</a></div>
+  </div>
+  <div class="absolute bottom-10 inset-x-0 max-w-[1320px] mx-auto px-5 grid grid-cols-4 gap-px bg-white/10 rounded-2xl overflow-hidden">
+    <div class="bg-deep/80 backdrop-blur p-6"><div class="font-display text-4xl">5×</div><div class="text-sm text-white/60">lżejsza od teaku</div></div>
+    <div class="bg-deep/80 backdrop-blur p-6"><div class="font-display text-4xl">32</div><div class="text-sm text-white/60">połączenia kolorów</div></div>
+    <div class="bg-deep/80 backdrop-blur p-6"><div class="font-display text-4xl">3M</div><div class="text-sm text-white/60">klej fabrycznie naniesiony</div></div>
+    <div class="bg-deep/80 backdrop-blur p-6"><div class="font-display text-4xl">CNC</div><div class="text-sm text-white/60">dowolny wzór i logo</div></div>
+  </div>
+</section>
+
+<!-- color configurator teaser -->
+<section class="max-w-[1320px] mx-auto px-5 py-28 grid grid-cols-2 gap-16 items-center">
+  <div class="relative">
+    <img src="img/02_01.png" class="w-full aspect-square object-cover rounded-3xl">
+    <span class="absolute top-5 left-5 px-3 py-1.5 rounded-lg bg-deep/70 backdrop-blur text-sm">Winter grey (02) / Black (01)</span>
+  </div>
+  <div>
+    <span class="text-xs tracking-[.3em] uppercase text-sky2">Kolory</span>
+    <h2 class="font-display text-6xl font-medium tracking-tight mt-4">Dobierz górę<br>i&nbsp;kontrast.</h2>
+    <p class="text-white/60 mt-6 max-w-md">Pianka dwuwarstwowa: frezowanie odsłania dolny kolor, tworząc fugę i wzór. Wybierz połączenie i zobacz podgląd.</p>
+    <div class="grid grid-cols-6 gap-3 mt-10">
+      <img src="img/03_01.png" class="rounded-xl aspect-square object-cover">
+      <img src="img/02_01.png" class="rounded-xl aspect-square object-cover ring-2 ring-sky2 ring-offset-4 ring-offset-deep">
+      <img src="img/01_02.png" class="rounded-xl aspect-square object-cover">
+      <img src="img/24_01.png" class="rounded-xl aspect-square object-cover">
+      <img src="img/07_02.png" class="rounded-xl aspect-square object-cover">
+      <img src="img/01_05.png" class="rounded-xl aspect-square object-cover">
+    </div>
+    <p class="text-xs text-white/40 mt-4">← → zmiana koloru · Enter powiększenie</p>
+  </div>
+</section>
+
+<!-- gallery strip -->
+<section class="pb-28">
+  <div class="max-w-[1320px] mx-auto px-5 flex items-end justify-between mb-8"><h2 class="font-display text-5xl font-medium tracking-tight">Realizacje</h2><div class="flex gap-2 text-sm"><span class="px-4 py-2 rounded-full bg-white text-deep">Wszystkie</span><span class="px-4 py-2 rounded-full border border-white/20">Klasyczne</span><span class="px-4 py-2 rounded-full border border-white/20">Nowoczesne</span><span class="px-4 py-2 rounded-full border border-white/20">Z logo</span></div></div>
+  <div class="flex gap-4 pl-[max(20px,calc((100vw-1320px)/2+20px))] overflow-hidden">
+    <img src="img/v015.jpg" class="h-[380px] w-[300px] object-cover rounded-2xl shrink-0">
+    <img src="img/v012.jpg" class="h-[380px] w-[520px] object-cover rounded-2xl shrink-0">
+    <img src="img/v011.jpg" class="h-[380px] w-[300px] object-cover rounded-2xl shrink-0">
+    <img src="img/v017.jpg" class="h-[380px] w-[520px] object-cover rounded-2xl shrink-0">
+  </div>
+</section>
+</body></html>

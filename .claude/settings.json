@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "~/work/vendeck",
+      "~/dev/django/fabostore"
+    ],
+    "allow": [
+      "Read(**)",
+      "Read(~/work/vendeck/**)",
+      "Read(~/dev/django/fabostore/**)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(git status)",
+      "Bash(git diff:*)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Bash(npm run deploy)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}

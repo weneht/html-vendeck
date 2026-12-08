@@ -1,0 +1,46 @@
+---
+key: contact
+title: Contact
+seoTitle: Contact — foam boat decking | VENDECK
+heading: Contact us
+description: Contact VENDECK — custom-fit foam boat decking. Production in Chynów near Warsaw, Poland. Phone +48 794 731 825.
+lead: Have a question or want a quote for your deck? Email or call us.
+hero: gallery/vendeck-016.jpg
+---
+<div class="relative isolate overflow-x-clip">
+  {{ deckArt class="deck-art -right-40 -top-16 w-[820px] rotate-[8deg]" }}
+  <div data-reveal>
+    <p class="eyebrow">Contact</p>
+    <h2 class="headline mt-5">Email<br><span class="text-muted">or call us.</span></h2>
+  </div>
+
+  <div class="mt-16 grid gap-4 lg:grid-cols-2 md:mt-20">
+    <a href="mailto:{{ site path="contact.mail" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-white p-8 md:p-12" data-reveal>
+      <span class="flex items-center justify-between"><span class="eyebrow">E-mail</span>{{ icon name="arrow-up-right" class="size-7 text-navy/30 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-navy" }}</span>
+      <span class="mt-10 block">
+        <span class="block text-[clamp(21px,3vw,44px)] [overflow-wrap:anywhere] font-medium leading-none tracking-tight text-navy">{{ site path="contact.mail" }}</span>
+        <span class="mt-4 block text-lg text-navy/60">We reply on working days</span>
+      </span>
+    </a>
+    <a href="tel:{{ site path="contact.phoneHref" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal style="--d:1">
+      <span class="flex items-center justify-between"><span class="eyebrow-dark">Phone</span>{{ icon name="phone" class="size-7 text-white/40 transition group-hover:text-brand" }}</span>
+      <span class="mt-10 block text-[clamp(30px,3.6vw,52px)] font-light leading-none tracking-tight">{{ site path="contact.phone" }}</span>
+    </a>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-3">
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal>
+      <p class="eyebrow">{{ t k="production" }}</p>
+      <p class="mt-6 text-2xl font-medium leading-snug tracking-tight text-navy">{{ site path="contact.street" }}<br><span class="text-muted">{{ site path="contact.zip" }} {{ site path="contact.city" }}, Poland</span></p>
+      <a href="{{ site path="contact.mapsLink" }}" target="_blank" rel="noopener" class="btn-outline mt-8">{{ icon name="pin" class="size-4" }} Google Maps</a>
+    </div>
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:1">
+      <p class="eyebrow">About us</p>
+      <div class="mt-6"><p class="text-xl leading-snug text-navy">We design and mill custom-fit decks in Chynów near Warsaw, Poland.</p><p class="mt-4 text-navy/70">VENDECK is a brand of Aquavendo Sp. z o.o.</p></div>
+    </div>
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:2">
+      <p class="eyebrow">{{ t k="registration" }}</p>
+      <p class="mt-6 text-lg leading-relaxed text-navy/70"><span class="font-medium text-navy">{{ site path="contact.registration.name" }}</span><br>{{ site path="contact.registration.street" }}<br>{{ site path="contact.registration.zip" }} {{ site path="contact.registration.city" }}, Poland<br>{{ t k="nip" }}: {{ site path="contact.registration.nip" }}</p>
+    </div>
+  </div>
+</div>

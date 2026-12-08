@@ -1,0 +1,52 @@
+---
+key: process
+title: Jak pracujemy
+seoTitle: Jak pracujemy — od pomysłu do gotowego pokładu | VENDECK
+description: Jak powstaje pokład z pianki na wymiar — rozmowa i wycena, pomiar lub szablony, projekt do akceptacji, frezowanie CNC i montaż.
+lead: Powiedz, jak ma wyglądać Twoja łódź — resztą zajmiemy się my. Średnio w ciągu tygodnia.
+hero: gallery/vendeck-007.jpg
+---
+<div class="relative isolate overflow-hidden">
+  {{ deckArt class="deck-art -left-40 top-10 w-[720px] -rotate-6" }}
+  {{ deckArt class="deck-art -right-48 top-[55%] w-[820px] rotate-[8deg]" }}
+
+  <ol class="steps">
+    <li class="step" data-reveal>
+      <span class="step-num" aria-hidden="true">01</span>
+      <div class="step-body">
+        <h2><span class="sr-only">Krok 1: </span>Rozmowa i wycena</h2>
+        <div class="content"><p>Powiedz, czego potrzebujesz — powierzchnia pokładu, wzór, kolor, ewentualnie grafika. Na tej podstawie przygotujemy wstępną wycenę.</p></div>
+      </div>
+      {{ stepCurve class="step-curve" }}
+    </li>
+    <li class="step" data-reveal>
+      <span class="step-num" aria-hidden="true">02</span>
+      <div class="step-body">
+        <h2><span class="sr-only">Krok 2: </span>Pomiar</h2>
+        <div class="content"><p>Skanujemy łódź u nas albo u Ciebie. Możesz też przesłać rysunki CAD (.dxf, .dwg) lub szablony z folii — przygotujesz je sam według naszej instrukcji.</p></div>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="{{ ext i="1" }}" target="_blank" rel="noopener" class="btn-dark">Zamów skanowanie {{ icon name="arrow-up-right" class="size-4" }}</a>
+          {{ doc href="/doc/vendeck-instrukcja-przygotowania-szablonow.pdf" label="Instrukcja przygotowania szablonów" }}
+        </div>
+      </div>
+      {{ stepCurve class="step-curve" }}
+    </li>
+    <li class="step" data-reveal>
+      <span class="step-num" aria-hidden="true">03</span>
+      <div class="step-body">
+        <h2><span class="sr-only">Krok 3: </span>Projekt</h2>
+        <div class="content"><p>Pokazujemy, jak będzie wyglądał pokład. Na życzenie wycinamy próbę na folii. Po Twojej akceptacji wystawiamy fakturę proforma — produkcję zaczynamy po jej opłaceniu.</p></div>
+        <div class="mt-8">{{ doc href="/doc/vendeck-karta-zamowienia.pdf" label="Karta zamówienia" }}</div>
+      </div>
+      {{ stepCurve class="step-curve" }}
+    </li>
+    <li class="step" data-reveal>
+      <span class="step-num" aria-hidden="true">04</span>
+      <div class="step-body">
+        <h2><span class="sr-only">Krok 4: </span>Produkcja i montaż</h2>
+        <div class="content"><p>Frezujemy panele, fugi, wzory i grafiki. Montujemy u nas albo u Ciebie — lub wysyłamy gotowe panele do samodzielnego montażu.</p></div>
+        <div class="mt-8">{{ doc href="/doc/vendeck-instrukcja-montazu.pdf" label="Instrukcja montażu" }}</div>
+      </div>
+    </li>
+  </ol>
+</div>

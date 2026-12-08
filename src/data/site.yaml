@@ -1,0 +1,98 @@
+# Konfiguracja globalna serwisu
+baseURL: https://vendeck.com
+name: VENDECK
+# themeColor / backgroundColor — z tokenów marki (scripts/lib/tokens.mjs)
+
+# Strona 2. etapu (fabostore)
+productsURL: https://products.vendeck.com
+
+contact:
+  companyName: Aquavendo Sp. z o.o.
+  phone: "+48 794 731 825"
+  phoneHref: "+48794731825"
+  mail: vendeck@aquavendo.com
+  street: Przemysłowa 4
+  zip: "05-650"
+  city: Chynów
+  countryCode: PL
+  mapsLink: https://goo.gl/maps/DHf2LWrzTPtxz9oL8
+  registration:
+    name: Aquavendo Sp. z o.o.
+    street: Łódzka 15
+    zip: "95-015"
+    city: Głowno
+    nip: "7331345127"
+
+social:
+  facebook: https://www.facebook.com/people/Vendeck-Pianka-na-pok%C5%82ad/100054428922107/
+  instagram: ""
+  youtube: ""
+
+languages:
+  pl:
+    locale: pl_PL
+    prefix: ""
+    name: Polski
+    short: PL
+    siteTitle: VENDECK — pianka na pokład
+    country: Polska
+  en:
+    locale: en_GB
+    prefix: /en
+    name: English
+    short: EN
+    siteTitle: VENDECK — foam boat decking
+    country: Poland
+
+# Menu główne. "key" = translationKey strony (link wewnętrzny), "href" = link zewnętrzny.
+menu:
+  pl:
+    - label: Pokłady
+      key: decks
+      children:
+        - { label: Kolory, key: colors }
+        - { label: Wzory, key: patterns }
+        - { label: Grafika, key: graphics }
+        - { label: Style frezowania, key: milling }
+        - { label: Produkty, key: products }
+        - { label: Czyszczenie, key: cleaning }
+    - { label: Galeria, key: gallery }
+    - { label: Jak pracujemy, key: process }
+    - { label: FAQ, key: faq }
+    - { label: Kontakt, key: contact }
+  en:
+    - label: Decks
+      key: decks
+      children:
+        - { label: Colours, key: colors }
+        - { label: Patterns, key: patterns }
+        - { label: Graphics, key: graphics }
+        - { label: Milling styles, key: milling }
+        - { label: Related products, key: products }
+        - { label: Maintenance, key: cleaning }
+    - { label: Gallery, key: gallery }
+    - { label: How we work, key: process }
+    - { label: FAQ, key: faq }
+    - { label: Contact, key: contact }
+
+# Linki do products.vendeck.com (fabostore)
+external:
+  pl:
+    - { label: Katalog pokładów, href: "https://products.vendeck.com/katalog/" }
+    - { label: Skanowanie łodzi, href: "https://products.vendeck.com/skanowanie/" }
+  en:
+    - { label: Deck catalogue, href: "https://products.vendeck.com/en/catalog/" }
+
+# Przekierowania 301 (trafiają do .htaccess)
+redirects:
+  - { from: /pl/, to: / }
+  - { from: /vendeck/, to: /vendeck/kolory/ }
+  - { from: /en/vendeck/, to: /en/vendeck/colors/ }
+  - { from: /en/faq/jak-usunac-przyklejony-panel-z-pianki/, to: /en/faq/how-to-remove-a-stuck-panel/ }
+  - { from: /en/faq/how-to-install--a-foam-deck/, to: /en/faq/how-to-install-a-foam-deck/ }
+  - { from: /en/faq/i-there-a-guarantee/, to: /en/faq/is-there-a-guarantee/ }
+  - { from: /doc/vendeck-instrukacja-montazu.pdf, to: /doc/vendeck-instrukcja-montazu.pdf }
+  - { from: /tags/, to: / }
+  - { from: /categories/, to: / }
+  - { from: /en/tags/, to: /en/ }
+  - { from: /en/categories/, to: /en/ }

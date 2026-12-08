@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta B — Editorial / bento</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Manrope','sans-serif'],serif:['Instrument Serif','serif']},colors:{navy:'#0f3452',sky2:'#5cc3f0',teak:'#c29467',sand:'#f4efe8'}}}}</script>
+</head>
+<body class="bg-sand font-sans text-navy antialiased">
+<header class="max-w-[1360px] mx-auto flex items-center justify-between py-6 px-6">
+  <img src="img/logo.svg" class="h-10" alt="Vendeck">
+  <nav class="flex gap-1 bg-white/70 rounded-full p-1 text-sm font-medium">
+    <a class="px-4 py-2 rounded-full bg-navy text-white">Start</a><a class="px-4 py-2">Pokłady ▾</a><a class="px-4 py-2">Galeria</a><a class="px-4 py-2">Jak pracujemy</a><a class="px-4 py-2">FAQ</a><a class="px-4 py-2">Kontakt</a>
+  </nav>
+  <div class="flex items-center gap-3 text-sm"><span class="font-semibold">PL</span><span class="opacity-40">EN</span><a class="ml-3 px-5 py-2.5 rounded-full bg-sky2 text-navy font-semibold">Wycena</a></div>
+</header>
+
+<main class="max-w-[1360px] mx-auto px-6">
+  <section class="grid grid-cols-12 gap-4 pt-6">
+    <div class="col-span-7 flex flex-col justify-between py-6">
+      <p class="text-xs tracking-[.25em] uppercase text-navy/50">Pokłady z pianki · Made in Poland</p>
+      <h1 class="text-[112px] leading-[.92] tracking-[-0.04em] font-semibold mt-6">Pokład, który <span class="font-serif italic font-normal text-teak">czuć</span> pod stopami.</h1>
+      <div class="flex items-end gap-10 mt-10">
+        <p class="max-w-sm text-navy/70">Nowozelandzka pianka polietylenowa, frezowana CNC na wymiar Twojej łodzi i gotowa do montażu na klej 3M.</p>
+        <a class="shrink-0 w-28 h-28 rounded-full bg-navy text-white grid place-items-center text-sm text-center leading-tight">Zobacz<br>kolory ↗</a>
+      </div>
+    </div>
+    <div class="col-span-5 relative h-[620px]">
+      <img src="img/v023.jpg" class="w-full h-full object-cover rounded-[32px]" alt="">
+      <div class="absolute -left-16 bottom-10 bg-white rounded-2xl p-4 shadow-xl w-60">
+        <div class="flex -space-x-3"><img src="img/03_01.png" class="w-10 h-10 rounded-full ring-2 ring-white"><img src="img/02_01.png" class="w-10 h-10 rounded-full ring-2 ring-white"><img src="img/24_01.png" class="w-10 h-10 rounded-full ring-2 ring-white"><img src="img/07_02.png" class="w-10 h-10 rounded-full ring-2 ring-white"></div>
+        <p class="text-sm font-semibold mt-3">32 połączenia kolorów</p><p class="text-xs text-navy/50">Dwuwarstwowa pianka — górna warstwa, dolna kontrast.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- marquee -->
+  <div class="mt-16 border-y border-navy/15 py-5 flex gap-12 text-2xl font-medium whitespace-nowrap overflow-hidden">
+    <span>Antypoślizgowa</span><span class="text-teak">✦</span><span>5× lżejsza od teaku</span><span class="text-teak">✦</span><span>Nie nagrzewa się</span><span class="text-teak">✦</span><span>Klej 3M</span><span class="text-teak">✦</span><span>Łatwa konserwacja</span><span class="text-teak">✦</span><span>Komfort</span>
+  </div>
+
+  <!-- bento -->
+  <section class="py-20">
+    <div class="flex items-end justify-between mb-10"><h2 class="text-6xl font-semibold tracking-tight leading-none">Dlaczego<br><span class="font-serif italic font-normal">Vendeck</span></h2><p class="max-w-sm text-navy/60">Pierwsi w Polsce wprowadziliśmy pianki pokładowe. Dziś montujemy je na łodziach motorowych, żaglówkach i RIB-ach.</p></div>
+    <div class="grid grid-cols-4 grid-rows-[260px_260px] gap-4">
+      <div class="col-span-2 row-span-2 relative rounded-[28px] overflow-hidden"><img src="img/v009.jpg" class="w-full h-full object-cover"><div class="absolute inset-x-0 bottom-0 p-8 bg-gradient-to-t from-navy/90 to-transparent text-white"><span class="text-xs tracking-widest uppercase opacity-70">01</span><h3 class="text-3xl font-semibold mt-1">Antypoślizgowa powierzchnia</h3><p class="opacity-80 mt-1">Doskonała przyczepność nawet na mokrym pokładzie.</p></div></div>
+      <div class="rounded-[28px] bg-navy text-white p-7 flex flex-col justify-between"><span class="text-xs tracking-widest uppercase opacity-60">02 · Niska waga</span><div><div class="text-7xl font-semibold tracking-tight">5×</div><p class="opacity-70 text-sm">lżejsza od drewna teakowego, 10× od teaku syntetycznego</p></div></div>
+      <div class="rounded-[28px] overflow-hidden relative"><img src="img/v021.jpg" class="w-full h-full object-cover"><span class="absolute top-4 left-4 bg-white/90 rounded-full px-3 py-1 text-xs font-semibold">03 · Dowolny wzór i logo</span></div>
+      <div class="rounded-[28px] bg-white p-7 flex flex-col justify-between"><span class="text-xs tracking-widest uppercase text-navy/50">04 · Nie nagrzewa się</span><p class="text-2xl font-semibold leading-tight">Chłodna w pełnym słońcu — niezależnie od koloru.</p></div>
+      <div class="rounded-[28px] bg-sky2/30 p-7 flex flex-col justify-between"><span class="text-xs tracking-widest uppercase text-navy/50">05 · Łatwa konserwacja</span><p class="text-2xl font-semibold leading-tight">Szczotka i szampon. Tyle.</p></div>
+    </div>
+  </section>
+</main>
+</body></html>

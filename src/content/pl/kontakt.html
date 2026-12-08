@@ -1,0 +1,46 @@
+---
+key: contact
+title: Kontakt
+seoTitle: Kontakt — pokłady z pianki do łodzi | VENDECK
+heading: Kontakt z nami
+description: Skontaktuj się z VENDECK — pokłady z pianki na wymiar. Produkcja w Chynowie koło Warszawy. Telefon +48 794 731 825.
+lead: Masz pytania albo chcesz wycenić pokład? Napisz lub zadzwoń.
+hero: gallery/vendeck-016.jpg
+---
+<div class="relative isolate overflow-x-clip">
+  {{ deckArt class="deck-art -right-40 -top-16 w-[820px] rotate-[8deg]" }}
+  <div data-reveal>
+    <p class="eyebrow">Kontakt</p>
+    <h2 class="headline mt-5">Napisz<br><span class="text-muted">albo zadzwoń.</span></h2>
+  </div>
+
+  <div class="mt-16 grid gap-4 lg:grid-cols-2 md:mt-20">
+    <a href="mailto:{{ site path="contact.mail" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-white p-8 md:p-12" data-reveal>
+      <span class="flex items-center justify-between"><span class="eyebrow">E-mail</span>{{ icon name="arrow-up-right" class="size-7 text-navy/30 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-navy" }}</span>
+      <span class="mt-10 block">
+        <span class="block text-[clamp(21px,3vw,44px)] [overflow-wrap:anywhere] font-medium leading-none tracking-tight text-navy">{{ site path="contact.mail" }}</span>
+        <span class="mt-4 block text-lg text-navy/60">Odpowiadamy w dni robocze</span>
+      </span>
+    </a>
+    <a href="tel:{{ site path="contact.phoneHref" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal style="--d:1">
+      <span class="flex items-center justify-between"><span class="eyebrow-dark">Telefon</span>{{ icon name="phone" class="size-7 text-white/40 transition group-hover:text-brand" }}</span>
+      <span class="mt-10 block text-[clamp(30px,3.6vw,52px)] font-light leading-none tracking-tight">{{ site path="contact.phone" }}</span>
+    </a>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-3">
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal>
+      <p class="eyebrow">{{ t k="production" }}</p>
+      <p class="mt-6 text-2xl font-medium leading-snug tracking-tight text-navy">{{ site path="contact.street" }}<br><span class="text-muted">{{ site path="contact.zip" }} {{ site path="contact.city" }}</span></p>
+      <a href="{{ site path="contact.mapsLink" }}" target="_blank" rel="noopener" class="btn-outline mt-8">{{ icon name="pin" class="size-4" }} Google Maps</a>
+    </div>
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:1">
+      <p class="eyebrow">O nas</p>
+      <div class="mt-6"><p class="text-xl leading-snug text-navy">Projektujemy i frezujemy pokłady na wymiar w Chynowie koło Warszawy.</p><p class="mt-4 text-navy/70">VENDECK jest marką Aquavendo Sp. z o.o.</p></div>
+    </div>
+    <div class="rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:2">
+      <p class="eyebrow">{{ t k="registration" }}</p>
+      <p class="mt-6 text-lg leading-relaxed text-navy/70"><span class="font-medium text-navy">{{ site path="contact.registration.name" }}</span><br>{{ site path="contact.registration.street" }}<br>{{ site path="contact.registration.zip" }} {{ site path="contact.registration.city" }}<br>{{ t k="nip" }}: {{ site path="contact.registration.nip" }}</p>
+    </div>
+  </div>
+</div>

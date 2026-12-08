@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta A — mobile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter Tight','sans-serif']},colors:{navy:'#0f3452',sky2:'#5cc3f0',teak:'#c29467'}}}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
+<style>.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25)}[x-cloak]{display:none}</style>
+</head>
+<body class="bg-[#f3f4f6] font-sans text-navy antialiased"
+  x-data="{menu: new URLSearchParams(location.search).has('menu'), sub: true}" @keydown.escape.window="menu=false">
+
+<!-- MENU OVERLAY -->
+<div x-cloak x-show="menu" class="fixed inset-2 z-50 rounded-[24px] bg-navy text-white p-6 flex flex-col">
+  <div class="flex items-center justify-between">
+    <img src="img/logo.svg" class="h-8 brightness-0 invert" alt="Vendeck">
+    <button @click="menu=false" class="w-11 h-11 rounded-full bg-white text-navy grid place-items-center text-xl" aria-label="Zamknij menu">✕</button>
+  </div>
+  <nav class="mt-10 flex flex-col gap-1 text-[34px] font-medium tracking-tight leading-tight">
+    <button @click="sub=!sub" class="flex items-center justify-between text-left">Pokłady <span class="text-xl text-sky2" x-text="sub?'−':'+'"></span></button>
+    <div x-show="sub" class="grid grid-cols-2 gap-x-4 gap-y-2 text-base font-normal text-white/70 py-3 pl-1">
+      <a>Kolory</a><a>Wzory</a><a>Grafika</a><a>Style frezowania</a><a>Produkty</a><a>Czyszczenie</a>
+    </div>
+    <a>Galeria</a><a>Jak pracujemy</a><a>FAQ</a><a>Kontakt</a>
+  </nav>
+  <div class="mt-8 grid grid-cols-2 gap-3">
+    <a class="glass rounded-2xl p-4"><span class="text-xs text-white/60">products.vendeck.com</span><b class="block text-lg font-medium mt-1">Katalog ↗</b></a>
+    <a class="glass rounded-2xl p-4"><span class="text-xs text-white/60">products.vendeck.com</span><b class="block text-lg font-medium mt-1">Skanowanie ↗</b></a>
+  </div>
+  <div class="mt-auto flex items-center justify-between text-sm">
+    <span><b>PL</b> <span class="text-white/40">/ EN</span></span>
+    <a class="text-white/70">+48 794 731 825</a>
+  </div>
+</div>
+
+<div class="p-2">
+  <section class="relative h-[640px] rounded-[24px] overflow-hidden">
+    <img src="img/v022.jpg" class="absolute inset-0 w-full h-full object-cover" alt="">
+    <div class="absolute inset-0 bg-gradient-to-b from-navy/50 via-navy/10 to-navy/80"></div>
+    <header class="relative flex items-center justify-between px-5 pt-5">
+      <img src="img/logo.svg" class="h-7 brightness-0 invert" alt="Vendeck">
+      <button @click="menu=true" class="w-11 h-11 rounded-full bg-white grid place-items-center" aria-label="Otwórz menu">≡</button>
+    </header>
+    <h1 class="relative mt-10 px-4 text-white font-medium leading-[.85] tracking-[-0.05em] text-[86px]">PEWNY<br>KROK</h1>
+    <div class="relative px-5 mt-4 flex gap-8 text-white/80 text-[11px]"><span>Pianka<br>polietylenowa</span><span>Klej<br>3M</span><span>Frezowanie<br>CNC</span></div>
+    <div class="absolute left-4 right-4 bottom-4">
+      <p class="text-white text-[34px] font-light leading-[1] tracking-tight mb-4">Pianka na pokład.<br>Bez kompromisów.</p>
+      <div class="glass rounded-2xl p-3 flex gap-3 text-white items-center">
+        <div class="text-4xl font-medium tracking-tight">5×</div><div class="text-[11px] opacity-80 flex-1">lżejsza od drewna teakowego, 10× od teaku syntetycznego</div>
+        <img src="img/03_01.png" class="w-12 h-12 rounded-xl object-cover">
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 px-3">
+    <div class="bg-white rounded-3xl rounded-tl-[48px] p-6 flex gap-5"><span class="text-3xl font-medium">#01</span><div><b class="block">Pierwsi w Polsce</b><p class="text-sm text-navy/60 mt-1">wprowadziliśmy na rynek pianki pokładowe.</p></div></div>
+    <div class="relative mt-10 text-center leading-[.9] tracking-[-0.04em] font-medium">
+      <div class="text-[56px] text-navy/25">Twoja łódź,</div>
+      <div class="text-[56px]">Twój wzór</div>
+      <img src="img/v011.jpg" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-48 object-cover rounded-[28px] rotate-[8deg] shadow-2xl ring-4 ring-[#f3f4f6]">
+    </div>
+    <div class="flex justify-center gap-3 mt-12"><span class="w-11 h-11 rounded-full border border-navy/30 grid place-items-center">‹</span><span class="w-11 h-11 rounded-full bg-navy text-white grid place-items-center">›</span></div>
+  </section>
+
+  <section class="bg-white rounded-[24px] p-6">
+    <h2 class="text-4xl font-medium tracking-tight leading-none">Sześć powodów, by zostawić teak</h2>
+    <div class="flex gap-3 mt-6 -mr-6 overflow-hidden">
+      <figure class="relative shrink-0 w-56 h-72 rounded-3xl rounded-tr-[56px] overflow-hidden"><img src="img/v015.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-3 left-3 right-3 glass text-white rounded-xl p-3 text-xs"><b class="block text-sm">Antypoślizg</b>Pewny krok nawet na mokro</figcaption></figure>
+      <figure class="relative shrink-0 w-56 h-72 rounded-3xl overflow-hidden"><img src="img/v018.jpg" class="w-full h-full object-cover"></figure>
+    </div>
+  </section>
+</div>
+</body></html>

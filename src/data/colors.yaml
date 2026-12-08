@@ -1,0 +1,65 @@
+# Połączenia kolorów: górna warstwa / dolna (kolor fugi).
+# Źródło: 03_produkty/linie-produktowe/zrodla/vendeck-kolory.md — pliki próbek w src/images/colors/
+# Brak `src` = brak zdjęcia próbki (na stronie kafel zastępczy).
+items:
+  - name: "Teak (03) / Black (01)"
+    src: colors/03_01.png
+  - name: "Teak (03) / Holly (19)"
+    src: colors/03_19.png
+  - name: "Brown (24) / Black (01)"
+    src: colors/24_01.png
+  - name: "Winter grey (02) / Black (01)"
+    src: colors/02_01.png
+  - name: "Winter grey (02) / Steel grey (07)"
+    src: colors/02_07.png
+  - name: "Black (01) / Black (01)"
+    src: colors/01_01.png
+  - name: "Black (01) / Winter grey (02)"
+    src: colors/01_02.png
+  - name: "Black (01) / Teak (03)"
+    src: colors/01_03.png
+  - name: "Black (01) / Light grey (05)"
+    src: colors/01_05.png
+  - name: "Black (01) / Steel grey (07)"
+    src: colors/01_07.png
+  - name: "Black (01) / Light camel (20)"
+    src: colors/01_20.png
+  - name: "Black (01) / Yellow (22)"
+    src: colors/01_22.png
+  - name: "Winter grey (02) / Blue (10)"
+    src: colors/02_10.png
+  - name: "Winter grey (02) / Lime green (16)"
+    src: colors/02_16.png
+  - name: "Light camel (20) / Black (01)"
+    src: colors/20_01.png
+  - name: "Light camel (20) / Mojave (32)"
+    src: colors/20_32.png
+  - name: "Mojave (32) / Light camel (20)"
+    src: colors/32_20.png
+  - name: "Light Oak (52) / Black (01)"
+  - name: "Light Oak (52) / Beach Sand (51)"
+    src: colors/52_51.png
+  - name: "Beach Sand (51) / Light Oak (52)"
+    src: colors/51_52.png
+  - name: "Light grey (05) / Black (01)"
+    src: colors/05_01.png
+  - name: "Steel grey (07) / Black (01)"
+    src: colors/07_01.png
+  - name: "Steel grey (07) / Winter grey (02)"
+    src: colors/07_02.png
+  - name: "Steel grey (07) / Light grey (05)"
+    src: colors/07_05.png
+  - name: "Steel grey (07) / Red (21)"
+    src: colors/07_21.png
+  - name: "Steel grey (07) / Orange (23)"
+    src: colors/07_23.png
+  - name: "Blue (10) / Winter grey (02)"
+    src: colors/10_02.png
+  - name: "Lime green (16) / Winter grey (02)"
+    src: colors/16_02.png
+  - name: "Red (21) / Steel grey (07)"
+    src: colors/21_07.png
+  - name: "Yellow (22) / Black (01)"
+    src: colors/22_01.png
+  - name: "Orange (23) / Steel grey (07)"
+    src: colors/23_07.png

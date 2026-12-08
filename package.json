@@ -1,0 +1,28 @@
+{
+  "name": "vendeck-www",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Strona vendeck.com — statyczny HTML + Tailwind + Alpine + htmx, PWA",
+  "scripts": {
+    "images": "node scripts/images.mjs",
+    "css": "node scripts/theme.mjs && tailwindcss -i src/css/main.css -o .cache/main.css --minify",
+    "build": "npm run images && npm run css && node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "preview": "node scripts/serve.mjs",
+    "deploy": "npm run build && bash scripts/deploy.sh",
+    "theme": "node scripts/theme.mjs",
+    "export:fabostore": "node scripts/export-fabostore.mjs"
+  },
+  "devDependencies": {
+    "@alpinejs/focus": "^3.15.0",
+    "@fontsource-variable/inter-tight": "^5.2.0",
+    "@tailwindcss/cli": "^4.1.0",
+    "alpinejs": "^3.15.0",
+    "htmx.org": "^2.0.6",
+    "js-yaml": "^4.1.0",
+    "marked": "^16.0.0",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

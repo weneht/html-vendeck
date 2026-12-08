@@ -1,0 +1,352 @@
+// Layouty stron: <head> + SEO, nagłówek, menu, hero podstron, stopka, lightbox
+import { esc, cx, stripTags } from './util.mjs';
+import { icon, facebookIcon, logo, picture, pageUrl, extLink, imageUrl, renderShortcodes } from './components.mjs';
+
+/* ---------- SEO / <head> ---------- */
+function jsonLd(ctx) {
+  const { site, page, lang } = ctx;
+  const base = site.baseURL;
+  const L = site.languages[lang];
+  const org = {
+    '@type': 'Organization',
+    '@id': `${base}/#org`,
+    name: 'VENDECK',
+    legalName: site.contact.companyName,
+    url: `${base}/`,
+    logo: `${base}/icons/icon-512.png`,
+    email: site.contact.mail,
+    telephone: site.contact.phone,
+    vatID: `PL${site.contact.registration.nip}`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.contact.street,
+      postalCode: site.contact.zip,
+      addressLocality: site.contact.city,
+      addressCountry: site.contact.countryCode,
+    },
+    sameAs: Object.values(site.social).filter(Boolean),
+  };
+  const graph = [
+    org,
+    { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: 'VENDECK', inLanguage: ['pl-PL', 'en'], publisher: { '@id': `${base}/#org` } },
+    {
+      '@type': page.data.schemaType ?? 'WebPage',
+      '@id': `${base}${page.url}#webpage`,
+      url: `${base}${page.url}`,
+      name: page.data.title,
+      description: page.data.description,
+      inLanguage: L.locale.replace('_', '-'),
+      isPartOf: { '@id': `${base}/#website` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: `${base}${ctx.ogImage}` },
+    },
+  ];
+  const crumbs = breadcrumbItems(ctx);
+  if (crumbs.length > 1)
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: `${base}${c.url}` })),
+    });
+  if (page.data.faqSchema)
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: ctx.faqItems(lang).map((f) => ({ '@type': 'Question', name: f.data.title, acceptedAnswer: { '@type': 'Answer', text: stripTags(f.html) } })),
+    });
+  if (page.data.key === 'gallery')
+    graph.push({
+      '@type': 'ImageGallery',
+      name: page.data.title,
+      image: ctx.gallery.items.map((g) => ({ '@type': 'ImageObject', contentUrl: `${base}${imageUrl(ctx, g.src)}`, caption: g[lang] })),
+    });
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+}
+
+function head(ctx) {
+  const { site, page, lang, assets } = ctx;
+  const base = site.baseURL;
+  const d = page.data;
+  const title = d.seoTitle ?? (page.isHome ? site.languages[lang].siteTitle : `${d.title} | VENDECK`);
+  const alts = ctx.translations(page);
+  const hreflang = alts.length > 1
+    ? alts.map((p) => `<link rel="alternate" hreflang="${p.lang}" href="${base}${p.url}">`).join('') +
+      `<link rel="alternate" hreflang="x-default" href="${base}${(alts.find((p) => p.lang === 'pl') ?? alts[0]).url}">`
+    : '';
+  const ogAlt = Object.keys(site.languages).filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${site.languages[l].locale}">`).join('');
+  return `<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(d.description)}">
+${d.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${base}${page.url}">`}
+${hreflang}
+<meta property="og:type" content="${page.isHome ? 'website' : 'article'}">
+<meta property="og:site_name" content="VENDECK">
+<meta property="og:title" content="${esc(d.title)}">
+<meta property="og:description" content="${esc(d.description)}">
+<meta property="og:url" content="${base}${page.url}">
+<meta property="og:image" content="${base}${ctx.ogImage}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="${site.languages[lang].locale}">${ogAlt}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="${site.themeColor}">
+<link rel="manifest" href="${lang === 'pl' ? '' : '/en'}/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+${lang === 'pl' ? '<link rel="preload" href="/assets/fonts/inter-tight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>' : ''}
+<link rel="stylesheet" href="${assets.css}">
+<script>document.documentElement.classList.add('js')</script>
+<script defer src="${assets.app}"></script>
+${page.data.htmx ? `<script defer src="${assets.htmx}"></script>` : ''}
+<script defer src="${assets.focus}"></script>
+<script defer src="${assets.alpine}"></script>
+<script type="application/ld+json">${jsonLd(ctx)}</script>
+</head>`;
+}
+
+/* ---------- Nawigacja ---------- */
+const isCurrent = (ctx, item) => item.key === ctx.page.data.key || (item.children ?? []).some((c) => c.key === ctx.page.data.key);
+
+function langSwitch(ctx, cls = '') {
+  if (ctx.embed) return ctx.embed.langSwitch(cls);
+  return `<span class="${cls}" aria-label="${esc(ctx.t.langSwitch)}" role="group">${Object.entries(ctx.site.languages).map(([l, L], i) => {
+    const target = ctx.translations(ctx.page).find((p) => p.lang === l) ?? ctx.byKey('home', l);
+    const cur = l === ctx.lang;
+    return `${i ? '<span aria-hidden="true" class="opacity-40">/</span>' : ''}<a href="${target.url}" hreflang="${l}" lang="${l}" ${cur ? 'aria-current="true" class="font-semibold"' : 'class="opacity-80 transition hover:opacity-100"'}><span class="sr-only">${esc(L.name)}</span><span aria-hidden="true">${L.short}</span></a>`;
+  }).join(' ')}</span>`;
+}
+
+/** Główna nawigacja desktop. id — unikalny prefiks (nagłówek w hero / przyklejony) */
+function desktopNav(ctx, id, dark) {
+  const items = ctx.site.menu[ctx.lang].map((item) => {
+    const cur = isCurrent(ctx, item);
+    const under = cur ? 'underline decoration-2 underline-offset-[6px] ' + (dark ? 'decoration-brand' : 'decoration-white/70') : 'hover:opacity-70';
+    if (item.children) {
+      const panel = `${id}-${item.key}`;
+      return `<div class="relative" x-data="dropdown" @keydown.escape.stop="close(true)" @click.outside="close()" @mouseleave="leave()" @mouseenter="enter()">
+  <button type="button" x-ref="btn" @click="toggle()" @keydown.arrow-down.prevent="openFocus()" :aria-expanded="open" aria-controls="${panel}" class="inline-flex items-center gap-1 transition ${under}">${esc(item.label)} ${icon('chevron-down', 'size-3.5 transition duration-300')}</button>
+  <div id="${panel}" x-ref="panel" x-cloak x-show="open" x-transition:enter="transition duration-300 ease-out-soft" x-transition:enter-start="opacity-0 translate-y-2" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+    @keydown.arrow-down.prevent="$focus.wrap().next()" @keydown.arrow-up.prevent="$focus.wrap().previous()" @keydown.home.prevent="$focus.first()" @keydown.end.prevent="$focus.last()"
+    class="absolute -left-4 top-full z-30 mt-3 w-72 rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">
+    ${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page" ' : ''}class="flex items-center justify-between rounded-sm px-4 py-3 text-nav transition hover:bg-paper focus-visible:bg-paper aria-[current=page]:bg-paper aria-[current=page]:font-medium">${esc(c.label)}${icon('arrow-right', 'size-4 opacity-30')}</a>`).join('')}
+  </div>
+</div>`;
+    }
+    return `<a href="${pageUrl(ctx, item.key)}" ${cur ? 'aria-current="page" ' : ''}class="transition ${under}">${esc(item.label)}</a>`;
+  });
+  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 font-medium xl:flex 2xl:gap-8">${items.join('')}</nav>`;
+}
+
+function headerBar(ctx, id, dark) {
+  const home = pageUrl(ctx, 'home');
+  return `<div class="relative flex items-center justify-between gap-6 text-nav">
+  ${desktopNav(ctx, id, dark)}
+  <a href="${home}" class="xl:order-first 2xl:absolute 2xl:left-1/2 2xl:order-none 2xl:-translate-x-1/2" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
+  <div class="flex items-center gap-5">
+    ${langSwitch(ctx, 'hidden items-center gap-1.5 sm:flex')}
+    <span class="hidden items-center gap-5 xl:flex">${ctx.site.external[ctx.lang].map((e) => extLink(ctx, e, 'transition hover:opacity-70')).join('')}</span>
+    <a href="${pageUrl(ctx, 'contact')}" class="hidden underline decoration-1 underline-offset-4 transition hover:decoration-2 2xl:inline">${esc(ctx.t.quote.toUpperCase())}</a>
+    ${ctx.embed?.userSlot ?? ''}
+    <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
+  </div>
+</div>`;
+}
+
+/** Nagłówek w hero (biały tekst na zdjęciu) */
+export const heroHeader = (ctx) => `<header class="relative z-20 px-5 pt-5 text-white md:px-8 md:pt-6">${headerBar(ctx, 'h', false)}</header>`;
+
+/** Przyklejony nagłówek pokazywany po przewinięciu hero */
+function stickyHeader(ctx) {
+  return `<div x-data="sticky" x-cloak :class="show ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'"
+  class="fixed inset-x-0 top-0 z-40 p-2 transition duration-500 ease-out-soft">
+  <div class="rounded-md border border-navy/5 bg-white/85 px-4 py-2.5 text-navy shadow-lg shadow-navy/5 backdrop-blur-xl md:px-6">${headerBar(ctx, 's', true)}</div>
+</div>`;
+}
+
+function mobileMenu(ctx) {
+  const menu = ctx.site.menu[ctx.lang];
+  return `<div id="mobile-menu" x-data="{ open: false, sub: ${menu.some((m) => m.children && isCurrent(ctx, m))} }" @menu-open.window="open = true" @keydown.escape.window="open = false"
+  x-show="open" x-cloak x-trap.inert.noscroll="open" role="dialog" aria-modal="true" aria-label="${esc(ctx.t.mainNav)}"
+  x-transition:enter="transition duration-500 ease-out-soft" x-transition:enter-start="opacity-0 scale-[.98]" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0"
+  class="fixed inset-2 z-50 flex flex-col overflow-y-auto rounded-xl bg-navy p-6 text-white xl:hidden">
+  <div class="flex items-center justify-between">
+    ${logo('h-8 w-auto text-white')}
+    <button type="button" @click="open = false" class="grid size-11 place-items-center rounded-full bg-white text-navy" aria-label="${esc(ctx.t.menuClose)}">${icon('x')}</button>
+  </div>
+  <nav class="mt-10 flex flex-col gap-1 text-[34px] font-medium leading-tight tracking-tight" aria-label="${esc(ctx.t.mainNav)}">
+    ${menu.map((item, i) => item.children
+      ? `<button type="button" @click="sub = !sub" :aria-expanded="sub" aria-controls="mm-sub" class="flex items-center justify-between text-left">${esc(item.label)} <span class="text-brand transition" :class="sub && 'rotate-45'">${icon('plus', 'size-6')}</span></button>
+    <div id="mm-sub" x-show="sub" x-transition.opacity.duration.300ms class="grid grid-cols-2 gap-x-4 gap-y-2 py-3 pl-1 text-base font-normal text-white/70">${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" class="hover:text-white aria-[current=page]:text-brand" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(c.label)}</a>`).join('')}</div>`
+      : `<a href="${pageUrl(ctx, item.key)}" class="transition hover:translate-x-1 aria-[current=page]:text-brand" ${isCurrent(ctx, item) ? 'aria-current="page"' : ''}>${esc(item.label)}</a>`).join('\n    ')}
+  </nav>
+  <div class="mt-8 grid grid-cols-2 gap-3">
+    ${ctx.site.external[ctx.lang].map((e) => `<a href="${ctx.embed ? ctx.embed.href(e) : e.href}" ${ctx.embed ? ctx.embed.current(e) : 'target="_blank" rel="noopener"'} class="glass rounded-md p-4 transition hover:bg-white/25"><span class="text-xs text-white/60">products.vendeck.com</span><span class="mt-1 flex items-center gap-1 text-lg font-medium">${esc(e.label)} ${icon(ctx.embed ? 'arrow-right' : 'arrow-up-right', 'size-4')}</span></a>`).join('')}
+  </div>
+  <div class="mt-auto flex items-center justify-between pt-8 text-sm">
+    ${langSwitch(ctx, 'flex items-center gap-1.5')}
+    <a href="tel:${ctx.site.contact.phoneHref}" class="text-white/70">${esc(ctx.site.contact.phone)}</a>
+  </div>
+</div>`;
+}
+
+/* ---------- Lightbox (wspólny dla galerii i kolorów) ---------- */
+function lightbox(ctx) {
+  return `<div x-data="lightbox" @lb-open.window="show($event.detail)" x-show="open" x-cloak x-trap.inert.noscroll="open"
+  @keydown.escape.prevent="close()" @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(items.length - 1)"
+  @touchstart.passive="tx = $event.touches[0].clientX" @touchend.passive="swipe($event.changedTouches[0].clientX)"
+  x-transition.opacity.duration.300ms role="dialog" aria-modal="true" :aria-label="current.caption"
+  class="fixed inset-0 z-[60] flex flex-col bg-navy/95 text-white backdrop-blur-sm">
+  <div class="flex items-center justify-between px-5 py-4 text-sm md:px-8">
+    <span x-text="(i + 1) + ' / ' + items.length" aria-live="polite"></span>
+    <span class="hidden text-white/70 md:inline">${esc(ctx.t.galleryHint)}</span>
+    <button type="button" @click="close()" class="grid size-11 place-items-center rounded-full bg-white text-navy" aria-label="${esc(ctx.t.close)}">${icon('x')}</button>
+  </div>
+  <div class="flex min-h-0 flex-1 items-center justify-between gap-3 px-3 md:gap-6 md:px-8" @click.self="close()">
+    <button type="button" @click="prev()" class="hidden size-14 shrink-0 place-items-center rounded-full border border-white/30 transition hover:bg-white hover:text-navy md:grid" aria-label="${esc(ctx.t.prev)}">${icon('chevron-left', 'size-6')}</button>
+    <img :src="current.src" :srcset="current.srcset" sizes="90vw" :alt="current.caption" :width="current.w" :height="current.h" @load="loaded = true" :class="loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'" class="mx-auto max-h-full w-auto max-w-full rounded-md object-contain transition duration-500 ease-out-soft">
+    <button type="button" @click="next()" class="hidden size-14 shrink-0 place-items-center rounded-full bg-white text-navy transition hover:bg-brand md:grid" aria-label="${esc(ctx.t.next)}">${icon('chevron-right', 'size-6')}</button>
+  </div>
+  <p class="px-6 py-5 text-center text-sm md:text-base" x-text="current.caption"></p>
+</div>`;
+}
+
+/* ---------- Okruszki ---------- */
+export function breadcrumbItems(ctx) {
+  const { page, lang } = ctx;
+  if (page.isHome || page.data.noindex) return [];
+  const list = [{ label: ctx.t.home, url: pageUrl(ctx, 'home') }];
+  const parent = ctx.site.menu[lang].find((m) => (m.children ?? []).some((c) => c.key === page.data.key));
+  if (parent) list.push({ label: parent.label, url: pageUrl(ctx, parent.children[0].key) });
+  if (page.data.parent) {
+    const pp = ctx.byKey(page.data.parent, lang);
+    list.push({ label: pp.data.title, url: pp.url });
+  }
+  list.push({ label: page.data.title, url: page.url });
+  return list;
+}
+
+function breadcrumbs(ctx) {
+  const items = breadcrumbItems(ctx);
+  if (items.length < 2) return '';
+  return `<nav aria-label="${esc(ctx.t.breadcrumbs)}" class="text-sm text-white/80"><ol class="flex flex-wrap items-center gap-2">${items.map((c, i) =>
+    i === items.length - 1 ? `<li aria-current="page" class="text-white">${esc(c.label)}</li>` : `<li><a href="${c.url}" class="hover:text-white">${esc(c.label)}</a></li><li aria-hidden="true">/</li>`).join('')}</ol></nav>`;
+}
+
+/* ---------- Hero podstron ---------- */
+function pageHero(ctx) {
+  const d = ctx.page.data;
+  return `<section class="relative isolate overflow-hidden rounded-xl md:rounded-2xl">
+  ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0 -z-10', img: 'h-full w-full object-cover animate-kenburns', sizes: '100vw', priority: true })}
+  <div class="absolute inset-0 -z-10 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
+  ${heroHeader(ctx)}
+  <div class="px-5 pb-10 pt-24 text-white md:px-10 md:pb-14 md:pt-36">
+    ${breadcrumbs(ctx)}
+    <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <h1 class="text-balance text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
+      ${d.lead ? `<p class="max-w-md text-lead leading-snug text-white/85 lg:mb-2" data-reveal style="--d:2">${d.lead}</p>` : ''}
+    </div>
+  </div>
+</section>`;
+}
+
+/* ---------- Stopka ---------- */
+function footer(ctx) {
+  const { site, lang, t } = ctx;
+  const c = site.contact;
+  const menu = site.menu[lang];
+  const decks = menu.find((m) => m.children);
+  const col = (title, links, raw = false) => `<div><p class="${raw ? 'text-sm font-medium text-brand' : 'text-xs font-medium uppercase tracking-label text-brand'}">${esc(title)}</p><ul class="mt-5 space-y-3">${links.join('')}</ul></div>`;
+  const li = (href, label) => `<li><a href="${href}" class="text-white/80 transition hover:text-white">${esc(label)}</a></li>`;
+  return `<footer class="p-2 md:p-3">
+  <div class="overflow-hidden rounded-xl bg-navy px-6 pb-8 pt-16 text-white md:rounded-2xl md:px-12 md:pt-24">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-6" data-reveal>
+        <p class="text-[clamp(40px,6vw,84px)] font-medium leading-[.92] tracking-[-0.04em]">${lang === 'pl' ? 'Porozmawiajmy<br>o Twoim pokładzie.' : "Let's talk<br>about your deck."}</p>
+        <div class="mt-10 flex flex-col gap-3 text-xl md:text-2xl">
+          <a href="mailto:${c.mail}" class="group inline-flex items-center gap-3">${icon('mail', 'size-6 text-brand')}<span class="underline decoration-white/20 underline-offset-8 transition group-hover:decoration-brand">${esc(c.mail)}</span></a>
+          <a href="tel:${c.phoneHref}" class="group inline-flex items-center gap-3">${icon('phone', 'size-6 text-brand')}<span class="underline decoration-white/20 underline-offset-8 transition group-hover:decoration-brand">${esc(c.phone)}</span></a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-10 text-base sm:grid-cols-3 lg:col-span-6">
+        ${col(decks.label, decks.children.map((x) => li(pageUrl(ctx, x.key), x.label)))}
+        ${col('VENDECK', menu.filter((m) => !m.children).map((x) => li(pageUrl(ctx, x.key), x.label)))}
+        ${col('products.vendeck.com', site.external[lang].map((e) => `<li>${extLink(ctx, e, 'text-white/80 transition hover:text-white')}</li>`), true)}
+      </div>
+    </div>
+    <div class="mt-16 grid gap-8 border-t border-white/10 pt-8 text-sm leading-relaxed text-white/70 md:grid-cols-3">
+      <address class="not-italic"><span class="text-white">${esc(t.production)}</span><br>${esc(c.companyName)}<br>${esc(c.street)}, ${esc(c.zip)} ${esc(c.city)}<br><a href="${c.mapsLink}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-white/80 underline-offset-4 hover:underline">${icon('pin', 'size-4')} Google Maps</a></address>
+      <p><span class="text-white">${esc(t.registration)}</span><br>${esc(c.registration.name)}<br>${esc(c.registration.street)}, ${esc(c.registration.zip)} ${esc(c.registration.city)}<br>${esc(t.nip)}: ${esc(c.registration.nip)}</p>
+      <div class="flex flex-col gap-4 md:items-end">
+        ${site.social.facebook ? `<a href="${site.social.facebook}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-white/80 hover:text-white">${facebookIcon()} Facebook</a>` : ''}
+        ${langSwitch(ctx, 'flex items-center gap-1.5 text-white')}
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col justify-between gap-4 text-sm text-white/70 md:flex-row md:items-end">
+      <p>© ${new Date().getFullYear()} ${esc(c.companyName.replace(/\.$/, ''))}. ${esc(t.rights)}${ctx.embed?.footerSlot ?? ''}</p>
+      ${logo('h-8 w-auto text-white md:h-12')}
+    </div>
+  </div>
+</footer>`;
+}
+
+/* ---------- Szkielet dokumentu ---------- */
+function shell(ctx, main) {
+  return `<!DOCTYPE html>
+<html lang="${ctx.lang}">
+${head(ctx)}
+<body x-data>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:shadow-xl">${esc(ctx.t.skip)}</a>
+${ctx.page.data.layout === 'plain' ? '' : stickyHeader(ctx)}
+${mobileMenu(ctx)}
+${main}
+${footer(ctx)}
+${lightbox(ctx)}
+</body>
+</html>`;
+}
+
+/* ---------- Layouty ---------- */
+function deckAside(ctx) {
+  const decks = ctx.site.menu[ctx.lang].find((m) => m.children);
+  return `<aside class="lg:col-span-3">
+  <div class="sticky top-24 space-y-3">
+    <nav aria-label="${esc(decks.label)}" class="space-y-1">
+      ${decks.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''} class="flex items-center justify-between rounded-md px-4 py-3 text-lg text-navy/70 transition hover:bg-white hover:text-navy aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-navy">${esc(c.label)} ${icon('arrow-right', 'size-4 opacity-40')}</a>`).join('')}
+    </nav>
+    <a href="${ctx.site.external[ctx.lang][0].href}" target="_blank" rel="noopener" class="group mt-8 block border-t border-line pt-8">
+      <span class="eyebrow">products.vendeck.com</span>
+      <span class="mt-2 flex items-center gap-2 text-xl font-medium tracking-tight">${esc(ctx.site.external[ctx.lang][0].label)} ${icon('arrow-up-right', 'size-5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5')}</span>
+    </a>
+  </div>
+</aside>`;
+}
+
+export const LAYOUTS = {
+  home: (ctx, body) => shell(ctx, `<main id="main">${body}</main>`),
+
+  page: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}</div>
+<main id="main" class="mx-auto max-w-[1400px] px-5 py-20 md:px-8 md:py-32">${body}</main>`),
+
+  deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}</div>
+<main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 py-20 md:px-8 md:py-32 lg:grid-cols-12 lg:gap-20">
+  <div class="order-first lg:order-last lg:col-span-9">${body}</div>
+  ${deckAside(ctx)}
+</main>`),
+
+  plain: (ctx, body) => shell(ctx, `<main id="main" class="p-2 md:p-3"><section class="relative overflow-hidden rounded-xl bg-navy md:rounded-2xl">${heroHeader(ctx)}<div class="px-5 pb-16 pt-24 text-white md:px-8">${body}</div></section></main>`),
+};
+
+export const layoutCodes = { heroHeader: (ctx) => heroHeader(ctx) };
+
+/** Części osadzane w fabostore (products.vendeck.com) — patrz scripts/export-fabostore.mjs.
+ *  Nagłówek to wersja przyklejona, ale zawsze widoczna (fabostore nie ma hero). */
+export function embedParts(ctx) {
+  return {
+    header: `<header class="fixed inset-x-0 top-0 z-40 p-2">
+  <div class="rounded-md border border-navy/5 bg-white/85 px-4 py-2.5 text-navy shadow-lg shadow-navy/5 backdrop-blur-xl md:px-6">${headerBar(ctx, 's', true)}</div>
+</header>`,
+    mobileMenu: mobileMenu(ctx),
+    footer: footer(ctx),
+  };
+}
+export { renderShortcodes };

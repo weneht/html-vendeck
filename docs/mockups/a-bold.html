@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makieta A — Bold (inspiracja)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter Tight','sans-serif']},colors:{navy:'#0f3452',sky2:'#5cc3f0',teak:'#c29467'}}}}</script>
+<style>.glass{background:rgba(255,255,255,.14);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25)}</style>
+</head>
+<body class="bg-[#f3f4f6] font-sans text-navy antialiased">
+<div class="p-3">
+  <!-- HERO -->
+  <section class="relative h-[760px] rounded-[28px] overflow-hidden">
+    <img src="img/v022.jpg" class="absolute inset-0 w-full h-full object-cover scale-105" alt="">
+    <div class="absolute inset-0 bg-gradient-to-b from-navy/40 via-navy/10 to-navy/70"></div>
+    <header class="relative flex items-center justify-between px-8 pt-6 text-white text-[13px]">
+      <nav class="flex gap-8"><a>Pokłady</a><a>Galeria</a><a>Jak pracujemy</a><a>FAQ</a></nav>
+      <img src="img/logo.svg" class="h-9 brightness-0 invert" alt="Vendeck">
+      <div class="flex items-center gap-6"><span class="opacity-80">PL / <span class="opacity-50">EN</span></span><a class="underline underline-offset-4">ZAPYTAJ O WYCENĘ</a><span class="w-10 h-10 rounded-full bg-white grid place-items-center text-navy">≡</span></div>
+    </header>
+    <h1 class="relative mt-16 px-6 text-white font-medium leading-[.85] tracking-[-0.05em] text-[200px]">PEWNY KROK</h1>
+    <div class="relative px-8 mt-4 flex gap-40 text-white/80 text-xs"><span>Pianka<br>polietylenowa</span><span>Klej<br>3M</span><span>Frezowanie<br>CNC</span></div>
+    <p class="absolute left-8 bottom-10 text-white/90 text-6xl font-light leading-[.95] tracking-tight">Pianka na pokład.<br>Bez kompromisów.</p>
+    <div class="absolute right-56 bottom-44 glass rounded-2xl p-3 flex gap-3 text-white w-72">
+      <img src="img/03_01.png" class="w-16 h-16 rounded-xl object-cover"><div class="text-[11px]"><b class="block text-xs">32 KOMBINACJE KOLORÓW</b>Teak, szarości, czerń — dwie warstwy, dowolny kontrast.<span class="block mt-1">Zobacz kolory →</span></div>
+    </div>
+    <div class="absolute right-8 bottom-8 glass rounded-2xl p-4 flex gap-4 text-white w-80 items-center">
+      <div><div class="text-5xl font-medium tracking-tight">5×</div><div class="text-[11px] opacity-80">lżejsza od drewna teakowego<br>10× od teaku syntetycznego</div></div>
+      <img src="img/v019.jpg" class="w-24 h-28 rounded-xl object-cover">
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="relative py-20 px-10">
+    <div class="flex justify-between items-start">
+      <div class="w-48 h-48 rounded-full bg-white grid place-items-center text-center shadow-sm"><div><div class="text-4xl font-medium">#1</div><div class="text-xs text-navy/60 px-6">pierwsi w Polsce<br>z pianką pokładową</div></div></div>
+      <div class="bg-white rounded-3xl rounded-tl-[60px] p-8 w-[460px] flex gap-8"><span class="text-4xl font-medium">#01</span><div><b class="block text-lg">Nowozelandzka pianka</b><p class="text-sm text-navy/60 mt-1">Zamkniętokomórkowy polietylen odporny na UV, sól i paliwo. <span class="text-navy/40">Projektowany do warunków morskich i śródlądowych.</span></p></div></div>
+    </div>
+    <div class="relative -mt-6 text-center leading-[.9] tracking-[-0.04em] font-medium">
+      <div class="text-[150px] text-navy/25">Twoja łódź,</div>
+      <div class="text-[150px]">Twój wzór</div>
+      <img src="img/v011.jpg" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-[420px] object-cover rounded-[40px] rotate-[8deg] shadow-2xl ring-8 ring-[#f3f4f6]">
+    </div>
+    <div class="flex justify-center gap-[360px] mt-10"><span class="w-12 h-12 rounded-full border border-navy/30 grid place-items-center">‹</span><span class="w-12 h-12 rounded-full bg-navy text-white grid place-items-center">›</span></div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="bg-white rounded-[28px] p-12 grid grid-cols-12 gap-6">
+    <div class="col-span-4">
+      <img src="img/v014.jpg" class="w-20 h-14 rounded-xl object-cover">
+      <h2 class="text-5xl font-medium tracking-tight leading-none mt-8">Sześć powodów, by zostawić teak</h2>
+      <p class="text-sm text-navy/60 mt-6 max-w-xs">Antypoślizgowa nawet na mokro, chłodna w słońcu, miękka pod stopami. Montaż na klej 3M bez wiercenia.</p>
+      <a class="inline-flex mt-8 px-6 py-3 rounded-full bg-navy text-white text-sm">Zobacz realizacje →</a>
+    </div>
+    <div class="col-span-8 flex gap-5 overflow-hidden">
+      <figure class="relative shrink-0 w-64 h-96 rounded-3xl rounded-tr-[70px] overflow-hidden"><img src="img/v015.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-4 left-4 right-4 glass text-white rounded-xl p-3 text-xs"><b class="block text-sm">Antypoślizg</b>Pewny krok nawet na mokrym pokładzie</figcaption></figure>
+      <figure class="relative shrink-0 w-64 h-96 rounded-3xl rounded-tl-[70px] overflow-hidden mt-10"><img src="img/v018.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-4 left-4 right-4 glass text-white rounded-xl p-3 text-xs"><b class="block text-sm">Nie nagrzewa się</b>Zamknięte komórki, niezależnie od koloru</figcaption></figure>
+      <figure class="relative shrink-0 w-64 h-96 rounded-3xl overflow-hidden"><img src="img/v017.jpg" class="w-full h-full object-cover"><figcaption class="absolute bottom-4 left-4 right-4 glass text-white rounded-xl p-3 text-xs"><b class="block text-sm">Komfort</b>Amortyzacja zmniejsza zmęczenie</figcaption></figure>
+    </div>
+  </section>
+</div>
+</body></html>

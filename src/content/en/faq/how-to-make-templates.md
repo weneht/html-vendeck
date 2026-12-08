@@ -1,0 +1,11 @@
+---
+key: faq-templates
+title: How to make templates?
+description: How to prepare templates for a foam deck — PDF instructions, maximum element size 2000 × 1000 mm.
+weight: 2
+---
+Instructions for preparing templates are available as a PDF:
+
+{{ doc href="/doc/vendeck-Instructions-for-preparing-templates.pdf" label="Instructions for preparing templates" }}
+
+A single element can be at most 2000 × 1000 mm — we divide larger ones into parts.
