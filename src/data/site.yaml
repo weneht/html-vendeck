@@ -3,8 +3,10 @@ baseURL: https://vendeck.com
 name: VENDECK
 # themeColor / backgroundColor — z tokenów marki (scripts/lib/tokens.mjs)
 
-# Strona 2. etapu (fabostore)
-productsURL: https://products.vendeck.com
+# Publiczne API fabostore (katalog pokładów, wyszukiwarka, formularz skanowania/wyceny).
+# Build pobiera z niego katalog; przeglądarka woła wyszukiwarkę i formularz.
+# Inny adres (np. DEV http://localhost:8200): VENDECK_API_URL=… npm run build
+api: https://api.vendeck.com/api/public/v1
 
 contact:
   companyName: Aquavendo Sp. z o.o.
@@ -47,47 +49,41 @@ languages:
 # Menu główne. "key" = translationKey strony (link wewnętrzny), "href" = link zewnętrzny.
 menu:
   pl:
-    - label: Pokłady
+    - label: Pokłady VENDECK
       key: decks
       children:
         - { label: Kolory, key: colors }
         - { label: Wzory, key: patterns }
-        - { label: Grafika, key: graphics }
         - { label: Style frezowania, key: milling }
+        - { label: Grafika, key: graphics }
         - { label: Produkty, key: products }
         - { label: Czyszczenie, key: cleaning }
-    - { label: Galeria, key: gallery }
-    - { label: Jak pracujemy, key: process }
-    - { label: FAQ, key: faq }
+        - { label: FAQ, key: faq }
+    - { label: Stocznie, key: shipyards }
+    - { label: Właściciele łodzi, key: owners }
+    - { label: Wędkarze, key: anglers }
+    - { label: Realizacje, key: gallery }
     - { label: Kontakt, key: contact }
   en:
-    - label: Decks
+    - label: VENDECK decks
       key: decks
       children:
         - { label: Colours, key: colors }
         - { label: Patterns, key: patterns }
-        - { label: Graphics, key: graphics }
         - { label: Milling styles, key: milling }
+        - { label: Graphics, key: graphics }
         - { label: Related products, key: products }
         - { label: Maintenance, key: cleaning }
-    - { label: Gallery, key: gallery }
-    - { label: How we work, key: process }
-    - { label: FAQ, key: faq }
+        - { label: FAQ, key: faq }
+    - { label: Shipyards, key: shipyards }
+    - { label: Boat owners, key: owners }
+    - { label: Anglers, key: anglers }
+    - { label: Projects, key: gallery }
     - { label: Contact, key: contact }
-
-# Linki do products.vendeck.com (fabostore)
-external:
-  pl:
-    - { label: Katalog pokładów, href: "https://products.vendeck.com/katalog/" }
-    - { label: Skanowanie łodzi, href: "https://products.vendeck.com/skanowanie/" }
-  en:
-    - { label: Deck catalogue, href: "https://products.vendeck.com/en/catalog/" }
 
 # Przekierowania 301 (trafiają do .htaccess)
 redirects:
   - { from: /pl/, to: / }
-  - { from: /vendeck/, to: /vendeck/kolory/ }
-  - { from: /en/vendeck/, to: /en/vendeck/colors/ }
   - { from: /en/faq/jak-usunac-przyklejony-panel-z-pianki/, to: /en/faq/how-to-remove-a-stuck-panel/ }
   - { from: /en/faq/how-to-install--a-foam-deck/, to: /en/faq/how-to-install-a-foam-deck/ }
   - { from: /en/faq/i-there-a-guarantee/, to: /en/faq/is-there-a-guarantee/ }

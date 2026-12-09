@@ -20,7 +20,9 @@ async function rebuild(changed = new Set(['all'])) {
   if (busy) { pending = new Set([...(pending ?? []), ...changed]); return; }
   busy = true;
   const all = changed.has('all');
-  const ok = (!all && ![...changed].some((f) => f.startsWith('images')) || (await run('node', ['scripts/images.mjs'])))
+  // Katalog z API tylko przy pierwszym buildzie (później: npm run catalog i zapis dowolnego pliku)
+  const ok = (!all || (await run('node', ['scripts/catalog.mjs'])))
+    && (!all && ![...changed].some((f) => f.startsWith('images')) || (await run('node', ['scripts/images.mjs'])))
     && (await run('node', ['scripts/theme.mjs']))
     && (await run('npx', ['tailwindcss', '-i', 'src/css/main.css', '-o', '.cache/main.css']))
     && (await run('node', ['scripts/build.mjs']));

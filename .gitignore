@@ -6,3 +6,5 @@ public/
 *.log
 .claude/settings.local.json
 .tmp/
+# Grafiki katalogu pokładów pobierane z API przy buildzie (scripts/catalog.mjs)
+src/images/catalog/

@@ -26,7 +26,7 @@
   --radius-3xl: 40px;
   --font-sans: 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --text-display: clamp(72px, 15.5vw, 230px);
-  --text-nav: 1rem;
+  --text-nav: 1.125rem;
   --text-lead: clamp(19px, 1.6vw, 23px);
   --text-headline: clamp(38px, 5.6vw, 84px);
   --text-title: clamp(28px, 3vw, 44px);

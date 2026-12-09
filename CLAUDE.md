@@ -22,9 +22,12 @@ Twarde zasady (skrót): żadnych wymyślonych danych technicznych, claimy tylko 
 
 Inna ścieżka repo marki: `VENDECK_BRAND_DIR=… npm run build`.
 
-## products.vendeck.com (fabostore)
+## API fabostore (api.vendeck.com)
 
-`~/dev/django/fabostore` — Django, osobne repo. Wygląd (nagłówek, menu, stopka, tokeny, `shared.css`) generuje ta strona:
+`~/dev/django/fabostore` — Django, osobne repo, backend katalogu łodzi i leadów. Strona czyta katalog w buildzie i woła API z przeglądarki
+(wyszukiwarka, formularz skanowania/wyceny) — `README.md` → „Katalog łodzi i formularze”. Kontrakt API: `fabostore/docs/API_PUBLIC.md`.
+
+Do czasu etapu 5 planu (`fabostore/docs/PLAN_API_PUBLIC.md`) fabostore ma jeszcze strony, których wygląd (nagłówek, menu, stopka, tokeny, `shared.css`) generuje ta strona:
 po zmianie menu, stopki, `src/data/site.yaml`, `i18n.yaml`, `src/css/shared.css`, tokenów albo bloku `// <fabostore>` w `src/js/app.js` →
 `npm run build && npm run export:fabostore`, potem w fabostore `npm run build`. Plików wygenerowanych nie edytuj w fabostore.
 

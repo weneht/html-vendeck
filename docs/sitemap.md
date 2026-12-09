@@ -3,49 +3,41 @@ tytul: Architektura informacji
 status: draft
 ---
 
-# Sitemap (MVP)
+# Sitemap
+
+Stan 2026-12-09 (wg propozycji z 2026-12-04). Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi · Wędkarze · Realizacje · Kontakt.
 
 ```
-/                         Strona główna
-/poklady-piankowe          Linia piankowa (EVA)
-  /<produkt>
-/poklady-kompozytowe       Linia kompozytowa
-  /<produkt>
-/na-wymiar                 Proces: szablon → projekt → produkcja → montaż
-/realizacje                Case studies (filtr: typ łodzi, produkt)
-  /<realizacja>
-/dla-stoczni               B2B / OEM
-/dla-dealerow              Program partnerski
-/poradniki                 Blog
-  /<artykul>
-/kolory-i-faktury          Próbnik
-/do-pobrania               Karty TDS, instrukcje montażu
-/faq
-/o-nas
-/kontakt                   + formularz wyceny
-/polityka-prywatnosci
-/en/...                    wersja angielska
+/                          Strona główna
+/vendeck/                  Pokłady VENDECK (strona zbiorcza)       EN: /en/vendeck/
+  /vendeck/kolory/         Kolory                                  EN: /en/vendeck/colors/
+  /vendeck/wzory/          Wzory                                   EN: /en/vendeck/patterns/
+  /vendeck/style/          Style frezowania                        EN: /en/vendeck/milling-styles/
+  /vendeck/grafika/        Grafika                                 EN: /en/vendeck/graphics/
+  /vendeck/produkty/       Produkty                                EN: /en/vendeck/related-products/
+  /vendeck/czyszczenie/    Czyszczenie                             EN: /en/vendeck/maintenance/
+  /faq/                    FAQ (w menu pod Pokłady VENDECK)        EN: /en/faq/
+/stocznie/                 Stocznie — robocza, noindex             EN: /en/shipyards/
+/wlasciciele-lodzi/        Właściciele łodzi — robocza, noindex    EN: /en/boat-owners/
+/wedkarze/                 Wędkarze — robocza, noindex             EN: /en/anglers/
+/vendeck/galeria/          Realizacje                              EN: /en/vendeck/gallery/
+/jak-pracujemy/            Jak pracujemy (poza menu: strona główna, stopka)   EN: /en/how-we-operate/
+/kontakt/                  Kontakt                                 EN: /en/contact/
+/katalog/                  Katalog pokładów (marki łodzi, z API)   EN: /en/catalogue/
+  /katalog/<marka>/        Modele marki (generowane w buildzie)
+    /katalog/<marka>/<model>/  Pokłady dla modelu
+/skanowanie/               Zamówienie skanowania (tylko PL)
+/wycena/                   Zapytanie o wycenę                      EN: /en/quote/
 ```
 
-Uwaga: w adresach URL bez polskich znaków (np. `/poklady-piankowe`).
+Uwaga: w adresach URL bez polskich znaków.
 
 ## Ścieżki użytkownika
-1. Armator: Home → Na wymiar → Realizacje → Wycena
-2. Stocznia: Home → Dla stoczni → Pokłady kompozytowe → Kontakt
-3. DIY: Poradnik (Google) → Produkt → Wycena / sklep
+1. Stocznia: Home → Stocznie → Kontakt
+2. Właściciel łodzi: Home → wyszukiwarka → strona modelu → skanowanie (PL) albo wycena; brak łodzi → skanowanie/wycena
+3. Wędkarz: Home → Wędkarze → Kontakt
 
-## products.vendeck.com (fabostore — osobna aplikacja)
+## api.vendeck.com (fabostore — backend)
 
-```
-/                          Start (wyszukiwarka modeli łodzi)
-/katalog/                  Marki łodzi            EN: /en/catalog/
-  /<marka>/                Modele marki
-    /<model>/              Wzory pokładów dla modelu
-/szukaj/                   Wyszukiwanie (htmx)    EN: /en/search/
-/skanowanie/               Formularz zamówienia skanowania/pomiaru   EN: /en/scan/
-  /dziekujemy/                                     EN: /en/scan/thank-you/
-/polityka-prywatnosci/                            EN: /en/privacy-policy/
-/logowanie/, /konto/       Konta monterów         EN: /en/login/, /en/account/
-```
-
-Nagłówek i stopka są wspólne z vendeck.com (menu vendeck.com z adresami absolutnymi + linki do katalogu i skanowania). Szczegóły: `README.md` → products.vendeck.com.
+Bez stron publicznych (po etapie 5 planu `fabostore/docs/PLAN_API_PUBLIC.md`): publiczne API `/api/public/v1/` + panel admina.
+Stare adresy products.vendeck.com → 301 na odpowiedniki na vendeck.com (etap 4).

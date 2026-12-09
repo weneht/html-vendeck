@@ -1,0 +1,20 @@
+---
+key: catalog
+title: Katalog pokładów
+seoTitle: Katalog pokładów z pianki do łodzi — marki i modele | VENDECK
+heading: Katalog pokładów
+description: Katalog pokładów VENDECK. Znajdź markę i model swojej łodzi i zobacz gotowe projekty pokładu — wzory i kolory. Nie ma Twojej łodzi? Zamów skanowanie.
+lead: Sprawdź, czy mamy już projekt pokładu dla Twojej łodzi.
+hero: gallery/vendeck-017.jpg
+---
+<!-- Marki i modele z publicznego API fabostore (scripts/catalog.mjs); strony marek i modeli generuje build. Claimy: C006, C008. -->
+<div class="grid gap-16 lg:grid-cols-12">
+  <div class="lg:col-span-6" data-reveal>
+    <p class="eyebrow">Katalog pokładów</p>
+    <h2 class="headline mt-5">Twoja łódź,<br><span class="text-muted">Twój wzór.</span></h2>
+  </div>
+  <div class="relative z-20 lg:col-span-6 lg:pt-4" data-reveal style="--d:2">{{ boatSearch id="catalog" }}</div>
+</div>
+
+<h2 class="subhead mt-20 md:mt-28" data-reveal>Marki łodzi</h2>
+<div class="mt-10">{{ catalogBrands }}</div>

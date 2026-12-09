@@ -28,7 +28,7 @@ async function trim(cacheName, max) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  // Tylko GET z tej samej domeny (products.vendeck.com i inne idą bez SW)
+  // Tylko GET z tej samej domeny — API (api.vendeck.com), mapa i inne domeny idą bez SW (bez cache)
   if (req.method !== 'GET' || url.origin !== location.origin) return;
 
   // Strony: najpierw sieć, potem cache, na końcu strona offline

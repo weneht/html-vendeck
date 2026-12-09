@@ -19,19 +19,59 @@ ogTitle: Your dream deck — sooner than you think.
 
     <div class="relative mt-auto flex flex-col gap-8 p-5 md:flex-row md:items-end md:justify-between md:p-10">
       <div data-reveal style="--d:2">
-        <p class="text-sm font-medium uppercase tracking-label text-brand">Foam boat decking</p>
+        <p class="text-sm font-medium uppercase tracking-label text-brand">VENDECK decks</p>
         <h1 class="mt-4 text-[clamp(34px,5vw,68px)] font-light leading-[.98] tracking-tight text-white">Your dream deck —<br>sooner than you think.</h1>
       </div>
       <div class="flex flex-wrap gap-3" data-reveal style="--d:3">
-        <a href="{{ url key="contact" }}" class="btn-brand">Request a quote {{ icon name="arrow-right" class="size-4" }}</a>
-        <a href="{{ url key="gallery" }}" class="btn-light">Projects</a>
+        <a href="{{ url key="colors" }}" class="btn-brand">See the colours {{ icon name="arrow-right" class="size-4" }}</a>
+        <a href="{{ url key="shipyards" }}" class="btn-light">For shipyards</a>
       </div>
     </div>
   </section>
 </div>
 
+<!-- POKŁADY VENDECK -->
+<section class="mx-auto max-w-[1400px] px-5 py-24 md:px-8 md:py-32">
+  <div class="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+    <h2 class="headline" data-reveal>VENDECK decks<br><span class="text-muted">colour, pattern, style, graphics</span></h2>
+    <div class="max-w-md" data-reveal style="--d:2">
+      <p class="lead-text">You choose the colour, pattern and edge style — we prepare the design before we cut anything.</p>
+      <a href="{{ url key="decks" }}" class="btn-outline mt-6">About VENDECK decks {{ icon name="arrow-right" class="size-4" }}</a>
+    </div>
+  </div>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <a href="{{ url key="colors" }}" class="group card-hover overflow-hidden rounded-lg bg-white" data-reveal>{{ picture src="gallery/vendeck-003.jpg" alt="VENDECK foam deck — sample colour combination" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" }}<span class="block p-6"><span class="eyebrow">{{ count what="colors" }} combinations</span><span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">Colours {{ icon name="arrow-right" class="size-5 transition group-hover:translate-x-1" }}</span><span class="mt-2 block text-lg leading-snug text-navy/70">The deck colour and a contrasting groove.</span></span></a>
+    <a href="{{ url key="patterns" }}" class="group card-hover overflow-hidden rounded-lg bg-white" data-reveal style="--d:1">{{ picture src="gallery/vendeck-012.jpg" alt="VENDECK foam panel with a milled pattern" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" }}<span class="block p-6"><span class="eyebrow">Planks · geometric</span><span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">Patterns {{ icon name="arrow-right" class="size-5 transition group-hover:translate-x-1" }}</span><span class="mt-2 block text-lg leading-snug text-navy/70">Or a pattern designed for your boat.</span></span></a>
+    <a href="{{ url key="milling" }}" class="group card-hover overflow-hidden rounded-lg bg-white" data-reveal style="--d:2">{{ picture src="gallery/vendeck-024.jpg" alt="Milled edges and grooves of VENDECK foam" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" }}<span class="block p-6"><span class="eyebrow">S1–S4</span><span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">Milling styles {{ icon name="arrow-right" class="size-5 transition group-hover:translate-x-1" }}</span><span class="mt-2 block text-lg leading-snug text-navy/70">The shape of edges and grooves.</span></span></a>
+    <a href="{{ url key="graphics" }}" class="group card-hover overflow-hidden rounded-lg bg-white" data-reveal style="--d:3">{{ picture src="gallery/vendeck-011.jpg" alt="Graphic milled into a VENDECK foam deck" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" }}<span class="block p-6"><span class="eyebrow">Logo · boat name</span><span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">Graphics {{ icon name="arrow-right" class="size-5 transition group-hover:translate-x-1" }}</span><span class="mt-2 block text-lg leading-snug text-navy/70">From a file or a photo.</span></span></a>
+  </div>
+</section>
+<div class="pb-24 md:pb-32">{{ colorMarquee }}</div>
+
+<!-- DLA KOGO -->
+<section class="mx-auto max-w-[1400px] px-5 pb-24 md:px-8 md:pb-32">
+  <h2 class="headline mb-16" data-reveal>Who it's for</h2>
+  <div class="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
+    <a href="{{ url key="shipyards" }}" class="group card-hover flex min-h-80 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-10" data-reveal>
+      <span class="eyebrow-dark">Shipyards · boat builders · service yards</span>
+      <span class="mt-10 block"><span class="block text-title font-medium leading-[1.05] tracking-tight">Shipyards</span><span class="mt-4 block text-lg leading-snug text-white/80">Custom-fit deck parts for your boats — made from your CAD drawings or templates.</span><span class="mt-6 flex items-center gap-2 text-brand">For shipyards {{ icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" }}</span></span>
+    </a>
+    <div class="relative z-20 flex min-h-80 flex-col justify-between rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:1">
+      <span class="eyebrow">Deck catalogue</span>
+      <div class="mt-10">
+        <a href="{{ url key="owners" }}" class="group block"><span class="flex items-center justify-between text-title font-medium leading-[1.05] tracking-tight">Boat owners</span><span class="mt-4 block text-lg leading-snug text-navy/70">Check whether we already have a deck design for your boat.</span></a>
+        <div class="mt-6">{{ boatSearch variant="paper" id="home" }}</div>
+      </div>
+    </div>
+    <a href="{{ url key="anglers" }}" class="group card-hover flex min-h-80 flex-col justify-between rounded-lg bg-white p-8 md:p-10" data-reveal style="--d:2">
+      <span class="eyebrow">Fishing boats · inflatables</span>
+      <span class="mt-10 block"><span class="block text-title font-medium leading-[1.05] tracking-tight">Anglers</span><span class="mt-4 block text-lg leading-snug text-navy/70">A deck made to fit your fishing boat, inflatable or RIB — with your pattern and graphics.</span><span class="mt-6 flex items-center gap-2 font-medium">For anglers {{ icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" }}</span></span>
+    </a>
+  </div>
+</section>
+
 <!-- OBIETNICA -->
-<section class="relative isolate mx-auto max-w-[1400px] overflow-hidden px-5 py-24 md:px-8 md:py-36">
+<section class="relative isolate mx-auto max-w-[1400px] overflow-hidden px-5 pb-24 pt-0 md:px-8 md:pb-36">
   {{ deckArt class="deck-art left-1/2 top-1/2 w-[1100px] max-w-none -translate-x-1/2 -translate-y-1/2" }}
   <div class="mx-auto max-w-5xl text-center" data-reveal>
     <h2 class="headline">Tell us how your boat should look.<br><span class="text-muted">We'll take care of the rest.</span></h2>
@@ -70,37 +110,18 @@ ogTitle: Your dream deck — sooner than you think.
   </div>
 </section>
 
-<!-- KOLORY -->
-<section class="overflow-hidden py-24 md:py-32">
-  <div class="mx-auto mb-16 flex max-w-[1400px] flex-col justify-between gap-8 px-5 md:flex-row md:items-end md:px-8">
-    <h2 class="headline" data-reveal>{{ count what="colors" }} colour<br><span class="text-muted">combinations</span></h2>
-    <div class="max-w-md" data-reveal style="--d:2">
-      <p class="lead-text">Two layers — milling reveals the bottom colour and creates the groove.</p>
-      <a href="{{ url key="colors" }}" class="btn-outline mt-6">All colours {{ icon name="arrow-right" class="size-4" }}</a>
-    </div>
-  </div>
-  {{ colorMarquee }}
-</section>
-
 <!-- REALIZACJE -->
-<section class="mx-auto max-w-[1400px] px-5 pb-24 md:px-8 md:pb-32">
+<section class="mx-auto max-w-[1400px] px-5 py-24 md:px-8 md:py-32">
   <div class="mb-16 flex items-end justify-between gap-6">
     <h2 class="headline" data-reveal>Projects</h2>
-    <a href="{{ url key="gallery" }}" class="btn-outline shrink-0" data-reveal>Gallery {{ icon name="arrow-right" class="size-4" }}</a>
+    <a href="{{ url key="gallery" }}" class="btn-outline shrink-0" data-reveal>All projects {{ icon name="arrow-right" class="size-4" }}</a>
   </div>
-  <div class="grid gap-6 md:grid-cols-2">
-    <a href="{{ url key="gallery" }}" class="group overflow-hidden rounded-lg" data-reveal>{{ picture src="gallery/vendeck-009.jpg" alt="Rinker boat with a grey foam deck and logo on the platform" class="aspect-[4/3]" img="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:768px) 50vw, 100vw" }}</a>
-    <a href="{{ url key="gallery" }}" class="group overflow-hidden rounded-lg md:mt-24" data-reveal style="--d:2">{{ picture src="gallery/vendeck-017.jpg" alt="Cockpit and stern in Teak colour" class="aspect-[4/3]" img="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:768px) 50vw, 100vw" }}</a>
-  </div>
-</section>
-
-<!-- DLA FIRM -->
-<section class="mx-auto max-w-[1400px] px-5 pb-24 md:px-8 md:pb-32">
-  <div class="grid gap-10 border-t border-line pt-16 md:grid-cols-12 md:pt-24">
-    <h2 class="text-title font-medium leading-[1.05] tracking-tight text-balance md:col-span-5" data-reveal>For boat builders, service yards and fitters</h2>
-    <div class="md:col-span-6 md:col-start-7" data-reveal style="--d:2">
-      <p class="lead-text">Send us your drawings — we'll take care of the rest. Custom-fit parts, consistent and fast, ready to install.</p>
-      <a href="{{ url key="contact" }}" class="btn-dark mt-8">Let's talk {{ icon name="arrow-right" class="size-4" }}</a>
-    </div>
+  <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:0"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-009.jpg" alt="Rinker — grey planks and logo on the swim platform" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Rinker — grey planks and logo on the swim platform</span></a>
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:1"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-017.jpg" alt="Cockpit and stern in Teak colour with the boat's name" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Cockpit and stern in Teak colour with the boat's name</span></a>
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:2"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-023.jpg" alt="Sailing yacht — foredeck in Teak colour" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Sailing yacht — foredeck in Teak colour</span></a>
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:0"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-019.jpg" alt="Bow deck — grey planks with black grooves" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Bow deck — grey planks with black grooves</span></a>
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:1"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-025.jpg" alt="Motorboat — black planks with light grooves" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Motorboat — black planks with light grooves</span></a>
+    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:2"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-010.jpg" alt="Swim platform — grey planks with a coloured logo" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Swim platform — grey planks with a coloured logo</span></a>
   </div>
 </section>

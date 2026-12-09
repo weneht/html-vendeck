@@ -6,7 +6,9 @@ import path from 'node:path';
 import { marked } from 'marked';
 import sharp from 'sharp';
 import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
-import { loadLogo, galleryFragments, renderShortcodes } from './lib/components.mjs';
+import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
+import { loadCatalog, catalogPages, modelPaths, brandBody, modelBody, catalogBrands, boatSearch } from './lib/catalog.mjs';
+import { leadForm } from './lib/leadform.mjs';
 import { LAYOUTS, layoutCodes } from './lib/layout.mjs';
 import { loadPages } from './lib/pages.mjs';
 import { colors as C } from './lib/tokens.mjs';
@@ -25,6 +27,10 @@ const i18n = await readYaml(path.join(SRC, 'data/i18n.yaml'));
 const gallery = await readYaml(path.join(SRC, 'data/gallery.yaml'));
 const colors = await readYaml(path.join(SRC, 'data/colors.yaml'));
 const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.json'), 'utf8'));
+// Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
+const catalog = await loadCatalog();
+const api = (process.env.VENDECK_API_URL ?? site.api).replace(/\/$/, '');
+registerShortcodes({ catalogBrands, boatSearch, leadForm });
 await loadLogo();
 
 /* ---------- Czysty katalog wyjściowy ---------- */
@@ -44,7 +50,13 @@ const assets = {
   alpine: await emit(path.join(NM, 'alpinejs/dist/cdn.min.js'), 'alpine', 'js'),
   focus: await emit(path.join(NM, '@alpinejs/focus/dist/cdn.min.js'), 'alpine-focus', 'js'),
   htmx: await emit(path.join(NM, 'htmx.org/dist/htmx.min.js'), 'htmx', 'js'),
+  leaflet: await emit(path.join(NM, 'leaflet/dist/leaflet.js'), 'leaflet', 'js'),
+  leafletCss: await emit(path.join(NM, 'leaflet/dist/leaflet.css'), 'leaflet', 'css'),
 };
+// Ikony pinezki Leaflet (komponent locationPicker)
+const leafletIcons = {};
+for (const [k, f] of [['icon', 'marker-icon'], ['icon2x', 'marker-icon-2x'], ['shadow', 'marker-shadow']])
+  leafletIcons[k] = await emit(path.join(NM, `leaflet/dist/images/${f}.png`), `leaflet-${f}`, 'png');
 for (const sub of ['latin', 'latin-ext'])
   await fs.cp(path.join(NM, `@fontsource-variable/inter-tight/files/inter-tight-${sub}-wght-normal.woff2`), path.join(OUT, `assets/fonts/inter-tight-${sub}.woff2`));
 
@@ -54,6 +66,7 @@ await fs.cp(path.join(SRC, 'static'), OUT, { recursive: true });
 
 /* ---------- Strony ---------- */
 const pages = await loadPages(site);
+pages.push(...catalogPages(catalog, pages));
 
 const byKey = (key, lang) => pages.find((p) => p.data.key === key && p.lang === lang);
 const translations = (page) => (page.data.noindex ? [page] : pages.filter((p) => p.data.key === page.data.key));
@@ -77,7 +90,7 @@ function wrap(text, max) {
 async function ogImage(page) {
   const title = page.data.ogTitle ?? page.data.title;
   const key = hash(Buffer.from(page.data.hero + '|' + title + '|v2'));
-  const name = `${page.lang}-${page.data.key}-${key}.jpg`;
+  const name = `${page.lang}-${page.data.key.replace(/[^a-z0-9-]+/gi, '-')}-${key}.jpg`;
   const cached = path.join(OG_DIR, name);
   try { await fs.access(cached); } catch {
     const src = path.join(SRC, 'images', page.data.hero);
@@ -99,7 +112,7 @@ async function ogImage(page) {
 function makeCtx(page) {
   return {
     site, lang: page.lang, t: i18n[page.lang], page, pages, manifest, gallery, colors, assets,
-    byKey, translations, faqItems, layoutCodes,
+    byKey, translations, faqItems, layoutCodes, catalog, api, leafletIcons,
   };
 }
 
@@ -117,7 +130,7 @@ for (const p of pages.filter((p) => p.isFaqItem)) p.html = renderBody(p);
 for (const page of pages) {
   const ctx = makeCtx(page);
   ctx.ogImage = await ogImage(page);
-  let body = page.html ?? renderBody(page);
+  let body = page.catalog ? (page.catalog.kind === 'brand' ? brandBody(ctx) : modelBody(ctx)) : (page.html ?? renderBody(page));
   if (page.isFaqItem) {
     body = `<div class="grid gap-16 lg:grid-cols-12">
   <article class="content faq-answer lg:col-span-7">${body}</article>
@@ -135,6 +148,10 @@ for (const lang of Object.keys(site.languages)) {
   const ctx = makeCtx(byKey('gallery', lang));
   for (const [url, html] of Object.entries(galleryFragments(ctx))) await write(path.join(OUT, url), html);
 }
+
+/* ---------- Katalog: adresy zbudowanych stron modeli (wyszukiwarka linkuje tylko do nich) ---------- */
+for (const lang of Object.keys(site.languages))
+  await write(path.join(OUT, `_frag/catalog/${lang}.json`), JSON.stringify(modelPaths(catalog, pages, lang)));
 
 /* ---------- Ikony PWA i favicon ---------- */
 const iconSrc = path.join(SRC, 'images/brand/icon.png');
@@ -210,4 +227,5 @@ const htaccess = (await fs.readFile(path.join(SRC, 'htaccess.conf'), 'utf8'))
   .replace('# __REDIRECTS__', site.redirects.map((r) => `RewriteRule ^${r.from.replace(/^\//, '').replace(/\./g, '\\.')}?$ ${r.to} [R=301,L]`).join('\n'));
 await write(path.join(OUT, '.htaccess'), htaccess);
 
+if (!catalog.fetchedAt) console.warn('\x1b[33mBuild: katalog pokładów pusty (API było niedostępne przy `npm run catalog`).\x1b[0m');
 console.log(`Build: ${pages.length} stron, ${((Date.now() - t0) / 1000).toFixed(1)} s → public/`);

@@ -67,6 +67,292 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
+  /* ---------- Katalog pokładów i formularz (publiczne API fabostore, fabostore/docs/API_PUBLIC.md) ---------- */
+
+  // Forma liczebnika: [1, 2–4 (bez 12–14), 5+] — dla EN druga i trzecia są takie same
+  const plural = (forms, n) => {
+    const d = n % 10, t = n % 100;
+    const i = n === 1 ? 0 : d >= 2 && d <= 4 && (t < 12 || t > 14) ? 1 : 2;
+    return forms[i].replace('%n', n);
+  };
+
+  // Wyszukiwarka modeli łodzi: na żywo z API; wynik linkuje do zbudowanej strony modelu,
+  // a model dodany po buildzie — do formularza z wybraną łodzią
+  Alpine.data('boatSearch', (c) => ({
+    q: '',
+    results: [],
+    message: '',
+    open: false,
+    paths: null,
+    seq: 0,
+    async loadPaths() {
+      if (this.paths) return;
+      try { this.paths = await (await fetch(c.paths)).json(); } catch { this.paths = {}; }
+    },
+    async run(submit = false) {
+      const q = this.q.trim();
+      const seq = ++this.seq;
+      if (!q) { this.results = []; this.message = ''; this.open = false; return; }
+      if (q.length < 2) { this.results = []; this.message = c.t.tooShort.replace('%n', 2); this.open = true; return; }
+      try {
+        const [res] = await Promise.all([fetch(`${c.api}/search/?q=${encodeURIComponent(q)}&lang=${c.lang}`), this.loadPaths()]);
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        if (seq !== this.seq) return; // odpowiedź na starsze zapytanie
+        this.results = data.results.map((r) => {
+          const href = this.paths[`${r.brand.slug}/${r.slug}`];
+          const fallback = `${c.fallback}?${new URLSearchParams({ model: r.id, brand: r.brand.name, name: r.name })}`;
+          return { ...r, href: href ?? fallback, meta: [r.years, href ? plural(c.t.decks, r.decks_count) : c.t.notBuilt].filter(Boolean).join(' · ') };
+        });
+        this.message = this.results.length ? '' : c.t.notFound.replace('%q', q);
+        if (submit && this.results.length === 1) { window.location.href = this.results[0].href; return; }
+      } catch {
+        if (seq !== this.seq) return;
+        this.results = [];
+        this.message = c.t.error;
+      }
+      this.open = true;
+    },
+  }));
+
+  // Formularz skanowania / wyceny: token i konfiguracja z API, wysyłka fetch (multipart), błędy pól z API.
+  // Rodzaj liczony jak w API: adres lub pinezka (przy otwartej karcie skanowania) → skanowanie, inaczej wycena.
+  Alpine.data('leadForm', (c) => ({
+    t: c.t,
+    icons: c.icons,
+    ready: false,
+    sending: false,
+    done: false,
+    result: {},
+    errors: {},
+    message: '',
+    configError: '',
+    token: '',
+    materials: [],
+    mapConfig: null,
+    maxPhotos: 10,
+    boatModel: '',
+    deck: '',
+    material: '',
+    consent: false,
+    scanOpen: c.mode === 'scan',
+    hasPin: false,
+    hasAddress: false,
+    boatLabel: '',
+    get deckLabel() {
+      const d = c.decks[this.deck];
+      return d && String(d.model) === String(this.boatModel) ? d.label : '';
+    },
+    get materialLabel() { return this.materials.find((m) => m.slug === this.material)?.name ?? c.t.advise; },
+    get kind() { return this.scanOpen && (this.hasAddress || this.hasPin) ? 'scan' : 'quote'; },
+    get kindLabel() { return this.kind === 'scan' ? c.t.kindScan : c.t.kindQuote; },
+    get submitLabel() { return this.kind === 'scan' ? c.t.submitScan : c.t.submitQuote; },
+    get form() { return this.$root.querySelector('form'); },
+
+    async init() {
+      const params = new URLSearchParams(location.search);
+      const deck = c.decks[params.get('deck')];
+      const select = this.form.elements.namedItem('boat_model');
+      const hasOption = (v) => select && [...select.options].some((o) => o.value === String(v));
+      if (deck && hasOption(deck.model)) { this.deck = params.get('deck'); this.boatModel = String(deck.model); }
+      else if (hasOption(params.get('model'))) this.boatModel = params.get('model');
+      else if (params.get('brand') || params.get('name')) {
+        this.form.elements.namedItem('boat_brand_name').value = params.get('brand') ?? '';
+        this.form.elements.namedItem('boat_model_name').value = params.get('name') ?? '';
+      }
+      this.$watch('boatModel', () => { if (!this.deckLabel) this.deck = ''; this.$nextTick(() => this.refresh()); });
+      await this.loadConfig();
+      if (this.materials.some((m) => m.slug === params.get('material'))) this.material = params.get('material');
+      this.$nextTick(() => this.refresh());
+    },
+
+    async loadConfig() {
+      try {
+        const res = await fetch(`${c.api}/leads/config/?lang=${c.lang}`);
+        if (!res.ok) throw new Error(res.status);
+        const cfg = await res.json();
+        this.token = cfg.form_token;
+        this.materials = cfg.materials;
+        this.maxPhotos = cfg.max_photos;
+        this.mapConfig = cfg.map;
+        if (cfg.default_country && !this.form.elements.namedItem('country')?.value) {
+          const country = this.form.elements.namedItem('country');
+          if (country) country.value = cfg.default_country;
+        }
+        this.configError = '';
+        this.ready = true;
+      } catch {
+        this.configError = navigator.onLine ? c.t.configFailed : c.t.offline;
+      }
+    },
+
+    refresh() {
+      const el = this.form.elements;
+      const value = (name) => (el.namedItem(name)?.value ?? '').trim();
+      const select = el.namedItem('boat_model');
+      this.boatLabel = select && select.value
+        ? select.selectedOptions[0].text.trim()
+        : [value('boat_brand_name'), value('boat_model_name')].filter(Boolean).join(' ');
+      this.hasAddress = ['street', 'postal_code', 'city'].some((name) => value(name) !== '');
+    },
+
+    toggleScan() { this.scanOpen = !this.scanOpen; },
+
+    async submit() {
+      if (this.sending) return;
+      this.errors = {};
+      this.message = '';
+      if (!navigator.onLine) { this.message = c.t.offline; return; }
+      if (!this.ready) await this.loadConfig();
+      if (!this.ready) return;
+      this.sending = true;
+      const body = new FormData(this.form);
+      body.set('form_token', this.token);
+      let res;
+      try {
+        res = await fetch(`${c.api}/leads/?lang=${c.lang}`, { method: 'POST', body });
+      } catch {
+        this.message = navigator.onLine ? c.t.failed : c.t.offline;
+        this.sending = false;
+        return;
+      }
+      let data = {};
+      try { data = await res.json(); } catch { /* odpowiedź bez JSON */ }
+      this.sending = false;
+      if (res.status === 201) {
+        this.result = data;
+        this.done = true;
+        this.$nextTick(() => { this.$refs.thanks.scrollIntoView({ block: 'center' }); this.$refs.thanks.focus({ preventScroll: true }); });
+      } else if (res.status === 400 && data.form_token) {
+        // Token wygasł — nowy z API; dane zostają w formularzu
+        await this.loadConfig();
+        this.message = data.form_token[0];
+      } else if (res.status === 400) {
+        this.errors = data;
+        this.message = c.t.errors;
+        this.$nextTick(() => this.form.querySelector('[aria-invalid="true"]')?.focus());
+      } else {
+        this.message = data.detail ?? c.t.failed;
+      }
+    },
+  }));
+
+  // Zdjęcia: przeciągnij i upuść (komputer), aparat lub galeria (telefon), podgląd, usuwanie.
+  // Lista plików trafia do <input name="photos"> przez DataTransfer — FormData wysyła ją razem z formularzem.
+  Alpine.data('photoDrop', () => {
+    const isImage = (f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name);
+    const canPreview = (f) => /^image\/(jpe?g|png|webp|gif|avif)$/.test(f.type);
+    const fileKey = (f) => `${f.name}:${f.size}:${f.lastModified}`;
+    let files = [];
+    return {
+      items: [],
+      dragging: false,
+      error: '',
+      get countText() { return this.t.photoCount.replace('%(count)s', this.items.length).replace('%(max)s', this.maxPhotos); },
+      get limitText() { return this.t.photosLimit.replace('%(count)s', this.maxPhotos); },
+      add(list) {
+        this.error = '';
+        const incoming = Array.from(list || []);
+        if (incoming.some((f) => !isImage(f))) this.error = this.t.notImage;
+        for (const f of incoming.filter(isImage)) {
+          if (files.some((x) => fileKey(x) === fileKey(f))) continue;
+          if (files.length >= this.maxPhotos) { this.error = this.t.tooMany.replace('%(count)s', this.maxPhotos); break; }
+          files.push(f);
+          this.items.push({ key: fileKey(f), name: f.name, url: canPreview(f) ? URL.createObjectURL(f) : null });
+        }
+        this.sync();
+      },
+      remove(i) {
+        const [item] = this.items.splice(i, 1);
+        if (item?.url) URL.revokeObjectURL(item.url);
+        files.splice(i, 1);
+        this.error = '';
+        this.sync();
+      },
+      onDrop(e) { this.dragging = false; this.add(e.dataTransfer.files); },
+      onLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) this.dragging = false; },
+      sync() {
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        this.$refs.input.files = dt.files;
+      },
+    };
+  });
+
+  // Miejsce łodzi: mapa OpenStreetMap (Leaflet), pinezka, lokalizacja z telefonu (tylko po kliknięciu).
+  // Mapa powstaje po pobraniu konfiguracji i otwarciu karty skanowania. Obiekty Leaflet poza danymi Alpine.
+  Alpine.data('locationPicker', () => {
+    let map = null, marker = null, circle = null;
+    const round6 = (v) => Math.round(v * 1e6) / 1e6;
+    return {
+      lat: null,
+      lng: null,
+      source: 'none',
+      accuracy: null,
+      locating: false,
+      error: '',
+      get hasPin() { return this.lat !== null && this.lng !== null; },
+      get statusText() {
+        if (!this.hasPin) return this.t.mapHint;
+        return this.source === 'gps' && this.accuracy ? this.t.mapGps.replace('%(m)s', Math.round(this.accuracy)) : this.t.mapPin;
+      },
+      init() {
+        const start = () => {
+          if (map) { if (this.scanOpen) setTimeout(() => map.invalidateSize(), 60); return; }
+          if (this.mapConfig && this.scanOpen && window.L) this.$nextTick(() => this.create());
+        };
+        this.$watch('mapConfig', start);
+        this.$watch('scanOpen', start);
+        start();
+      },
+      create() {
+        const L = window.L;
+        const cfg = this.mapConfig;
+        const icon = L.icon({ iconUrl: this.icons.icon, iconRetinaUrl: this.icons.icon2x, shadowUrl: this.icons.shadow, iconSize: [25, 41], iconAnchor: [12, 41], shadowSize: [41, 41] });
+        map = L.map(this.$refs.map, { scrollWheelZoom: false }).setView(cfg.center, cfg.zoom);
+        L.tileLayer(cfg.tile_url, { maxZoom: 19, attribution: cfg.attribution, referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(map);
+        marker = L.marker(cfg.center, { icon, draggable: true, autoPan: true });
+        marker.on('dragend', () => { const p = marker.getLatLng(); this.setPin(p.lat, p.lng, 'pin'); });
+        map.on('click', (e) => this.setPin(e.latlng.lat, e.latlng.lng, 'pin'));
+        setTimeout(() => map.invalidateSize(), 200);
+      },
+      setPin(lat, lng, source, accuracy = null) {
+        this.lat = round6(lat);
+        this.lng = round6(lng);
+        this.source = source;
+        this.accuracy = source === 'gps' ? accuracy : null;
+        this.error = '';
+        marker.setLatLng([this.lat, this.lng]);
+        if (!map.hasLayer(marker)) marker.addTo(map);
+        if (circle) { circle.remove(); circle = null; }
+        if (this.accuracy) {
+          // Kolor z tokenu marki (bez wpisanego HEX)
+          const brand = getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim();
+          circle = window.L.circle([this.lat, this.lng], { radius: this.accuracy, color: brand, weight: 1, fillOpacity: 0.15 }).addTo(map);
+        }
+        map.setView([this.lat, this.lng], Math.max(map.getZoom(), 16));
+        this.$dispatch('pin-change', { hasPin: true });
+      },
+      clearPin() {
+        this.lat = this.lng = this.accuracy = null;
+        this.source = 'none';
+        marker?.remove();
+        if (circle) { circle.remove(); circle = null; }
+        this.$dispatch('pin-change', { hasPin: false });
+      },
+      locate() {
+        if (!('geolocation' in navigator)) { this.error = this.t.mapUnsupported; return; }
+        this.locating = true;
+        this.error = '';
+        navigator.geolocation.getCurrentPosition(
+          (p) => { this.locating = false; if (map) this.setPin(p.coords.latitude, p.coords.longitude, 'gps', p.coords.accuracy); },
+          (f) => { this.locating = false; this.error = f.code === f.PERMISSION_DENIED ? this.t.mapDenied : this.t.mapFailed; },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+        );
+      },
+    };
+  });
+
   // Lightbox: zbiera elementy [data-lb="grupa"] w chwili otwarcia (działa też z doładowanymi przez htmx)
   Alpine.data('lightbox', () => ({
     open: false,

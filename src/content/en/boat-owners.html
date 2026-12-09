@@ -1,0 +1,43 @@
+---
+key: owners
+title: Boat owners
+seoTitle: Custom-fit foam deck for your boat | VENDECK
+heading: For boat owners
+description: A VENDECK foam deck made to fit your boat. Check whether we already have a deck design for your model.
+lead: Check whether we already have a deck design for your boat.
+hero: gallery/vendeck-017.jpg
+noindex: true
+status: draft
+---
+<!-- Draft (noindex). EN without scanning (C008): catalogue + CAD drawings / templates. -->
+<div class="grid gap-16 lg:grid-cols-12">
+  <div class="lg:col-span-6" data-reveal>
+    <p class="eyebrow">Deck catalogue</p>
+    <h2 class="headline mt-5">Your boat,<br><span class="text-muted">your pattern.</span></h2>
+  </div>
+  <div class="relative z-20 lg:col-span-6 lg:pt-4" data-reveal style="--d:2">
+    {{ boatSearch id="owners" }}
+    <p class="mt-4 text-base text-muted"><a href="{{ url key="catalog" }}" class="underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">Browse all brands</a></p>
+  </div>
+</div>
+
+<div class="mt-20 grid gap-4 md:mt-28 lg:grid-cols-2">
+  <a href="/doc/vendeck-Instructions-for-preparing-templates.pdf" target="_blank" rel="noopener" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal>
+    <span class="eyebrow-dark">Your boat isn't listed?</span>
+    <span class="mt-10 block text-title font-medium leading-[1.05] tracking-tight">Send CAD drawings or foil templates</span>
+    <span class="mt-6 flex items-center gap-2 text-lg text-white/80">Instructions for preparing templates (PDF) {{ icon name="arrow-up-right" class="size-5" }}</span>
+  </a>
+  <a href="{{ url key="contact" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-white p-8 md:p-12" data-reveal style="--d:1">
+    <span class="eyebrow">Questions?</span>
+    <span class="mt-10 block text-title font-medium leading-[1.05] tracking-tight">Talk to us about your deck</span>
+    <span class="mt-6 flex items-center gap-2 text-lg text-navy/70">Contact {{ icon name="arrow-right" class="size-5 transition group-hover:translate-x-1" }}</span>
+  </a>
+</div>
+
+<div class="mt-20 flex flex-col gap-8 border-t border-line pt-12 md:mt-28 md:flex-row md:items-center md:justify-between" data-reveal>
+  <p class="max-w-xl lead-text">Design, milling and shipping — on average within a week, plus shipping.</p>
+  <div class="flex flex-wrap gap-3">
+    <a href="{{ url key="process" }}" class="btn-outline">How we work</a>
+    <a href="{{ url key="contact" }}" class="btn-dark">Request a quote {{ icon name="arrow-right" class="size-4" }}</a>
+  </div>
+</div>

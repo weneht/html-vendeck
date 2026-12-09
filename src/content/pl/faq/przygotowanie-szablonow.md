@@ -10,4 +10,4 @@ Instrukcję przygotowania szablonów udostępniamy do pobrania w formacie PDF:
 
 Pojedynczy element może mieć najwyżej 2000 × 1000 mm — większe dzielimy na części.
 
-Wolisz nie robić szablonów samodzielnie? [Zamów skanowanie łodzi]({{ ext i="1" }}).
+Wolisz nie robić szablonów samodzielnie? [Zamów skanowanie łodzi]({{ url key="scan" }}).

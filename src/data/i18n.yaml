@@ -24,7 +24,7 @@ pl:
   registration: Dane rejestrowe
   social: Social media
   nip: NIP
-  externalNote: otwiera products.vendeck.com
+  catalogEyebrow: Twoja łódź
   footerClaim: Pokłady z pianki do łodzi motorowych i jachtów — projekt, frezowanie CNC, montaż.
   rights: Wszelkie prawa zastrzeżone.
   notFoundTitle: Nie znaleziono strony
@@ -59,7 +59,7 @@ en:
   registration: Company details
   social: Social media
   nip: VAT ID (NIP)
-  externalNote: opens products.vendeck.com
+  catalogEyebrow: Your boat
   footerClaim: Foam decking for motorboats and yachts — design, CNC milling, shipping.
   rights: All rights reserved.
   notFoundTitle: Page not found

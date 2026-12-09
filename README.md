@@ -9,10 +9,11 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 |---|---|
 | `npm install` | instalacja zależności (raz) |
 | `npm run dev` | build + podgląd na http://localhost:8080 z automatycznym odświeżaniem |
-| `npm run build` | pełny build do `public/` (obrazy → CSS → HTML) |
+| `npm run build` | pełny build do `public/` (katalog z API → obrazy → CSS → HTML) |
+| `npm run catalog` | tylko pobranie katalogu łodzi z API (patrz „Katalog łodzi”) |
 | `npm run preview` | sam serwer podglądu `public/` |
 | `npm run images` | tylko przetworzenie grafik |
-| `npm run deploy` | build + wysyłka na serwer (`.env`, patrz niżej) |
+| `npm run deploy` | build (z wymaganym katalogiem: `CATALOG_REQUIRED=1`) + wysyłka na serwer (`.env`, patrz niżej) |
 | `DRY_RUN=1 npm run deploy` | pokazuje, co zostałoby wysłane |
 | `npm run export:fabostore` | eksport nagłówka, stopki, tokenów i stylów do products.vendeck.com (po `npm run build`) |
 
@@ -21,9 +22,9 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 ```
 src/
   content/pl|en/   treść stron (HTML lub Markdown + front matter YAML)
-  data/            site.yaml (kontakt, menu, linki products.vendeck.com, przekierowania 301),
+  data/            site.yaml (kontakt, menu, adres API `api`, przekierowania 301),
                    i18n.yaml (teksty interfejsu), gallery.yaml, colors.yaml
-  images/          ORYGINAŁY grafik (dowolna rozdzielczość)
+  images/          ORYGINAŁY grafik (dowolna rozdzielczość); images/catalog/ — pobierane z API, poza gitem
   static/          pliki kopiowane 1:1 (PDF-y w doc/)
   css/main.css     Tailwind 4 (@theme: kolory marki, font, animacje)
   js/app.js        komponenty Alpine (menu, lightbox, karuzele), animacje przy przewijaniu
@@ -50,10 +51,26 @@ Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_fr
 
 ## Shortcody w treści
 
-`{{ picture … }}`, `{{ url key="colors" }}`, `{{ ext i="0" }}` (link do products.vendeck.com z site.yaml),
+`{{ picture … }}`, `{{ url key="colors" }}`,
 `{{ doc href="/doc/plik.pdf" label="…" }}`, `{{ icon name="arrow-right" }}`, `{{ site path="contact.phone" }}`,
 `{{ t k="order" }}` (tekst z i18n.yaml), `{{ count what="colors" }}`, `{{ galleryGrid }}`, `{{ colorGrid }}`,
-`{{ colorMarquee }}`, `{{ stack … }}`, `{{ faqList }}`.
+`{{ colorMarquee }}`, `{{ stack … }}`, `{{ faqList }}`,
+`{{ boatSearch }}` (wyszukiwarka łodzi), `{{ catalogBrands }}` (lista marek), `{{ leadForm mode="scan|quote" }}` (formularz skanowania/wyceny).
+
+## Katalog łodzi i formularze (API fabostore)
+
+Katalog pokładów i leady obsługuje backend fabostore przez publiczne API (`https://api.vendeck.com/api/public/v1/`,
+opis: `~/dev/django/fabostore/docs/API_PUBLIC.md`). Adres: `api` w `site.yaml`, lokalnie `VENDECK_API_URL=http://localhost:8200/api/public/v1`.
+
+- **Build** (`npm run catalog`, część `npm run build`): pobiera `catalog/?lang=pl|en`, grafiki pokładów kopiuje do
+  `src/images/catalog/<marka>/<model>/` (dalej zwykły potok obrazów), zapisuje `.cache/catalog/catalog.json`.
+  Z katalogu powstają statyczne strony marek i modeli pod `/katalog/` i `/en/catalogue/` (`scripts/lib/catalog.mjs`).
+  API niedostępne → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.
+- **Przeglądarka**: wyszukiwarka (`boatSearch` w `app.js`) pyta `search/` na żywo; formularz (`leadForm`, `scripts/lib/leadform.mjs`)
+  pobiera `leads/config/` (token antyspamowy, materiały, mapa) i wysyła `POST leads/`. Skanowanie (z mapą Leaflet) tylko w PL —
+  `/skanowanie/`; wycena: `/wycena/`, `/en/quote/`. Strony formularzy mają `leaflet: true` w front matter.
+- Service worker nie cache'uje API. Grafiki pokładów to wizualizacje z fabo (norma ochrony rysunków: tylko raster, „Wizualizacja poglądowa”).
+- Domena API w przeglądarce musi być w `CORS_ALLOWED_ORIGINS` fabostore (lokalnie dozwolone `localhost:8080`).
 
 ## SEO
 

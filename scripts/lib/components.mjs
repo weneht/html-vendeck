@@ -83,12 +83,6 @@ export const pageUrl = (ctx, key, lang = ctx.lang) => {
   return (ctx.urlBase ?? '') + p.url;
 };
 
-export function extLink(ctx, item, cls = '') {
-  // W fabostore te linki są wewnętrzne — bez nowej karty i ikony „na zewnątrz”
-  if (ctx.embed) return `<a href="${ctx.embed.href(item)}" class="${cls} ${ctx.embed.currentCls}" ${ctx.embed.current(item)}>${esc(item.label)}</a>`;
-  return `<a href="${item.href}" class="${cls}" rel="noopener" target="_blank">${esc(item.label)} ${icon('arrow-up-right', 'size-3.5 inline -mt-0.5')}<span class="sr-only"> (${esc(ctx.t.externalNote)})</span></a>`;
-}
-
 /* ---------- Galeria ---------- */
 export const GALLERY_PAGE = 12;
 
@@ -221,8 +215,6 @@ function faqOthers(ctx) {
 const SHORTCODES = {
   picture: (ctx, a) => picture(ctx, a.src, { alt: a.alt, cls: a.class ?? '', img: a.img ?? 'w-full h-auto', sizes: a.sizes ?? '100vw', priority: a.priority === 'true' || a.priority === true }),
   url: (ctx, a) => pageUrl(ctx, a.key, a.lang ?? ctx.lang),
-  ext: (ctx, a) => ctx.site.external[ctx.lang][Number(a.i ?? 0)].href,
-  extLabel: (ctx, a) => esc(ctx.site.external[ctx.lang][Number(a.i ?? 0)].label),
   site: (ctx, a) => esc(get(ctx.site, a.path)),
   t: (ctx, a) => esc(ctx.t[a.k]),
   icon: (ctx, a) => icon(a.name, a.class ?? 'size-5'),
@@ -245,6 +237,9 @@ const SHORTCODES = {
   stepCurve: (ctx, a) => stepCurve(a.class ?? ''),
   deckArt: (ctx, a) => deckArt(a.class ?? ''),
 };
+
+/** Shortcody z innych modułów (katalog, formularz) — bez cyklicznych importów */
+export const registerShortcodes = (codes) => Object.assign(SHORTCODES, codes);
 
 export function renderShortcodes(ctx, html) {
   return html.replace(/\{\{\s*([\w-]+)((?:\s+[\w-]+(?:=(?:"[^"]*"|'[^']*'))?)*)\s*\}\}/g, (all, name, attrs) => {

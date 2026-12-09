@@ -1,6 +1,6 @@
 // Layouty stron: <head> + SEO, nagłówek, menu, hero podstron, stopka, lightbox
 import { esc, cx, stripTags } from './util.mjs';
-import { icon, facebookIcon, logo, picture, pageUrl, extLink, imageUrl, renderShortcodes } from './components.mjs';
+import { icon, facebookIcon, logo, picture, pageUrl, imageUrl, renderShortcodes } from './components.mjs';
 
 /* ---------- SEO / <head> ---------- */
 function jsonLd(ctx) {
@@ -95,6 +95,7 @@ ${hreflang}
 <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${lang === 'pl' ? '<link rel="preload" href="/assets/fonts/inter-tight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>' : ''}
 <link rel="stylesheet" href="${assets.css}">
+${page.data.leaflet ? `<link rel="stylesheet" href="${assets.leafletCss}"><script defer src="${assets.leaflet}"></script>` : ''}
 <script>document.documentElement.classList.add('js')</script>
 <script defer src="${assets.app}"></script>
 ${page.data.htmx ? `<script defer src="${assets.htmx}"></script>` : ''}
@@ -105,6 +106,13 @@ ${page.data.htmx ? `<script defer src="${assets.htmx}"></script>` : ''}
 }
 
 /* ---------- Nawigacja ---------- */
+/** Katalog pokładów i formularze (skanowanie tylko w PL) — strony, które istnieją w tym języku */
+const catalogLinks = (ctx) => ['catalog', 'scan', 'quote'].map((key) => ctx.byKey(key, ctx.lang)).filter(Boolean)
+  .map((p) => ({ key: p.data.key, label: p.data.menuLabel ?? p.data.title, url: (ctx.urlBase ?? '') + p.url }));
+
+/** Strona zbiorcza pozycji z podmenu (np. „Pokłady VENDECK” → /vendeck/), jeśli istnieje */
+const hubPage = (ctx, item) => (item.key ? ctx.byKey(item.key, ctx.lang) : null);
+
 const isCurrent = (ctx, item) => item.key === ctx.page.data.key || (item.children ?? []).some((c) => c.key === ctx.page.data.key);
 
 function langSwitch(ctx, cls = '') {
@@ -128,23 +136,24 @@ function desktopNav(ctx, id, dark) {
   <div id="${panel}" x-ref="panel" x-cloak x-show="open" x-transition:enter="transition duration-300 ease-out-soft" x-transition:enter-start="opacity-0 translate-y-2" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
     @keydown.arrow-down.prevent="$focus.wrap().next()" @keydown.arrow-up.prevent="$focus.wrap().previous()" @keydown.home.prevent="$focus.first()" @keydown.end.prevent="$focus.last()"
     class="absolute -left-4 top-full z-30 mt-3 w-72 rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">
-    ${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page" ' : ''}class="flex items-center justify-between rounded-sm px-4 py-3 text-nav transition hover:bg-paper focus-visible:bg-paper aria-[current=page]:bg-paper aria-[current=page]:font-medium">${esc(c.label)}${icon('arrow-right', 'size-4 opacity-30')}</a>`).join('')}
+    ${hubPage(ctx, item) ? `<a href="${pageUrl(ctx, item.key)}" ${item.key === ctx.page.data.key ? 'aria-current="page" ' : ''}class="mb-1 flex items-center justify-between rounded-sm border-b border-line px-4 py-3 text-nav font-semibold transition hover:bg-paper focus-visible:bg-paper aria-[current=page]:bg-paper">${esc(item.label)}${icon('arrow-right', 'size-4 opacity-50')}</a>` : ''}
+    ${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page" ' : ''}class="flex items-center justify-between rounded-sm px-4 py-3 text-nav font-medium transition hover:bg-paper focus-visible:bg-paper aria-[current=page]:bg-paper aria-[current=page]:font-semibold">${esc(c.label)}${icon('arrow-right', 'size-4 opacity-30')}</a>`).join('')}
   </div>
 </div>`;
     }
     return `<a href="${pageUrl(ctx, item.key)}" ${cur ? 'aria-current="page" ' : ''}class="transition ${under}">${esc(item.label)}</a>`;
   });
-  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 font-medium xl:flex 2xl:gap-8">${items.join('')}</nav>`;
+  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 whitespace-nowrap font-semibold xl:flex 2xl:gap-8">${items.join('')}</nav>`;
 }
 
 function headerBar(ctx, id, dark) {
   const home = pageUrl(ctx, 'home');
-  return `<div class="relative flex items-center justify-between gap-6 text-nav">
+  return `<div class="relative flex items-center justify-between gap-6 text-nav font-medium">
   ${desktopNav(ctx, id, dark)}
-  <a href="${home}" class="xl:order-first 2xl:absolute 2xl:left-1/2 2xl:order-none 2xl:-translate-x-1/2" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
-  <div class="flex items-center gap-5">
+  <a href="${home}" class="xl:order-first min-[2000px]:absolute min-[2000px]:left-1/2 min-[2000px]:order-none min-[2000px]:-translate-x-1/2" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
+  <div class="flex items-center gap-5 whitespace-nowrap">
     ${langSwitch(ctx, 'hidden items-center gap-1.5 sm:flex')}
-    <span class="hidden items-center gap-5 xl:flex">${ctx.site.external[ctx.lang].map((e) => extLink(ctx, e, 'transition hover:opacity-70')).join('')}</span>
+    ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="hidden transition hover:opacity-70 min-[1800px]:inline">${esc(l.label)}</a>`).join('')}
     <a href="${pageUrl(ctx, 'contact')}" class="hidden underline decoration-1 underline-offset-4 transition hover:decoration-2 2xl:inline">${esc(ctx.t.quote.toUpperCase())}</a>
     ${ctx.embed?.userSlot ?? ''}
     <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
@@ -176,11 +185,11 @@ function mobileMenu(ctx) {
   <nav class="mt-10 flex flex-col gap-1 text-[34px] font-medium leading-tight tracking-tight" aria-label="${esc(ctx.t.mainNav)}">
     ${menu.map((item, i) => item.children
       ? `<button type="button" @click="sub = !sub" :aria-expanded="sub" aria-controls="mm-sub" class="flex items-center justify-between text-left">${esc(item.label)} <span class="text-brand transition" :class="sub && 'rotate-45'">${icon('plus', 'size-6')}</span></button>
-    <div id="mm-sub" x-show="sub" x-transition.opacity.duration.300ms class="grid grid-cols-2 gap-x-4 gap-y-2 py-3 pl-1 text-base font-normal text-white/70">${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" class="hover:text-white aria-[current=page]:text-brand" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(c.label)}</a>`).join('')}</div>`
+    <div id="mm-sub" x-show="sub" x-transition.opacity.duration.300ms class="grid grid-cols-2 gap-x-4 gap-y-2 py-3 pl-1 text-base font-normal text-white/70">${hubPage(ctx, item) ? `<a href="${pageUrl(ctx, item.key)}" class="col-span-2 font-medium text-white hover:text-brand aria-[current=page]:text-brand" ${item.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(item.label)}</a>` : ''}${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" class="hover:text-white aria-[current=page]:text-brand" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(c.label)}</a>`).join('')}</div>`
       : `<a href="${pageUrl(ctx, item.key)}" class="transition hover:translate-x-1 aria-[current=page]:text-brand" ${isCurrent(ctx, item) ? 'aria-current="page"' : ''}>${esc(item.label)}</a>`).join('\n    ')}
   </nav>
   <div class="mt-8 grid grid-cols-2 gap-3">
-    ${ctx.site.external[ctx.lang].map((e) => `<a href="${ctx.embed ? ctx.embed.href(e) : e.href}" ${ctx.embed ? ctx.embed.current(e) : 'target="_blank" rel="noopener"'} class="glass rounded-md p-4 transition hover:bg-white/25"><span class="text-xs text-white/60">products.vendeck.com</span><span class="mt-1 flex items-center gap-1 text-lg font-medium">${esc(e.label)} ${icon(ctx.embed ? 'arrow-right' : 'arrow-up-right', 'size-4')}</span></a>`).join('')}
+    ${catalogLinks(ctx).slice(0, 2).map((l) => `<a href="${l.url}" class="glass rounded-md p-4 transition hover:bg-white/25"><span class="flex items-center gap-1 text-lg font-medium">${esc(l.label)} ${icon('arrow-right', 'size-4')}</span></a>`).join('')}
   </div>
   <div class="mt-auto flex items-center justify-between pt-8 text-sm">
     ${langSwitch(ctx, 'flex items-center gap-1.5')}
@@ -216,11 +225,15 @@ export function breadcrumbItems(ctx) {
   if (page.isHome || page.data.noindex) return [];
   const list = [{ label: ctx.t.home, url: pageUrl(ctx, 'home') }];
   const parent = ctx.site.menu[lang].find((m) => (m.children ?? []).some((c) => c.key === page.data.key));
-  if (parent) list.push({ label: parent.label, url: pageUrl(ctx, parent.children[0].key) });
-  if (page.data.parent) {
-    const pp = ctx.byKey(page.data.parent, lang);
-    list.push({ label: pp.data.title, url: pp.url });
+  if (parent) list.push({ label: parent.label, url: pageUrl(ctx, hubPage(ctx, parent) ? parent.key : parent.children[0].key) });
+  const chain = [];
+  for (let key = page.data.parent; key; ) {
+    const pp = ctx.byKey(key, lang);
+    if (!pp) break;
+    chain.unshift({ label: pp.data.title, url: pp.url });
+    key = pp.data.parent;
   }
+  list.push(...chain);
   list.push({ label: page.data.title, url: page.url });
   return list;
 }
@@ -268,9 +281,9 @@ function footer(ctx) {
         </div>
       </div>
       <div class="grid grid-cols-2 gap-10 text-base sm:grid-cols-3 lg:col-span-6">
-        ${col(decks.label, decks.children.map((x) => li(pageUrl(ctx, x.key), x.label)))}
-        ${col('VENDECK', menu.filter((m) => !m.children).map((x) => li(pageUrl(ctx, x.key), x.label)))}
-        ${col('products.vendeck.com', site.external[lang].map((e) => `<li>${extLink(ctx, e, 'text-white/80 transition hover:text-white')}</li>`), true)}
+        ${col(decks.label, [...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((x) => li(pageUrl(ctx, x.key), x === decks ? (lang === 'pl' ? 'Przegląd' : 'Overview') : x.label)))}
+        ${col('VENDECK', [...menu.filter((m) => !m.children), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
+        ${col(ctx.byKey('catalog', lang)?.data.title ?? '', catalogLinks(ctx).map((l) => li(l.url, l.label)))}
       </div>
     </div>
     <div class="mt-16 grid gap-8 border-t border-white/10 pt-8 text-sm leading-relaxed text-white/70 md:grid-cols-3">
@@ -311,12 +324,12 @@ function deckAside(ctx) {
   return `<aside class="lg:col-span-3">
   <div class="sticky top-24 space-y-3">
     <nav aria-label="${esc(decks.label)}" class="space-y-1">
-      ${decks.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''} class="flex items-center justify-between rounded-md px-4 py-3 text-lg text-navy/70 transition hover:bg-white hover:text-navy aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-navy">${esc(c.label)} ${icon('arrow-right', 'size-4 opacity-40')}</a>`).join('')}
+      ${[...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''} class="flex items-center justify-between rounded-md px-4 py-3 text-lg text-navy/70 transition hover:bg-white hover:text-navy aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-navy">${esc(c.label)} ${icon('arrow-right', 'size-4 opacity-40')}</a>`).join('')}
     </nav>
-    <a href="${ctx.site.external[ctx.lang][0].href}" target="_blank" rel="noopener" class="group mt-8 block border-t border-line pt-8">
-      <span class="eyebrow">products.vendeck.com</span>
-      <span class="mt-2 flex items-center gap-2 text-xl font-medium tracking-tight">${esc(ctx.site.external[ctx.lang][0].label)} ${icon('arrow-up-right', 'size-5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5')}</span>
-    </a>
+    ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="group mt-8 block border-t border-line pt-8">
+      <span class="eyebrow">${esc(ctx.t.catalogEyebrow)}</span>
+      <span class="mt-2 flex items-center gap-2 text-xl font-medium tracking-tight">${esc(l.label)} ${icon('arrow-right', 'size-5 transition group-hover:translate-x-1')}</span>
+    </a>`).join('')}
   </div>
 </aside>`;
 }
