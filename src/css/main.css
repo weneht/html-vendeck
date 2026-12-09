@@ -1,7 +1,7 @@
 @import "tailwindcss" source(none);
 /* Kolory i font z tokenów marki (01_identyfikacja/tokens/design-tokens.json) — generuje scripts/theme.mjs */
 @import "./theme.css";
-/* Style wspólne ze stroną products.vendeck.com (fabostore) */
+/* Style bazowe i komponenty wspólne (przyciski, etykiety, .content, .glass) */
 @import "./shared.css";
 
 /* Gdzie Tailwind szuka klas */

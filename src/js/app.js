@@ -4,7 +4,6 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 document.addEventListener('alpine:init', () => {
   const Alpine = window.Alpine;
 
-  // <fabostore> — blok kopiowany do products.vendeck.com (scripts/export-fabostore.mjs)
   // Rozwijane menu (desktop): klik, hover, klawiatura (↓ otwiera, ↑↓ Home End, Esc zamyka)
   Alpine.data('dropdown', () => ({
     open: false,
@@ -30,8 +29,6 @@ document.addEventListener('alpine:init', () => {
       this.timer = setTimeout(() => (this.open = false), 180);
     },
   }));
-
-  // </fabostore>
 
   // Przyklejony nagłówek po przewinięciu hero
   Alpine.data('sticky', () => ({

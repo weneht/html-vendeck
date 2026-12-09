@@ -1,4 +1,4 @@
-// Wczytanie stron z src/content/<lang>/ (front matter + treść) — wspólne dla build.mjs i export-fabostore.mjs
+// Wczytanie stron z src/content/<lang>/ (front matter + treść) — dla build.mjs
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { ROOT, SRC, parseFront, walk } from './util.mjs';

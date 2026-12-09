@@ -79,8 +79,7 @@ export const imageUrl = (ctx, src) => `/img/${ctx.manifest[src].fallback}`;
 export const pageUrl = (ctx, key, lang = ctx.lang) => {
   const p = ctx.byKey(key, lang);
   if (!p) throw new Error(`Brak strony o kluczu "${key}" (${lang})`);
-  // urlBase: adresy absolutne przy osadzaniu nagłówka/stopki w fabostore (scripts/export-fabostore.mjs)
-  return (ctx.urlBase ?? '') + p.url;
+  return p.url;
 };
 
 /* ---------- Galeria ---------- */

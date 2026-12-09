@@ -108,7 +108,7 @@ ${page.data.htmx ? `<script defer src="${assets.htmx}"></script>` : ''}
 /* ---------- Nawigacja ---------- */
 /** Katalog pokładów i formularze (skanowanie tylko w PL) — strony, które istnieją w tym języku */
 const catalogLinks = (ctx) => ['catalog', 'scan', 'quote'].map((key) => ctx.byKey(key, ctx.lang)).filter(Boolean)
-  .map((p) => ({ key: p.data.key, label: p.data.menuLabel ?? p.data.title, url: (ctx.urlBase ?? '') + p.url }));
+  .map((p) => ({ key: p.data.key, label: p.data.menuLabel ?? p.data.title, url: p.url }));
 
 /** Strona zbiorcza pozycji z podmenu (np. „Pokłady VENDECK” → /vendeck/), jeśli istnieje */
 const hubPage = (ctx, item) => (item.key ? ctx.byKey(item.key, ctx.lang) : null);
@@ -116,7 +116,6 @@ const hubPage = (ctx, item) => (item.key ? ctx.byKey(item.key, ctx.lang) : null)
 const isCurrent = (ctx, item) => item.key === ctx.page.data.key || (item.children ?? []).some((c) => c.key === ctx.page.data.key);
 
 function langSwitch(ctx, cls = '') {
-  if (ctx.embed) return ctx.embed.langSwitch(cls);
   return `<span class="${cls}" aria-label="${esc(ctx.t.langSwitch)}" role="group">${Object.entries(ctx.site.languages).map(([l, L], i) => {
     const target = ctx.translations(ctx.page).find((p) => p.lang === l) ?? ctx.byKey('home', l);
     const cur = l === ctx.lang;
@@ -155,7 +154,6 @@ function headerBar(ctx, id, dark) {
     ${langSwitch(ctx, 'hidden items-center gap-1.5 sm:flex')}
     ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="hidden transition hover:opacity-70 min-[1800px]:inline">${esc(l.label)}</a>`).join('')}
     <a href="${pageUrl(ctx, 'contact')}" class="hidden underline decoration-1 underline-offset-4 transition hover:decoration-2 2xl:inline">${esc(ctx.t.quote.toUpperCase())}</a>
-    ${ctx.embed?.userSlot ?? ''}
     <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
   </div>
 </div>`;
@@ -295,7 +293,7 @@ function footer(ctx) {
       </div>
     </div>
     <div class="mt-12 flex flex-col justify-between gap-4 text-sm text-white/70 md:flex-row md:items-end">
-      <p>© ${new Date().getFullYear()} ${esc(c.companyName.replace(/\.$/, ''))}. ${esc(t.rights)}${ctx.embed?.footerSlot ?? ''}</p>
+      <p>© ${new Date().getFullYear()} ${esc(c.companyName.replace(/\.$/, ''))}. ${esc(t.rights)}</p>
       ${logo('h-8 w-auto text-white md:h-12')}
     </div>
   </div>
@@ -351,15 +349,4 @@ export const LAYOUTS = {
 
 export const layoutCodes = { heroHeader: (ctx) => heroHeader(ctx) };
 
-/** Części osadzane w fabostore (products.vendeck.com) — patrz scripts/export-fabostore.mjs.
- *  Nagłówek to wersja przyklejona, ale zawsze widoczna (fabostore nie ma hero). */
-export function embedParts(ctx) {
-  return {
-    header: `<header class="fixed inset-x-0 top-0 z-40 p-2">
-  <div class="rounded-md border border-navy/5 bg-white/85 px-4 py-2.5 text-navy shadow-lg shadow-navy/5 backdrop-blur-xl md:px-6">${headerBar(ctx, 's', true)}</div>
-</header>`,
-    mobileMenu: mobileMenu(ctx),
-    footer: footer(ctx),
-  };
-}
 export { renderShortcodes };

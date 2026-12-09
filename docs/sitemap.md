@@ -39,5 +39,5 @@ Uwaga: w adresach URL bez polskich znaków.
 
 ## api.vendeck.com (fabostore — backend)
 
-Bez stron publicznych (po etapie 5 planu `fabostore/docs/PLAN_API_PUBLIC.md`): publiczne API `/api/public/v1/` + panel admina.
-Stare adresy products.vendeck.com → 301 na odpowiedniki na vendeck.com (etap 4).
+Bez stron publicznych (etap 5 planu `fabostore/docs/PLAN_API_PUBLIC.md`): publiczne API `/api/public/v1/` + panel admina; pozostałe adresy → 301 na https://vendeck.com/.
+products.vendeck.com nigdy nie działał produkcyjnie — bez przekierowań ze starych adresów.

@@ -12,8 +12,7 @@
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/serve.mjs",
     "deploy": "CATALOG_REQUIRED=1 npm run build && bash scripts/deploy.sh",
-    "theme": "node scripts/theme.mjs",
-    "export:fabostore": "node scripts/export-fabostore.mjs"
+    "theme": "node scripts/theme.mjs"
   },
   "devDependencies": {
     "@alpinejs/focus": "^3.15.0",

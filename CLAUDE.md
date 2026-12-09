@@ -27,9 +27,7 @@ Inna ścieżka repo marki: `VENDECK_BRAND_DIR=… npm run build`.
 `~/dev/django/fabostore` — Django, osobne repo, backend katalogu łodzi i leadów. Strona czyta katalog w buildzie i woła API z przeglądarki
 (wyszukiwarka, formularz skanowania/wyceny) — `README.md` → „Katalog łodzi i formularze”. Kontrakt API: `fabostore/docs/API_PUBLIC.md`.
 
-Do czasu etapu 5 planu (`fabostore/docs/PLAN_API_PUBLIC.md`) fabostore ma jeszcze strony, których wygląd (nagłówek, menu, stopka, tokeny, `shared.css`) generuje ta strona:
-po zmianie menu, stopki, `src/data/site.yaml`, `i18n.yaml`, `src/css/shared.css`, tokenów albo bloku `// <fabostore>` w `src/js/app.js` →
-`npm run build && npm run export:fabostore`, potem w fabostore `npm run build`. Plików wygenerowanych nie edytuj w fabostore.
+fabostore nie ma stron (etap 5 planu `fabostore/docs/PLAN_API_PUBLIC.md`, 2026-12-09) — wygląd żyje tylko tutaj, eksportu do fabostore już nie ma.
 
 ## Po zmianach
 

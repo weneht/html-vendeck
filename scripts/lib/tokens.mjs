@@ -50,7 +50,7 @@ export const fontSizes = Object.fromEntries(TYPE_ROLES.map((k) => [k, token(`fon
 export const tracking = Object.fromEntries(Object.keys(raw.font.tracking).map((k) => [k, token(`font.tracking.${k}`)]));
 export const leading = Object.fromEntries(Object.keys(raw.font.leading).map((k) => [k, token(`font.leading.${k}`)]));
 
-/** Blok @theme Tailwinda z tokenów — używany przez theme.mjs (strona) i export-fabostore.mjs (fabostore) */
+/** Blok @theme Tailwinda z tokenów — używany przez theme.mjs */
 export function themeCss(header) {
   return [
     `/* ${header} */`,

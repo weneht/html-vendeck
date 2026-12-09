@@ -1,6 +1,5 @@
-/* Style wspólne vendeck.com i products.vendeck.com (fabostore).
-   Kopiowane do fabostore przez `npm run export:fabostore` — zmiany rób TUTAJ, nie w fabostore.
-   Wymaga wcześniejszego importu theme.css (tokeny). Bez @font-face — ścieżki fontów są różne w obu projektach. */
+/* Style bazowe i komponenty wspólne strony (przyciski, etykiety, .content, .glass).
+   Wymaga wcześniejszego importu theme.css (tokeny). */
 
 @layer base {
   html {

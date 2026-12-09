@@ -15,7 +15,6 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 | `npm run images` | tylko przetworzenie grafik |
 | `npm run deploy` | build (z wymaganym katalogiem: `CATALOG_REQUIRED=1`) + wysyłka na serwer (`.env`, patrz niżej) |
 | `DRY_RUN=1 npm run deploy` | pokazuje, co zostałoby wysłane |
-| `npm run export:fabostore` | eksport nagłówka, stopki, tokenów i stylów do products.vendeck.com (po `npm run build`) |
 
 ## Struktura
 
@@ -87,25 +86,3 @@ Wszystkie adresy ze starej strony (Hugo) działają albo mają przekierowanie 30
 
 Najpierw idą assety i obrazy, potem HTML — w trakcie wysyłki strona nie wskazuje na brakujące pliki.
 Usuwanie starych plików z serwera jest wyłączone (`DEPLOY_DELETE=0`), bo w katalogu domeny mogą być inne dane.
-
-## Eksport do products.vendeck.com (fabostore)
-
-Aplikacja Django fabostore (`~/dev/django/fabostore`, inna ścieżka: `FABOSTORE_DIR=…`) ma wyglądać jak część strony.
-`npm run export:fabostore` generuje w niej z tego samego kodu (`scripts/lib/layout.mjs` → `embedParts`):
-
-| Plik w fabostore (`app/theme/…`) | Źródło |
-|---|---|
-| `templates/vendeck/{head,header,mobile_menu,footer}_{pl,en}.html` | nagłówek (wersja przyklejona, zawsze widoczna), menu mobilne, stopka |
-| `static_src/vendeck/theme.css` | tokeny marki (`themeCss()` z `scripts/lib/tokens.mjs`) |
-| `static_src/vendeck/shared.css` | `src/css/shared.css` — przyciski, etykiety, `.content`, `.glass`, baza |
-| `static/js/vendeck-nav.js` | blok `// <fabostore>` z `src/js/app.js` (rozwijane menu) |
-| `static/js/alpine-focus.min.js`, `static/fonts/inter-tight-*.woff2`, `static/img/` (favicon, ikony PWA) | `node_modules`, `public/` |
-| `vendeck_brand.py` | kolory manifestu PWA z tokenów |
-
-W trybie osadzenia (`ctx.embed`): linki menu są absolutne (`https://vendeck.com/…`), linki do katalogu i skanowania są wewnętrzne
-(z aktywnym stanem z `request.path`), a w miejsce przełącznika języka, menu konta i linku do polityki prywatności trafiają
-`{% include %}` partiali fabostore (`language_switch.html`, `user_menu.html`, `footer_links.html`).
-
-Style potrzebne obu stronom dodawaj do `src/css/shared.css`; style tylko strony — do `main.css`.
-Po zmianie menu, stopki, `site.yaml`, `i18n.yaml`, `shared.css` albo tokenów: `npm run build && npm run export:fabostore`,
-potem w fabostore `npm run build` i commit.
