@@ -37,6 +37,7 @@ languages:
     name: Polski
     short: PL
     siteTitle: VENDECK — pianka na pokład
+    fontExt: true
     country: Polska
   en:
     locale: en_GB
@@ -45,6 +46,21 @@ languages:
     short: EN
     siteTitle: VENDECK — foam boat decking
     country: Poland
+  de:
+    locale: de_DE
+    prefix: /de
+    name: Deutsch
+    short: DE
+    siteTitle: VENDECK — Schaumstoffdeck für Boote
+    country: Polen
+  cs:
+    locale: cs_CZ
+    prefix: /cs
+    name: Čeština
+    short: CS
+    siteTitle: VENDECK — pěnová paluba pro lodě
+    country: Polsko
+    fontExt: true
 
 # Menu główne. "key" = translationKey strony (link wewnętrzny), "href" = link zewnętrzny.
 menu:
@@ -80,6 +96,38 @@ menu:
     - { label: Anglers, key: anglers }
     - { label: Projects, key: gallery }
     - { label: Contact, key: contact }
+  de:
+    - label: VENDECK-Decks
+      key: decks
+      children:
+        - { label: Farben, key: colors }
+        - { label: Muster, key: patterns }
+        - { label: Frässtile, key: milling }
+        - { label: Grafiken, key: graphics }
+        - { label: Zubehör, key: products }
+        - { label: Pflege, key: cleaning }
+        - { label: FAQ, key: faq }
+    - { label: Werften, key: shipyards }
+    - { label: Bootseigner, key: owners }
+    - { label: Angler, key: anglers }
+    - { label: Referenzen, key: gallery }
+    - { label: Kontakt, key: contact }
+  cs:
+    - label: Paluby VENDECK
+      key: decks
+      children:
+        - { label: Barvy, key: colors }
+        - { label: Vzory, key: patterns }
+        - { label: Styly frézování, key: milling }
+        - { label: Grafika, key: graphics }
+        - { label: Související produkty, key: products }
+        - { label: Údržba, key: cleaning }
+        - { label: FAQ, key: faq }
+    - { label: Loděnice, key: shipyards }
+    - { label: Majitelé lodí, key: owners }
+    - { label: Rybáři, key: anglers }
+    - { label: Realizace, key: gallery }
+    - { label: Kontakt, key: contact }
 
 # Przekierowania 301 (trafiają do .htaccess)
 redirects:

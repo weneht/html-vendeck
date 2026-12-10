@@ -1,6 +1,6 @@
 # vendeck.com — kod strony
 
-Statyczna strona VENDECK (PL/EN): HTML + Tailwind 4 + Alpine.js + htmx, PWA, własny build w Node. Hosting kei.pl.
+Statyczna strona VENDECK (PL/EN/DE/CS): HTML + Tailwind 4 + Alpine.js + htmx, PWA, własny build w Node. Hosting kei.pl.
 Instrukcja techniczna: `README.md`. Architektura informacji: `docs/sitemap.md`. Frazy SEO: `docs/seo/`.
 
 ## Repozytorium marki — źródło prawdy

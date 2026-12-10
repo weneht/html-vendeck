@@ -201,7 +201,7 @@ ${items.map((f, i) => `<details class="group border-t border-navy/10" ${i === 0 
     <h2 class="text-pretty text-xl font-medium leading-snug tracking-tight text-navy/80 transition group-hover:text-navy group-open:text-navy md:text-[28px] md:leading-tight">${esc(f.data.title)}</h2>
     <span class="grid size-12 shrink-0 place-items-center rounded-full border border-navy/15 text-navy transition duration-300 group-hover:border-navy group-open:rotate-45 group-open:border-brand group-open:bg-brand">${icon('plus', 'size-5')}</span>
   </summary>
-  <div class="content max-w-3xl pb-10 pl-16 md:pl-[6.5rem]">${f.html}<p><a href="${f.url}" class="inline-flex items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-navy hover:underline">${ctx.lang === 'pl' ? 'Link do odpowiedzi' : 'Link to this answer'} ${icon('arrow-right', 'size-4')}</a></p></div>
+  <div class="content max-w-3xl pb-10 pl-16 md:pl-[6.5rem]">${f.html}<p><a href="${f.url}" class="inline-flex items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-navy hover:underline">${esc(ctx.t.faqLink)} ${icon('arrow-right', 'size-4')}</a></p></div>
 </details>`).join('\n')}
 </div>`;
 }

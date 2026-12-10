@@ -9,3 +9,5 @@ Pianka VENDECK może być stosowana również na pokładach z powierzchniami ant
 Jeśli powierzchnie są wyjątkowo wysokie i dodatkowo mają romboidalną strukturę, rekomendujemy ich zeszlifowanie.
 
 Jeśli nie chcesz trwale ingerować w powierzchnię łodzi albo struktura jest niższa, rekomendujemy użycie [Primera firmy 3M]({{ url key="products" }}). Wzmacnia przyczepność kleju.
+
+Primer nakładasz cienką, jednolitą warstwą na odtłuszczoną, czystą i suchą powierzchnię. Przed nałożeniem primera nie używaj acetonu — do odtłuszczania polecamy [VENDECK SOLVE]({{ url key="products" }}).

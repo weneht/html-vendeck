@@ -8,6 +8,8 @@ Komendy uruchamiasz w katalogu repo strony.
 2. Sprawdź API. Ma zwrócić JSON z markami i nagłówek CORS dla `https://vendeck.com`:
    ```bash
    curl -s "https://api.vendeck.com/api/public/v1/catalog/?lang=pl" | head -c 300
+   # DE i CS (od 2026-12-10) — fabostore z migracjami `0002_jezyki_de_cs`; bez nich deploy strony przerwie się na 400
+   curl -s -o /dev/null -w "%{http_code}\n" "https://api.vendeck.com/api/public/v1/catalog/?lang=cs"
    curl -sI -H "Origin: https://vendeck.com" "https://api.vendeck.com/api/public/v1/search/?q=ba" | grep -i access-control
    ```
 3. Dodaj politykę prywatności: `src/content/pl/polityka-prywatnosci.html` i `src/content/en/privacy-policy.html`, obie z `key: privacy`. Formularze same podepną link.

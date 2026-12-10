@@ -66,10 +66,11 @@ document.addEventListener('alpine:init', () => {
 
   /* ---------- Katalog pokładów i formularz (publiczne API fabostore, fabostore/docs/API_PUBLIC.md) ---------- */
 
-  // Forma liczebnika: [1, 2–4 (bez 12–14), 5+] — dla EN druga i trzecia są takie same
+  // Forma liczebnika: [1, 2–4, 5+] — PL: 22–24 jak 2–4 (bez 12–14), CS: tylko 2–4; EN/DE: druga = trzecia
   const plural = (forms, n) => {
     const d = n % 10, t = n % 100;
-    const i = n === 1 ? 0 : d >= 2 && d <= 4 && (t < 12 || t > 14) ? 1 : 2;
+    const few = document.documentElement.lang === 'cs' ? n >= 2 && n <= 4 : d >= 2 && d <= 4 && (t < 12 || t > 14);
+    const i = n === 1 ? 0 : few ? 1 : 2;
     return forms[i].replace('%n', n);
   };
 

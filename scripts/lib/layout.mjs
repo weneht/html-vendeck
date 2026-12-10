@@ -31,7 +31,7 @@ function jsonLd(ctx) {
   };
   const graph = [
     org,
-    { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: 'VENDECK', inLanguage: ['pl-PL', 'en'], publisher: { '@id': `${base}/#org` } },
+    { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: 'VENDECK', inLanguage: Object.values(site.languages).map((l) => l.locale.replace('_', '-')), publisher: { '@id': `${base}/#org` } },
     {
       '@type': page.data.schemaType ?? 'WebPage',
       '@id': `${base}${page.url}#webpage`,
@@ -83,7 +83,7 @@ ${d.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="can
 ${hreflang}
 <meta property="og:type" content="${page.isHome ? 'website' : 'article'}">
 <meta property="og:site_name" content="VENDECK">
-<meta property="og:title" content="${esc(d.title)}">
+<meta property="og:title" content="${esc(title.replace(/ \| VENDECK$/, ''))}">
 <meta property="og:description" content="${esc(d.description)}">
 <meta property="og:url" content="${base}${page.url}">
 <meta property="og:image" content="${base}${ctx.ogImage}">
@@ -91,12 +91,12 @@ ${hreflang}
 <meta property="og:locale" content="${site.languages[lang].locale}">${ogAlt}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${site.themeColor}">
-<link rel="manifest" href="${lang === 'pl' ? '' : '/en'}/manifest.webmanifest">
+<link rel="manifest" href="${site.languages[lang].prefix}/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-${lang === 'pl' ? '<link rel="preload" href="/assets/fonts/inter-tight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>' : ''}
+${site.languages[lang].fontExt ? '<link rel="preload" href="/assets/fonts/inter-tight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>' : ''}
 <link rel="stylesheet" href="${assets.css}">
 ${page.data.leaflet ? `<link rel="stylesheet" href="${assets.leafletCss}"><script defer src="${assets.leaflet}"></script>` : ''}
 <script>${JS_FLAG}</script>
@@ -275,14 +275,14 @@ function footer(ctx) {
   <div class="overflow-hidden rounded-xl bg-navy px-6 pb-8 pt-16 text-white md:rounded-2xl md:px-12 md:pt-24">
     <div class="grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-6" data-reveal>
-        <p class="text-[clamp(40px,6vw,84px)] font-medium leading-[.92] tracking-[-0.04em]">${lang === 'pl' ? 'Porozmawiajmy<br>o Twoim pokładzie.' : "Let's talk<br>about your deck."}</p>
+        <p class="text-[clamp(40px,6vw,84px)] font-medium leading-[.92] tracking-[-0.04em]">${ctx.t.footerCta}</p>
         <div class="mt-10 flex flex-col gap-3 text-xl md:text-2xl">
           <a href="mailto:${c.mail}" class="group inline-flex items-center gap-3">${icon('mail', 'size-6 text-brand')}<span class="underline decoration-white/20 underline-offset-8 transition group-hover:decoration-brand">${esc(c.mail)}</span></a>
           <a href="tel:${c.phoneHref}" class="group inline-flex items-center gap-3">${icon('phone', 'size-6 text-brand')}<span class="underline decoration-white/20 underline-offset-8 transition group-hover:decoration-brand">${esc(c.phone)}</span></a>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-10 text-base sm:grid-cols-3 lg:col-span-6">
-        ${col(decks.label, [...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((x) => li(pageUrl(ctx, x.key), x === decks ? (lang === 'pl' ? 'Przegląd' : 'Overview') : x.label)))}
+        ${col(decks.label, [...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((x) => li(pageUrl(ctx, x.key), x === decks ? ctx.t.overview : x.label)))}
         ${col('VENDECK', [...menu.filter((m) => !m.children), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
         ${col(ctx.byKey('catalog', lang)?.data.title ?? '', catalogLinks(ctx).map((l) => li(l.url, l.label)))}
       </div>

@@ -30,7 +30,7 @@ const gallery = await readYaml(path.join(SRC, 'data/gallery.yaml'));
 const colors = await readYaml(path.join(SRC, 'data/colors.yaml'));
 const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.json'), 'utf8'));
 // Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
-const catalog = await loadCatalog();
+const catalog = await loadCatalog(Object.keys(site.languages));
 const api = (process.env.VENDECK_API_URL ?? site.api).replace(/\/$/, '');
 registerShortcodes({ catalogBrands, boatSearch, leadForm });
 await loadLogo();
@@ -136,7 +136,7 @@ for (const page of pages) {
   if (page.isFaqItem) {
     body = `<div class="grid gap-16 lg:grid-cols-12">
   <article class="content faq-answer lg:col-span-7">${body}</article>
-  <aside class="lg:col-span-4 lg:col-start-9"><p class="eyebrow">FAQ</p><p class="subhead mt-4">${page.lang === 'pl' ? 'Inne<br><span class="text-muted">pytania</span>' : 'Other<br><span class="text-muted">questions</span>'}</p>${renderShortcodes(ctx, '{{ faqOthers }}')}</aside>
+  <aside class="lg:col-span-4 lg:col-start-9"><p class="eyebrow">FAQ</p><p class="subhead mt-4">${i18n[page.lang].faqOthers}</p>${renderShortcodes(ctx, '{{ faqOthers }}')}</aside>
 </div>`;
   }
   const layout = LAYOUTS[page.data.layout];

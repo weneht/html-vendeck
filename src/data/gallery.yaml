@@ -3,108 +3,158 @@
 # Kolejność wpisów = kolejność w galerii. Kategorie: classic, modern, logo (można łączyć).
 # "home: true" — zdjęcie może pojawić się na stronie głównej.
 categories:
-  classic: { pl: Klasyczne, en: Classic }
-  modern: { pl: Nowoczesne, en: Modern }
-  logo: { pl: Z logo i grafiką, en: Logo & graphics }
+  classic: { pl: Klasyczne, en: Classic, de: Klassisch, cs: Klasické }
+  modern: { pl: Nowoczesne, en: Modern, de: Modern, cs: Moderní }
+  logo: { pl: Z logo i grafiką, en: Logo & graphics, de: Mit Logo und Grafik, cs: S logem a grafikou }
 
 items:
   - src: gallery/vendeck-022.jpg
     cat: [classic]
     pl: Łódź motorowa — klepka w kolorze Teak z czarną fugą i ramką
     en: Motorboat — planks in Teak colour with black grooves and a frame
+    de: Motorboot — Stäbe in Teak mit schwarzen Fugen und Rahmen
+    cs: Motorový člun — lamely v barvě Teak s černými spárami a rámečkem
   - src: gallery/vendeck-011.jpg
     cat: [modern, logo]
     pl: Kokpit — wzór geometryczny i frezowana głowa lwa
     en: Cockpit — geometric pattern with a milled lion head
+    de: Cockpit — geometrisches Muster mit gefrästem Löwenkopf
+    cs: Kokpit — geometrický vzor s vyfrézovanou lví hlavou
   - src: gallery/vendeck-015.jpg
     cat: [classic, logo]
     pl: Platforma rufowa Regal — kolor Teak z frezowanym logo
     en: Regal swim platform — Teak colour with a milled logo
+    de: Badeplattform einer Regal — Teak mit gefrästem Logo
+    cs: Koupací plošina lodi Regal — barva Teak s vyfrézovaným logem
   - src: gallery/vendeck-012.jpg
     cat: [modern]
     pl: Panel we wzór karo, czerń na szarym
     en: Diamond pattern panel, black on grey
+    de: Paneel mit Rautenmuster, Schwarz auf Grau
+    cs: Panel se vzorem kosočtverců, černá na šedé
   - src: gallery/vendeck-009.jpg
     cat: [classic, logo]
     pl: Rinker — szara klepka i logo na platformie kąpielowej
     en: Rinker — grey planks and logo on the swim platform
+    de: Rinker — graue Stäbe und Logo auf der Badeplattform
+    cs: Rinker — šedé lamely a logo na koupací plošině
   - src: gallery/vendeck-019.jpg
     cat: [classic]
     pl: Pokład dziobowy — szara klepka z czarną fugą
     en: Bow deck — grey planks with black grooves
+    de: Bugdeck — graue Stäbe mit schwarzen Fugen
+    cs: Příďová paluba — šedé lamely s černými spárami
   - src: gallery/vendeck-021.jpg
     cat: [modern, logo]
     pl: Stanowisko sterowania — grafika frezowana na burcie
     en: Helm station — graphic milled on the side panel
+    de: Steuerstand — Grafik auf dem Seitenpaneel gefräst
+    cs: Kormidelní stanoviště — grafika vyfrézovaná na bočním panelu
   - src: gallery/vendeck-017.jpg
     cat: [classic, logo]
     pl: Kokpit i rufa w kolorze Teak z nazwą jednostki
     en: Cockpit and stern in Teak colour with the boat's name
+    de: Cockpit und Heck in Teak mit dem Bootsnamen
+    cs: Kokpit a záď v barvě Teak se jménem lodi
   - src: gallery/vendeck-023.jpg
     cat: [classic]
     pl: Jacht żaglowy — pokład dziobowy w kolorze Teak
     en: Sailing yacht — foredeck in Teak colour
+    de: Segelyacht — Vordeck in Teak
+    cs: Plachetnice — přední paluba v barvě Teak
   - src: gallery/vendeck-013.jpg
     cat: [modern, logo]
     pl: Panele we wzór plastra miodu z logo
     en: Honeycomb pattern panels with a logo
+    de: Paneele mit Wabenmuster und Logo
+    cs: Panely se vzorem plástve a logem
   - src: gallery/vendeck-002.jpg
     cat: [classic, logo]
     pl: Kolor Teak z czarną fugą i logo VENDECK
     en: Teak colour with black grooves and the VENDECK logo
+    de: Teak mit schwarzen Fugen und VENDECK-Logo
+    cs: Barva Teak s černými spárami a logem VENDECK
   - src: gallery/vendeck-018.jpg
     cat: [classic]
     pl: Bowrider — szara klepka w kokpicie
     en: Bowrider — grey planks in the cockpit
+    de: Bowrider — graue Stäbe im Cockpit
+    cs: Bowrider — šedé lamely v kokpitu
   - src: gallery/vendeck-025.jpg
     cat: [classic]
     pl: Łódź motorowa — czarna klepka z jasną fugą
     en: Motorboat — black planks with light grooves
+    de: Motorboot — schwarze Stäbe mit hellen Fugen
+    cs: Motorový člun — černé lamely se světlými spárami
   - src: gallery/vendeck-010.jpg
     cat: [classic, logo]
     pl: Platforma kąpielowa — szara klepka z kolorowym logo
     en: Swim platform — grey planks with a coloured logo
+    de: Badeplattform — graue Stäbe mit farbigem Logo
+    cs: Koupací plošina — šedé lamely s barevným logem
   - src: gallery/vendeck-014.jpg
     cat: [modern]
     pl: Stolik i podłoga we wzór karo
     en: Table and floor in a diamond pattern
+    de: Tisch und Boden mit Rautenmuster
+    cs: Stůl a podlaha se vzorem kosočtverců
   - src: gallery/vendeck-020.jpg
     cat: [classic]
     pl: Jacht — szara klepka w kokpicie i na rufie
     en: Yacht — grey planks in the cockpit and stern
+    de: Yacht — graue Stäbe in Cockpit und Heck
+    cs: Jachta — šedé lamely v kokpitu a na zádi
   - src: gallery/vendeck-003.jpg
     cat: [classic]
     pl: Kokpit — klepka w kolorze Teak z ramką
     en: Cockpit — planks in Teak colour with a frame
+    de: Cockpit — Stäbe in Teak mit Rahmen
+    cs: Kokpit — lamely v barvě Teak s rámečkem
   - src: gallery/vendeck-024.jpg
     cat: [classic]
     pl: Czarna klepka z białą fugą — zbliżenie
     en: Black planks with white grooves — close-up
+    de: Schwarze Stäbe mit weißen Fugen — Nahaufnahme
+    cs: Černé lamely s bílými spárami — detail
   - src: gallery/vendeck-006.jpg
     cat: [classic]
     pl: Podłoga kabiny w kolorze Teak
     en: Cabin floor in Teak colour
+    de: Kajütboden in Teak
+    cs: Podlaha kajuty v barvě Teak
   - src: gallery/vendeck-004.jpg
     cat: [classic]
     pl: Jacht żaglowy — kokpit w kolorze Teak
     en: Sailing yacht — cockpit in Teak colour
+    de: Segelyacht — Cockpit in Teak
+    cs: Plachetnice — kokpit v barvě Teak
   - src: gallery/vendeck-016.jpg
     cat: [classic]
     pl: Łódź na przyczepie — pokład w kolorze Teak
     en: Boat on a trailer — deck in Teak colour
+    de: Boot auf dem Trailer — Deck in Teak
+    cs: Loď na přívěsu — paluba v barvě Teak
   - src: gallery/vendeck-008.jpg
     cat: [classic, logo]
     pl: Wycięty panel w kolorze Teak z logo Regal
     en: Cut panel in Teak colour with the Regal logo
+    de: Zugeschnittenes Paneel in Teak mit Regal-Logo
+    cs: Vyříznutý panel v barvě Teak s logem Regal
   - src: gallery/vendeck-007.jpg
     cat: [classic, logo]
     pl: Komplet paneli w kolorze Teak z frezowaną nazwą jednostki
     en: Set of panels in Teak colour with the boat's name milled in
+    de: Paneelset in Teak mit eingefrästem Bootsnamen
+    cs: Sada panelů v barvě Teak s vyfrézovaným jménem lodi
   - src: gallery/vendeck-005.jpg
     cat: [modern, logo]
     pl: Komplet jasnoszarych paneli we wzór karo z logo
     en: Set of light grey diamond-pattern panels with a logo
+    de: Set hellgrauer Paneele mit Rautenmuster und Logo
+    cs: Sada světle šedých panelů se vzorem kosočtverců a logem
   - src: gallery/vendeck-001.jpg
     cat: [classic]
     pl: Montaż paneli w kokpicie
     en: Installing panels in the cockpit
+    de: Montage der Paneele im Cockpit
+    cs: Montáž panelů v kokpitu

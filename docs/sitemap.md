@@ -5,32 +5,33 @@ status: draft
 
 # Sitemap
 
-Stan 2026-12-09 (wg propozycji z 2026-12-04). Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi · Wędkarze · Realizacje · Kontakt.
+Stan 2026-12-10. Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi · Wędkarze · Realizacje · Kontakt. Języki: PL, EN, DE, CS (decyzja 2026-12-10); Skanowanie tylko PL (C008).
 
-```
-/                          Strona główna
-/vendeck/                  Pokłady VENDECK (strona zbiorcza)       EN: /en/vendeck/
-  /vendeck/kolory/         Kolory                                  EN: /en/vendeck/colors/
-  /vendeck/wzory/          Wzory                                   EN: /en/vendeck/patterns/
-  /vendeck/style/          Style frezowania                        EN: /en/vendeck/milling-styles/
-  /vendeck/grafika/        Grafika                                 EN: /en/vendeck/graphics/
-  /vendeck/produkty/       Produkty                                EN: /en/vendeck/related-products/
-  /vendeck/czyszczenie/    Czyszczenie                             EN: /en/vendeck/maintenance/
-  /faq/                    FAQ (w menu pod Pokłady VENDECK)        EN: /en/faq/
-/stocznie/                 Stocznie — robocza, noindex             EN: /en/shipyards/
-/wlasciciele-lodzi/        Właściciele łodzi — robocza, noindex    EN: /en/boat-owners/
-/wedkarze/                 Wędkarze — robocza, noindex             EN: /en/anglers/
-/vendeck/galeria/          Realizacje                              EN: /en/vendeck/gallery/
-/jak-pracujemy/            Jak pracujemy (poza menu: strona główna, stopka)   EN: /en/how-we-operate/
-/kontakt/                  Kontakt                                 EN: /en/contact/
-/katalog/                  Katalog pokładów (marki łodzi, z API)   EN: /en/catalogue/
-  /katalog/<marka>/        Modele marki (generowane w buildzie)
-    /katalog/<marka>/<model>/  Pokłady dla modelu
-/skanowanie/               Zamówienie skanowania (tylko PL)
-/wycena/                   Zapytanie o wycenę                      EN: /en/quote/
-```
+| Strona | PL | EN | DE | CS |
+|---|---|---|---|---|
+| home | `/` | `/en/` | `/de/` | `/cs/` |
+| decks | `/vendeck/` | `/en/vendeck/` | `/de/vendeck/` | `/cs/vendeck/` |
+| colors | `/vendeck/kolory/` | `/en/vendeck/colors/` | `/de/vendeck/farben/` | `/cs/vendeck/barvy/` |
+| patterns | `/vendeck/wzory/` | `/en/vendeck/patterns/` | `/de/vendeck/muster/` | `/cs/vendeck/vzory/` |
+| milling | `/vendeck/style/` | `/en/vendeck/milling-styles/` | `/de/vendeck/fraesstile/` | `/cs/vendeck/styly-frezovani/` |
+| graphics | `/vendeck/grafika/` | `/en/vendeck/graphics/` | `/de/vendeck/grafiken/` | `/cs/vendeck/grafika/` |
+| products | `/vendeck/produkty/` | `/en/vendeck/related-products/` | `/de/vendeck/zubehoer/` | `/cs/vendeck/souvisejici-produkty/` |
+| cleaning | `/vendeck/czyszczenie/` | `/en/vendeck/maintenance/` | `/de/vendeck/pflege/` | `/cs/vendeck/udrzba/` |
+| faq | `/faq/` | `/en/faq/` | `/de/faq/` | `/cs/faq/` |
+| shipyards | `/stocznie/` | `/en/shipyards/` | `/de/werften/` | `/cs/lodenice/` |
+| owners | `/wlasciciele-lodzi/` | `/en/boat-owners/` | `/de/bootseigner/` | `/cs/majitele-lodi/` |
+| anglers | `/wedkarze/` | `/en/anglers/` | `/de/angler/` | `/cs/rybari/` |
+| gallery | `/vendeck/galeria/` | `/en/vendeck/gallery/` | `/de/vendeck/referenzen/` | `/cs/vendeck/realizace/` |
+| process | `/jak-pracujemy/` | `/en/how-we-operate/` | `/de/so-arbeiten-wir/` | `/cs/jak-pracujeme/` |
+| contact | `/kontakt/` | `/en/contact/` | `/de/kontakt/` | `/cs/kontakt/` |
+| catalog | `/katalog/` | `/en/catalogue/` | `/de/katalog/` | `/cs/katalog/` |
+| scan | `/skanowanie/` | — | — | — |
+| quote | `/wycena/` | `/en/quote/` | `/de/angebot/` | `/cs/poptavka/` |
+| FAQ — 7 odpowiedzi | `/faq/…/` | `/en/faq/…/` | `/de/faq/…/` | `/cs/faq/…/` |
 
-Uwaga: w adresach URL bez polskich znaków.
+Katalog: `<katalog>/<marka>/` i `<katalog>/<marka>/<model>/` — generowane w buildzie z API, w każdym języku pod adresem strony katalogu.
+
+Uwaga: w adresach URL bez znaków diakrytycznych (ü → ue, ř → r).
 
 ## Ścieżki użytkownika
 1. Stocznia: Home → Stocznie → Kontakt

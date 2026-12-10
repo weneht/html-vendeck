@@ -1,6 +1,6 @@
 # vendeck.com
 
-Statyczna strona Vendeck (PL/EN) bez frameworka: HTML + Tailwind CSS 4 + Alpine.js + htmx, PWA.
+Statyczna strona Vendeck (PL/EN/DE/CS) bez frameworka: HTML + Tailwind CSS 4 + Alpine.js + htmx, PWA.
 Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO i service workera.
 
 ## Polecenia
@@ -20,7 +20,7 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 
 ```
 src/
-  content/pl|en/   treść stron (HTML lub Markdown + front matter YAML)
+  content/<język>/ treść stron (pl, en, de, cs) (HTML lub Markdown + front matter YAML)
   data/            site.yaml (kontakt, menu, adres API `api`, przekierowania 301),
                    i18n.yaml (teksty interfejsu), gallery.yaml, colors.yaml
   images/          ORYGINAŁY grafik (dowolna rozdzielczość); images/catalog/ — pobierane z API, poza gitem
@@ -34,7 +34,9 @@ docs/mockups/      makiety z etapu projektu
 ```
 
 Adres strony wynika ze ścieżki pliku: `pl/vendeck/kolory.html` → `/vendeck/kolory/`, `en/vendeck/colors.html` → `/en/vendeck/colors/`.
-Strony PL i EN łączy pole `key` w front matter (hreflang, przełącznik języka). Strona bez odpowiednika w drugim języku po prostu go nie ma.
+Wersje językowe łączy pole `key` w front matter (hreflang, przełącznik języka). Strona bez odpowiednika w danym języku po prostu go nie ma.
+Języki: `site.yaml` → `languages` (+ menu), teksty UI: `i18n.yaml`, katalog i formularz: słowniki `T` w `scripts/lib/catalog.mjs` i `leadform.mjs`.
+Nowy język = wpis w tych czterech miejscach + `src/content/<język>/` + obsługa `lang` w API fabostore.
 
 ## Grafiki
 
@@ -45,7 +47,7 @@ Strony PL i EN łączy pole `key` w front matter (hreflang, przełącznik język
 3. W treści: `{{ picture src="gallery/plik.jpg" alt="Opis" sizes="(min-width:1024px) 50vw, 100vw" }}`.
 
 **Nowe zdjęcie w galerii:** plik do `src/images/gallery/` + wpis w `src/data/gallery.yaml`
-(opis PL/EN, kategorie `classic` / `modern` / `logo`). Kolejność wpisów = kolejność w galerii.
+(opis w każdym języku, kategorie `classic` / `modern` / `logo`). Kolejność wpisów = kolejność w galerii.
 Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_frag/gallery/…`).
 
 ## Shortcody w treści
@@ -61,7 +63,7 @@ Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_fr
 Katalog pokładów i leady obsługuje backend fabostore przez publiczne API (`https://api.vendeck.com/api/public/v1/`,
 opis: `~/dev/django/fabostore/docs/API_PUBLIC.md`). Adres: `api` w `site.yaml`, lokalnie `VENDECK_API_URL=http://localhost:8200/api/public/v1`.
 
-- **Build** (`npm run catalog`, część `npm run build`): pobiera `catalog/?lang=pl|en`, grafiki pokładów kopiuje do
+- **Build** (`npm run catalog`, część `npm run build`): pobiera `catalog/?lang=…` dla każdego języka z `site.yaml`, grafiki pokładów kopiuje do
   `src/images/catalog/<marka>/<model>/` (dalej zwykły potok obrazów), zapisuje `.cache/catalog/catalog.json`.
   Z katalogu powstają statyczne strony marek i modeli pod `/katalog/` i `/en/catalogue/` (`scripts/lib/catalog.mjs`).
   API niedostępne → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.

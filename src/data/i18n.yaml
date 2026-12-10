@@ -34,6 +34,10 @@ pl:
   offlineText: Brak połączenia z internetem. Strony, które już odwiedziłeś, są dostępne offline.
   colorsNote: Kliknij próbkę, aby ją powiększyć.
   items: realizacji
+  faqOthers: Inne<br><span class="text-muted">pytania</span>
+  faqLink: Link do odpowiedzi
+  footerCta: Porozmawiajmy<br>o Twoim pokładzie.
+  overview: Przegląd
 en:
   skip: Skip to content
   menuOpen: Open menu
@@ -69,3 +73,85 @@ en:
   offlineText: No internet connection. Pages you have already visited are available offline.
   colorsNote: Click a swatch to enlarge it.
   items: projects
+  faqOthers: Other<br><span class="text-muted">questions</span>
+  faqLink: Link to this answer
+  footerCta: Let's talk<br>about your deck.
+  overview: Overview
+de:
+  skip: Zum Inhalt springen
+  menuOpen: Menü öffnen
+  menuClose: Menü schließen
+  mainNav: Hauptmenü
+  langSwitch: Sprache wechseln
+  quote: Angebot anfragen
+  filter: Filter
+  sampleSoon: Musterfoto folgt
+  home: Start
+  breadcrumbs: Navigationspfad
+  all: Alle
+  more: Mehr anzeigen
+  close: Schließen
+  prev: Zurück
+  next: Weiter
+  galleryHint: "← → blättern · Esc schließt"
+  enlarge: Foto vergrößern
+  download: PDF herunterladen
+  order: Bestellen
+  contact: Kontakt
+  production: Produktion / Schablonen
+  registration: Firmendaten
+  social: Social Media
+  nip: USt-IdNr. (NIP)
+  catalogEyebrow: Ihr Boot
+  footerClaim: Schaumstoffdecks für Motorboote und Yachten — Entwurf, CNC-Fräsen, Versand.
+  rights: Alle Rechte vorbehalten.
+  notFoundTitle: Seite nicht gefunden
+  notFoundText: Diese Seite existiert nicht oder ist umgezogen.
+  backHome: Zur Startseite
+  offlineTitle: Sie sind offline
+  offlineText: Keine Internetverbindung. Bereits besuchte Seiten sind offline verfügbar.
+  colorsNote: Klicken Sie auf ein Muster, um es zu vergrößern.
+  items: Referenzen
+  faqOthers: Weitere<br><span class="text-muted">Fragen</span>
+  faqLink: Link zu dieser Antwort
+  footerCta: Sprechen wir<br>über Ihr Deck.
+  overview: Übersicht
+cs:
+  skip: Přejít na obsah
+  menuOpen: Otevřít menu
+  menuClose: Zavřít menu
+  mainNav: Hlavní menu
+  langSwitch: Změna jazyka
+  quote: Poptat cenu
+  filter: Filtr
+  sampleSoon: Fotografie vzorku brzy
+  home: Úvod
+  breadcrumbs: Drobečková navigace
+  all: Vše
+  more: Zobrazit více
+  close: Zavřít
+  prev: Předchozí
+  next: Další
+  galleryHint: "← → přepínání · Esc zavře"
+  enlarge: Zvětšit fotografii
+  download: Stáhnout PDF
+  order: Objednat
+  contact: Kontakt
+  production: Výroba / Šablony
+  registration: Firemní údaje
+  social: Sociální sítě
+  nip: DIČ (NIP)
+  catalogEyebrow: Vaše loď
+  footerClaim: Pěnové paluby pro motorové čluny a jachty — návrh, CNC frézování, doprava.
+  rights: Všechna práva vyhrazena.
+  notFoundTitle: Stránka nenalezena
+  notFoundText: Tato stránka neexistuje nebo byla přesunuta.
+  backHome: Zpět na úvodní stránku
+  offlineTitle: Jste offline
+  offlineText: Nemáte připojení k internetu. Stránky, které jste už navštívili, jsou dostupné offline.
+  colorsNote: Kliknutím na vzorek jej zvětšíte.
+  items: realizací
+  faqOthers: Další<br><span class="text-muted">otázky</span>
+  faqLink: Odkaz na tuto odpověď
+  footerCta: Pojďme se pobavit<br>o vaší palubě.
+  overview: Přehled
