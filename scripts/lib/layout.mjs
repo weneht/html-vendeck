@@ -2,6 +2,9 @@
 import { esc, cx, stripTags } from './util.mjs';
 import { icon, facebookIcon, logo, picture, pageUrl, imageUrl, renderShortcodes } from './components.mjs';
 
+// Jedyny inline skrypt (klasa .js przed renderem) — jego hash trafia do CSP w .htaccess (scripts/build.mjs)
+export const JS_FLAG = "document.documentElement.classList.add('js')";
+
 /* ---------- SEO / <head> ---------- */
 function jsonLd(ctx) {
   const { site, page, lang } = ctx;
@@ -96,7 +99,7 @@ ${hreflang}
 ${lang === 'pl' ? '<link rel="preload" href="/assets/fonts/inter-tight-latin-ext.woff2" as="font" type="font/woff2" crossorigin>' : ''}
 <link rel="stylesheet" href="${assets.css}">
 ${page.data.leaflet ? `<link rel="stylesheet" href="${assets.leafletCss}"><script defer src="${assets.leaflet}"></script>` : ''}
-<script>document.documentElement.classList.add('js')</script>
+<script>${JS_FLAG}</script>
 <script defer src="${assets.app}"></script>
 ${page.data.htmx ? `<script defer src="${assets.htmx}"></script>` : ''}
 <script defer src="${assets.focus}"></script>

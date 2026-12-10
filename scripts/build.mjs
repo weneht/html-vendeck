@@ -9,7 +9,7 @@ import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
 import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
 import { loadCatalog, catalogPages, modelPaths, brandBody, modelBody, catalogBrands, boatSearch } from './lib/catalog.mjs';
 import { leadForm } from './lib/leadform.mjs';
-import { LAYOUTS, layoutCodes } from './lib/layout.mjs';
+import { LAYOUTS, layoutCodes, JS_FLAG } from './lib/layout.mjs';
 import { loadPages } from './lib/pages.mjs';
 import { colors as C } from './lib/tokens.mjs';
 
@@ -18,6 +18,8 @@ const t0 = Date.now();
 const fillRe = (hex) => new RegExp(`style="fill:${hex};"`, 'gi');
 const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 10);
 const NM = path.join(ROOT, 'node_modules');
+// Komentarze HTML (notatki robocze, numery claimów) nie trafiają na serwer
+const stripComments = (html) => html.replace(/<!--[\s\S]*?-->[ \t]*\n?/g, '');
 
 /* ---------- Dane ---------- */
 const site = await readYaml(path.join(SRC, 'data/site.yaml'));
@@ -140,13 +142,13 @@ for (const page of pages) {
   const layout = LAYOUTS[page.data.layout];
   if (!layout) throw new Error(`Nieznany layout "${page.data.layout}" w ${page.file}`);
   const out = page.url.endsWith('.html') ? page.url : page.url + 'index.html';
-  await write(path.join(OUT, out), layout(ctx, body));
+  await write(path.join(OUT, out), stripComments(layout(ctx, body)));
 }
 
 /* ---------- Fragmenty galerii (htmx) ---------- */
 for (const lang of Object.keys(site.languages)) {
   const ctx = makeCtx(byKey('gallery', lang));
-  for (const [url, html] of Object.entries(galleryFragments(ctx))) await write(path.join(OUT, url), html);
+  for (const [url, html] of Object.entries(galleryFragments(ctx))) await write(path.join(OUT, url), stripComments(html));
 }
 
 /* ---------- Katalog: adresy zbudowanych stron modeli (wyszukiwarka linkuje tylko do nich) ---------- */
@@ -223,7 +225,28 @@ ${sm}
 await write(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /_frag/\n\nSitemap: ${base}/sitemap.xml\n`);
 
 /* ---------- .htaccess (Apache, kei.pl) ---------- */
+// CSP: skrypty tylko z domeny + hash flagi .js; 'unsafe-eval' wymaga Alpine (wyrażenia w atrybutach),
+// style inline — atrybuty style="--d:…" i style wstrzykiwane przez htmx/Leaflet.
+// API: wyszukiwarka/formularz (connect), miniatury w wyszukiwarce (img). Kafelki mapy: OSM (MAP_TILE_URL w fabostore).
+const apiOrigin = new URL(api).origin;
+const jsFlagHash = createHash('sha256').update(JS_FLAG).digest('base64');
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-eval' 'sha256-${jsFlagHash}'`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${apiOrigin} https://tile.openstreetmap.org https://*.tile.openstreetmap.org`,
+  "font-src 'self'",
+  `connect-src 'self' ${apiOrigin}`,
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  `form-action 'self' ${apiOrigin}`,
+  "frame-ancestors 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
 const htaccess = (await fs.readFile(path.join(SRC, 'htaccess.conf'), 'utf8'))
+  .replace('# __CSP__', `Header always set Content-Security-Policy "${csp}"`)
   .replace('# __REDIRECTS__', site.redirects.map((r) => `RewriteRule ^${r.from.replace(/^\//, '').replace(/\./g, '\\.')}?$ ${r.to} [R=301,L]`).join('\n'));
 await write(path.join(OUT, '.htaccess'), htaccess);
 

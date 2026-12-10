@@ -43,7 +43,7 @@ export const T = {
     search: 'Szukaj',
     tooShort: (n) => `Wpisz co najmniej ${n} znaki.`,
     notFound: (q) => `Nie znaleźliśmy „${q}”.`,
-    searchError: 'Wyszukiwarka chwilowo nie działa. Przejrzyj marki w katalogu.',
+    searchError: 'Wyszukiwarka chwilowo nie działa. Napisz lub zadzwoń — sprawdzimy Twój model.',
     results: (n) => `${n} ${plural(n, 'wynik', 'wyniki', 'wyników')}`,
     notBuilt: 'Projekt w przygotowaniu — zapytaj o pokład',
     // Formy liczebnikowe dla JS: [1, 2–4, 5+]
@@ -84,7 +84,7 @@ export const T = {
     search: 'Search',
     tooShort: (n) => `Type at least ${n} characters.`,
     notFound: (q) => `We couldn't find “${q}”.`,
-    searchError: 'Search is temporarily unavailable. Browse the brands in the catalogue.',
+    searchError: 'Search is temporarily unavailable. Email or call us — we’ll check your boat model.',
     results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
     notBuilt: 'Design in preparation — ask about a deck',
     forms: { results: ['%n result', '%n results', '%n results'], decks: ['%n deck design', '%n deck designs', '%n deck designs'] },

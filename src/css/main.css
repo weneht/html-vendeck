@@ -85,6 +85,15 @@
   opacity: 1;
   transform: none;
 }
+/* Karta z hoverem + reveal: reguła wyżej nadpisuje transition z .card-hover,
+   więc dokładamy translate i cień (bez opóźnienia --d, żeby hover reagował od razu) */
+.js [data-reveal].card-hover {
+  transition:
+    opacity 0.9s var(--ease-out-soft) calc(var(--d, 0) * 90ms),
+    transform 0.9s var(--ease-out-soft) calc(var(--d, 0) * 90ms),
+    translate 0.5s var(--ease-out-soft),
+    box-shadow 0.5s var(--ease-out-soft);
+}
 
 /* Przejścia między stronami (View Transitions API, cross-document) */
 @view-transition { navigation: auto; }
