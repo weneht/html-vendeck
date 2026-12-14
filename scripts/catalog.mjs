@@ -1,17 +1,18 @@
 // Katalog pokładów z publicznego API fabostore → .cache/catalog/catalog.json + grafiki w src/images/catalog/
 // Grafiki pokładów idą dalej zwykłym potokiem obrazów (npm run images). Opis API: fabostore/docs/API_PUBLIC.md.
 //
-// Adres API: VENDECK_API_URL albo `api` z src/data/site.yaml.
-// API niedostępne → ostatnia zapisana kopia (ostrzeżenie); brak kopii → pusty katalog (ostrzeżenie).
+// API buildu (klucz): scripts/lib/api.mjs — VENDECK_BUILD_API_URL / `buildApi` z src/data/site.yaml, klucz FABOSTORE_BUILD_KEY.
+// API niedostępne albo brak/zły klucz → ostatnia zapisana kopia (ostrzeżenie); brak kopii → pusty katalog (ostrzeżenie).
 // CATALOG_REQUIRED=1 (deploy) → każdy z tych przypadków przerywa build.
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { CACHE, SRC, readYaml, walk, write } from './lib/util.mjs';
+import { buildApi, fetchCatalog } from './lib/api.mjs';
+import { CACHE, SRC, walk, write } from './lib/util.mjs';
 
-const site = await readYaml(path.join(SRC, 'data/site.yaml'));
-const API = (process.env.VENDECK_API_URL ?? site.api).replace(/\/$/, '');
-const LANGS = Object.keys(site.languages);
+const apiConfig = await buildApi();
+const API = apiConfig.url;
+const LANGS = apiConfig.languages;
 const REQUIRED = process.env.CATALOG_REQUIRED === '1';
 const DIR = path.join(CACHE, 'catalog');
 const SNAPSHOT = path.join(DIR, 'catalog.json');
@@ -22,12 +23,6 @@ const fail = (msg) => { console.error(`Katalog: ${msg}`); process.exit(1); };
 const warn = (msg) => console.warn(`\x1b[33mKatalog: ${msg}\x1b[0m`);
 const readJSON = async (f) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return null; } };
 const exists = (p) => fs.access(p).then(() => true, () => false);
-
-async function getJSON(url) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT), headers: { Accept: 'application/json' } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText} (${url})`);
-  return res.json();
-}
 
 /** Wszystkie adresy grafik w katalogu z kluczem lokalnym (catalog/<marka>/<model>/<hash>.<ext>) */
 function imageKeys(langs) {
@@ -72,14 +67,14 @@ async function main() {
   const snapshot = await readJSON(SNAPSHOT);
   let langs;
   try {
-    langs = Object.fromEntries(await Promise.all(LANGS.map(async (l) => [l, await getJSON(`${API}/catalog/?lang=${l}`)])));
+    langs = Object.fromEntries(await Promise.all(LANGS.map(async (l) => [l, (await fetchCatalog(apiConfig, l)).json])));
   } catch (e) {
-    if (REQUIRED) fail(`API niedostępne (${e.message}). Build wymaga aktualnego katalogu (CATALOG_REQUIRED=1).`);
+    if (REQUIRED) fail(`${e.message}. Build wymaga aktualnego katalogu (CATALOG_REQUIRED=1).`);
     if (snapshot) {
-      warn(`API niedostępne (${e.message}) — używam kopii z ${snapshot.fetchedAt}.`);
+      warn(`${e.message} — używam kopii z ${snapshot.fetchedAt}.`);
       return;
     }
-    warn(`API niedostępne (${e.message}) i brak kopii — katalog będzie pusty.`);
+    warn(`${e.message} i brak kopii — katalog będzie pusty.`);
     await write(SNAPSHOT, JSON.stringify({
       fetchedAt: null, api: API,
       langs: Object.fromEntries(LANGS.map((l) => [l, { brands: [], materials: [] }])),

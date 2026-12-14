@@ -45,7 +45,6 @@ export const T = {
     notFound: (q) => `Nie znaleźliśmy „${q}”.`,
     searchError: 'Wyszukiwarka chwilowo nie działa. Napisz lub zadzwoń — sprawdzimy Twój model.',
     results: (n) => `${n} ${plural(n, 'wynik', 'wyniki', 'wyników')}`,
-    notBuilt: 'Projekt w przygotowaniu — zapytaj o pokład',
     // Formy liczebnikowe dla JS: [1, 2–4, 5+]
     forms: { results: ['%n wynik', '%n wyniki', '%n wyników'], decks: ['%n projekt pokładu', '%n projekty pokładu', '%n projektów pokładu'] },
   },
@@ -86,7 +85,6 @@ export const T = {
     notFound: (q) => `We couldn't find “${q}”.`,
     searchError: 'Search is temporarily unavailable. Email or call us — we’ll check your boat model.',
     results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
-    notBuilt: 'Design in preparation — ask about a deck',
     forms: { results: ['%n result', '%n results', '%n results'], decks: ['%n deck design', '%n deck designs', '%n deck designs'] },
   },
   de: {
@@ -126,7 +124,6 @@ export const T = {
     notFound: (q) => `Wir haben „${q}“ nicht gefunden.`,
     searchError: 'Die Suche ist vorübergehend nicht verfügbar. Schreiben Sie uns oder rufen Sie an — wir prüfen Ihr Bootsmodell.',
     results: (n) => `${n} ${n === 1 ? 'Ergebnis' : 'Ergebnisse'}`,
-    notBuilt: 'Entwurf in Vorbereitung — fragen Sie nach einem Deck',
     forms: { results: ['%n Ergebnis', '%n Ergebnisse', '%n Ergebnisse'], decks: ['%n Deckentwurf', '%n Deckentwürfe', '%n Deckentwürfe'] },
   },
   cs: {
@@ -166,7 +163,6 @@ export const T = {
     notFound: (q) => `„${q}“ jsme nenašli.`,
     searchError: 'Vyhledávání je dočasně nedostupné. Napište nebo zavolejte — váš model ověříme.',
     results: (n) => `${n} ${pluralCs(n, 'výsledek', 'výsledky', 'výsledků')}`,
-    notBuilt: 'Návrh se připravuje — zeptejte se na palubu',
     forms: { results: ['%n výsledek', '%n výsledky', '%n výsledků'], decks: ['%n návrh paluby', '%n návrhy paluby', '%n návrhů paluby'] },
   },
 };
@@ -232,13 +228,27 @@ export function catalogPages(catalog, pages) {
   return out;
 }
 
-/** Adresy zbudowanych stron modeli: "marka/model" → URL (wyszukiwarka linkuje tylko do nich) */
-export function modelPaths(catalog, pages, lang) {
+/** Tekst do wyszukiwania: małe litery bez znaków diakrytycznych (to samo robi `searchNorm` w app.js) */
+export const searchNorm = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/gi, 'l').toLowerCase();
+
+/** Indeks wyszukiwarki (public/_frag/catalog/<lang>.json): jeden wpis na zbudowaną stronę modelu.
+ *  Wyszukiwarka działa tylko na nim — strona po wdrożeniu nie pyta fabostore o nic. */
+export function searchIndex(catalog, pages, lang, manifest) {
   const root = pages.find((p) => p.data.key === 'catalog' && p.lang === lang);
-  const map = {};
+  const entries = [];
   for (const brand of catalog.langs[lang].brands)
-    for (const model of brand.models) map[`${brand.slug}/${model.slug}`] = `${root.url}${brand.slug}/${model.slug}/`;
-  return map;
+    for (const model of brand.models) {
+      const key = catalog.images[model.thumbnail];
+      const webp = key && manifest[key]?.webp;
+      const small = webp ? (webp.find(([, w]) => w >= 160) ?? webp.at(-1)) : null;
+      entries.push({
+        id: model.id, brand: brand.name, name: model.name, years: model.years, decks: model.decks.length,
+        thumb: small ? `/img/${small[0]}` : null,
+        url: `${root.url}${brand.slug}/${model.slug}/`,
+        q: searchNorm([brand.name, model.name, ...model.decks.map((d) => d.name)].join(' ')),
+      });
+    }
+  return entries;
 }
 
 /* ---------- Grafiki ---------- */
@@ -376,15 +386,14 @@ export function catalogBrands(ctx) {
 </a>`).join('\n')}</div>${notListed(ctx)}`;
 }
 
-/** {{ boatSearch variant="light|paper" }} — wyszukiwarka modeli (API, na żywo); bez JS formularz prowadzi do katalogu */
+/** {{ boatSearch variant="light|paper" }} — wyszukiwarka modeli na indeksie z buildu (bez API); bez JS formularz prowadzi do katalogu */
 export function boatSearch(ctx, a = {}) {
   const t = T[ctx.lang];
   const id = `boat-q-${a.id ?? 'main'}`;
   const catalogPage = ctx.byKey('catalog', ctx.lang);
   const config = {
-    api: ctx.api, lang: ctx.lang, paths: `/_frag/catalog/${ctx.lang}.json`,
-    fallback: leadUrl(ctx, scanOrQuote(ctx)),
-    t: { tooShort: t.tooShort('%n'), notFound: t.notFound('%q'), error: t.searchError, notBuilt: t.notBuilt, ...t.forms },
+    index: `/_frag/catalog/${ctx.lang}.json`,
+    t: { tooShort: t.tooShort('%n'), notFound: t.notFound('%q'), error: t.searchError, ...t.forms },
   };
   const box = a.variant === 'paper' ? 'bg-paper p-1.5' : 'bg-white p-2 shadow-sm';
   return `<div x-data="boatSearch(${esc(JSON.stringify(config))})" class="relative" @keydown.escape="open = false" @click.outside="open = false">

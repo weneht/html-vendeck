@@ -25,7 +25,9 @@ Inna ścieżka repo marki: `VENDECK_BRAND_DIR=… npm run build`.
 ## API fabostore (api.vendeck.com)
 
 `~/dev/django/fabostore` — Django, osobne repo, backend katalogu łodzi i leadów. Strona czyta katalog w buildzie i woła API z przeglądarki
-(wyszukiwarka, formularz skanowania/wyceny) — `README.md` → „Katalog łodzi i formularze”. Kontrakt API: `fabostore/docs/API_PUBLIC.md`.
+(formularz skanowania/wyceny) — `README.md` → „Katalog łodzi i formularze”. Katalog tylko w buildzie, przez API z kluczem
+(`FABOSTORE_BUILD_KEY` w `.env`; kontrakt: `fabostore/docs/API_BUILD.md`), wyszukiwarka na statycznym indeksie z buildu; publiczne API to tylko leady (`API_PUBLIC.md`).
+Aktualizacja po zmianie katalogu: `npm run sync`.
 
 fabostore nie ma stron (etap 5 planu `fabostore/docs/PLAN_API_PUBLIC.md`, 2026-12-09) — wygląd żyje tylko tutaj, eksportu do fabostore już nie ma.
 

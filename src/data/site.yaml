@@ -3,9 +3,12 @@ baseURL: https://vendeck.com
 name: VENDECK
 # themeColor / backgroundColor — z tokenów marki (scripts/lib/tokens.mjs)
 
-# Publiczne API fabostore (katalog pokładów, wyszukiwarka, formularz skanowania/wyceny).
-# Build pobiera z niego katalog; przeglądarka woła wyszukiwarkę i formularz.
-# Inny adres (np. DEV http://localhost:8200): VENDECK_API_URL=… npm run build
+# API fabostore. Dwa osobne API (fabostore/docs/API_BUILD.md i API_PUBLIC.md):
+# - buildApi: katalog pokładów tylko dla buildu strony, wymaga klucza (FABOSTORE_BUILD_KEY w .env); strona po
+#   wdrożeniu go nie woła — wyszukiwarka działa na indeksie wygenerowanym w buildzie.
+# - api: publiczne, tylko formularz skanowania/wyceny (woła przeglądarka).
+# Inne adresy (np. DEV http://localhost:8200): VENDECK_BUILD_API_URL=… VENDECK_API_URL=… npm run build
+buildApi: https://api.vendeck.com/api/build/v1
 api: https://api.vendeck.com/api/public/v1
 
 contact:

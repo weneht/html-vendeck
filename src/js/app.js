@@ -64,7 +64,7 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
-  /* ---------- Katalog pokładów i formularz (publiczne API fabostore, fabostore/docs/API_PUBLIC.md) ---------- */
+  /* ---------- Katalog pokładów (indeks z buildu) i formularz (publiczne API fabostore: leady, fabostore/docs/API_PUBLIC.md) ---------- */
 
   // Forma liczebnika: [1, 2–4, 5+] — PL: 22–24 jak 2–4 (bez 12–14), CS: tylko 2–4; EN/DE: druga = trzecia
   const plural = (forms, n) => {
@@ -74,38 +74,67 @@ document.addEventListener('alpine:init', () => {
     return forms[i].replace('%n', n);
   };
 
-  // Wyszukiwarka modeli łodzi: na żywo z API; wynik linkuje do zbudowanej strony modelu,
-  // a model dodany po buildzie — do formularza z wybraną łodzią
+  // Wyszukiwarka modeli łodzi: działa na indeksie wygenerowanym przy buildzie (/_frag/catalog/<lang>.json) — bez zapytań
+  // do API. Indeks zawiera tylko zbudowane strony modeli, więc każdy wynik prowadzi do istniejącej strony.
+  // Normalizacja jak `searchNorm` w scripts/lib/catalog.mjs (małe litery, bez diakrytyków, ł → l).
+  const searchNorm = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/gi, 'l').toLowerCase();
+
+  // Odległość Levenshteina z odcięciem (literówki: baylinr → bayliner)
+  const within = (a, b, max) => {
+    if (Math.abs(a.length - b.length) > max) return false;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length] <= max;
+  };
+
+  // 0 = wszystkie słowa frazy występują w tekście wpisu, 1 = z literówką, null = brak dopasowania
+  const matchScore = (entryText, tokens) => {
+    let score = 0;
+    const words = entryText.split(/\s+/);
+    for (const t of tokens) {
+      if (entryText.includes(t)) continue;
+      const max = t.length >= 8 ? 2 : t.length >= 4 ? 1 : 0;
+      if (!max || !words.some((w) => within(t, w, max))) return null;
+      score = 1;
+    }
+    return score;
+  };
+
   Alpine.data('boatSearch', (c) => ({
     q: '',
     results: [],
     message: '',
     open: false,
-    paths: null,
-    seq: 0,
-    async loadPaths() {
-      if (this.paths) return;
-      try { this.paths = await (await fetch(c.paths)).json(); } catch { this.paths = {}; }
+    index: null,
+    async loadIndex() {
+      if (this.index) return;
+      const res = await fetch(c.index);
+      if (!res.ok) throw new Error(res.status);
+      this.index = await res.json();
     },
     async run(submit = false) {
-      const q = this.q.trim();
-      const seq = ++this.seq;
+      const q = searchNorm(this.q).trim();
       if (!q) { this.results = []; this.message = ''; this.open = false; return; }
       if (q.length < 2) { this.results = []; this.message = c.t.tooShort.replace('%n', 2); this.open = true; return; }
       try {
-        const [res] = await Promise.all([fetch(`${c.api}/search/?q=${encodeURIComponent(q)}&lang=${c.lang}`), this.loadPaths()]);
-        if (!res.ok) throw new Error(res.status);
-        const data = await res.json();
-        if (seq !== this.seq) return; // odpowiedź na starsze zapytanie
-        this.results = data.results.map((r) => {
-          const href = this.paths[`${r.brand.slug}/${r.slug}`];
-          const fallback = `${c.fallback}?${new URLSearchParams({ model: r.id, brand: r.brand.name, name: r.name })}`;
-          return { ...r, href: href ?? fallback, meta: [r.years, href ? plural(c.t.decks, r.decks_count) : c.t.notBuilt].filter(Boolean).join(' · ') };
-        });
-        this.message = this.results.length ? '' : c.t.notFound.replace('%q', q);
+        await this.loadIndex();
+        const tokens = q.split(/\s+/);
+        this.results = this.index
+          .map((e) => ({ e, score: matchScore(e.q, tokens) }))
+          .filter((m) => m.score !== null)
+          .sort((a, b) => a.score - b.score || (a.e.brand + a.e.name).localeCompare(b.e.brand + b.e.name))
+          .slice(0, 30)
+          .map(({ e }) => ({
+            id: e.id, href: e.url, thumbnail: e.thumb, brand: { name: e.brand }, name: e.name,
+            meta: [e.years, plural(c.t.decks, e.decks)].filter(Boolean).join(' · '),
+          }));
+        this.message = this.results.length ? '' : c.t.notFound.replace('%q', this.q.trim());
         if (submit && this.results.length === 1) { window.location.href = this.results[0].href; return; }
       } catch {
-        if (seq !== this.seq) return;
         this.results = [];
         this.message = c.t.error;
       }

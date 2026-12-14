@@ -7,7 +7,7 @@ import { marked } from 'marked';
 import sharp from 'sharp';
 import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
 import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
-import { loadCatalog, catalogPages, modelPaths, brandBody, modelBody, catalogBrands, boatSearch } from './lib/catalog.mjs';
+import { loadCatalog, catalogPages, searchIndex, brandBody, modelBody, catalogBrands, boatSearch } from './lib/catalog.mjs';
 import { leadForm } from './lib/leadform.mjs';
 import { LAYOUTS, layoutCodes, JS_FLAG } from './lib/layout.mjs';
 import { loadPages } from './lib/pages.mjs';
@@ -151,9 +151,9 @@ for (const lang of Object.keys(site.languages)) {
   for (const [url, html] of Object.entries(galleryFragments(ctx))) await write(path.join(OUT, url), stripComments(html));
 }
 
-/* ---------- Katalog: adresy zbudowanych stron modeli (wyszukiwarka linkuje tylko do nich) ---------- */
+/* ---------- Katalog: indeks wyszukiwarki (zbudowane strony modeli; wyszukiwarka nie woła API) ---------- */
 for (const lang of Object.keys(site.languages))
-  await write(path.join(OUT, `_frag/catalog/${lang}.json`), JSON.stringify(modelPaths(catalog, pages, lang)));
+  await write(path.join(OUT, `_frag/catalog/${lang}.json`), JSON.stringify(searchIndex(catalog, pages, lang, manifest)));
 
 /* ---------- Ikony PWA i favicon ---------- */
 const iconSrc = path.join(SRC, 'images/brand/icon.png');

@@ -21,7 +21,7 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 ```
 src/
   content/<język>/ treść stron (pl, en, de, cs) (HTML lub Markdown + front matter YAML)
-  data/            site.yaml (kontakt, menu, adres API `api`, przekierowania 301),
+  data/            site.yaml (kontakt, menu, adresy API `buildApi` i `api`, przekierowania 301),
                    i18n.yaml (teksty interfejsu), gallery.yaml, colors.yaml
   images/          ORYGINAŁY grafik (dowolna rozdzielczość); images/catalog/ — pobierane z API, poza gitem
   static/          pliki kopiowane 1:1 (PDF-y w doc/)
@@ -60,14 +60,22 @@ Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_fr
 
 ## Katalog łodzi i formularze (API fabostore)
 
-Katalog pokładów i leady obsługuje backend fabostore przez publiczne API (`https://api.vendeck.com/api/public/v1/`,
-opis: `~/dev/django/fabostore/docs/API_PUBLIC.md`). Adres: `api` w `site.yaml`, lokalnie `VENDECK_API_URL=http://localhost:8200/api/public/v1`.
+Katalog pokładów i leady obsługuje backend fabostore przez dwa osobne API:
+- **API buildu** (`https://api.vendeck.com/api/build/v1/`, opis: `~/dev/django/fabostore/docs/API_BUILD.md`) — katalog, tylko dla buildu strony, **z kluczem**
+  (`FABOSTORE_BUILD_KEY` w `.env`; klucz zakłada admin fabostore, to inny klucz niż fabo). Adres: `buildApi` w `site.yaml`,
+  lokalnie `VENDECK_BUILD_API_URL=http://localhost:8200/api/build/v1`.
+- **API publiczne** (`https://api.vendeck.com/api/public/v1/`, `API_PUBLIC.md`) — tylko formularz skanowania/wyceny, woła je przeglądarka.
+  Adres: `api` w `site.yaml`, lokalnie `VENDECK_API_URL=http://localhost:8200/api/public/v1`.
 
-- **Build** (`npm run catalog`, część `npm run build`): pobiera `catalog/?lang=…` dla każdego języka z `site.yaml`, grafiki pokładów kopiuje do
+- **Build** (`npm run catalog`, część `npm run build`): pobiera z API buildu `catalog/?lang=…` dla każdego języka z `site.yaml`, grafiki pokładów kopiuje do
   `src/images/catalog/<marka>/<model>/` (dalej zwykły potok obrazów), zapisuje `.cache/catalog/catalog.json`.
   Z katalogu powstają statyczne strony marek i modeli pod `/katalog/` i `/en/catalogue/` (`scripts/lib/catalog.mjs`).
-  API niedostępne → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.
-- **Przeglądarka**: wyszukiwarka (`boatSearch` w `app.js`) pyta `search/` na żywo; formularz (`leadForm`, `scripts/lib/leadform.mjs`)
+  API niedostępne albo brak/zły klucz → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.
+  Przy okazji powstaje indeks wyszukiwarki `public/_frag/catalog/<język>.json` (zbudowane strony modeli).
+- **Aktualizacja po zmianie katalogu**: `npm run sync` (build + deploy tylko gdy katalog się zmienił, plus usunięcie stron
+  usuniętych modeli z serwera) — `docs/wdrozenie.md`.
+- **Przeglądarka**: wyszukiwarka (`boatSearch` w `app.js`) działa na indeksie z buildu, bez zapytań do API — nowa łódź jest w niej
+  dopiero po `npm run sync`; formularz (`leadForm`, `scripts/lib/leadform.mjs`)
   pobiera `leads/config/` (token antyspamowy, materiały, mapa) i wysyła `POST leads/`. Skanowanie (z mapą Leaflet) tylko w PL —
   `/skanowanie/`; wycena: `/wycena/`, `/en/quote/`. Strony formularzy mają `leaflet: true` w front matter.
 - Service worker nie cache'uje API. Grafiki pokładów to wizualizacje z fabo (norma ochrony rysunków: tylko raster, „Wizualizacja poglądowa”).
