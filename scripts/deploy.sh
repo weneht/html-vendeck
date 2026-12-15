@@ -35,8 +35,24 @@ if [ -n "${DEPLOY_REMOVE_LIST:-}" ] && [ -s "$DEPLOY_REMOVE_LIST" ]; then
   done < "$DEPLOY_REMOVE_LIST"
 fi
 
+# lftp drukuje w wyniku (zwłaszcza przy dry-run) pełne adresy z loginem i hasłem —
+# maskujemy je, żeby hasło nie trafiało na ekran ani do logów.
+maskuj_haslo() {
+  python3 -c '
+import os, sys, re
+from urllib.parse import quote
+haslo = os.environ.get("DEPLOY_PASS", "")
+warianty = {haslo, quote(haslo, safe=""), quote(haslo)} - {""}
+for linia in sys.stdin:
+    linia = re.sub(r"((?:s?ftp)://[^:/@\s]+):[^@\s]*@", r"\1:***@", linia)  # hasło w adresie URL
+    for w in sorted(warianty, key=len, reverse=True):
+        linia = linia.replace(w, "***")
+    sys.stdout.write(linia)
+'
+}
+
 echo "→ ${PROTO}://${DEPLOY_HOST}${DEPLOY_DIR} ${DRY:+(dry run)} ${DELETE:+(z usuwaniem)}"
-lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" <<LFTP
+lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" 2>&1 <<LFTP | maskuj_haslo
 set ftp:ssl-force true
 set ftp:ssl-protect-data true
 set ssl:verify-certificate ${DEPLOY_VERIFY_CERT:-yes}

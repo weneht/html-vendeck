@@ -296,7 +296,7 @@ function footer(ctx) {
       </div>
     </div>
     <div class="mt-12 flex flex-col justify-between gap-4 text-sm text-white/70 md:flex-row md:items-end">
-      <p>© ${new Date().getFullYear()} ${esc(c.companyName.replace(/\.$/, ''))}. ${esc(t.rights)}</p>
+      <p>© ${new Date().getFullYear()} ${esc(c.companyName.replace(/\.$/, ''))}. ${esc(t.rights)}${ctx.byKey('privacy', 'pl') ? ` <a href="${ctx.byKey('privacy', 'pl').url}" class="underline decoration-white/20 underline-offset-4 transition hover:text-white hover:decoration-white">${esc(t.privacyLink)}</a>` : ''}</p>
       ${logo('h-8 w-auto text-white md:h-12')}
     </div>
   </div>
