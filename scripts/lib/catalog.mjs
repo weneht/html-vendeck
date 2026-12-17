@@ -5,13 +5,12 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { CACHE, esc } from './util.mjs';
-import { icon, picture } from './components.mjs';
+import { fullImage, icon, picture } from './components.mjs';
 
 export const T = {
   pl: {
     brands: 'Marki łodzi',
     empty: 'Katalog jest jeszcze pusty.',
-    decksFor: 'Pokłady do tej łodzi',
     deckBrand: 'Marka pokładu',
     all: 'Wszystkie',
     colour: 'Kolor',
@@ -24,6 +23,7 @@ export const T = {
     realization: (name, n) => `${name} — realizacja ${n}`,
     realizationN: (n) => `Zdjęcie realizacji ${n}`,
     illustrative: 'Wizualizacja poglądowa',
+    enlarge: 'Powiększ',
     otherMaterial: 'Ten pokład wykonamy też z innego materiału:',
     askQuote: 'zapytaj o wycenę.',
     scan: 'Zamów skanowanie',
@@ -35,7 +35,6 @@ export const T = {
     brandLead: 'Wybierz model łodzi i zobacz dostępne pokłady.',
     modelSeo: (m) => `Pokład z pianki do ${m} — wzory i kolory | VENDECK`,
     modelDesc: (m) => `Pokład z pianki VENDECK do łodzi ${m} — gotowy projekt na wymiar, wybierz wzór i kolor. Zamów skanowanie albo zapytaj o wycenę.`,
-    modelLead: 'Projekt pokładu gotowy — wybierz wzór i kolor.',
     notListed: 'Nie ma Twojej łodzi w katalogu?',
     notListedText: 'Zamów skanowanie — przygotujemy pokład na wymiar.',
     searchLabel: 'Marka lub model łodzi',
@@ -51,7 +50,6 @@ export const T = {
   en: {
     brands: 'Boat brands',
     empty: 'The catalogue is empty for now.',
-    decksFor: 'Decks for this boat',
     deckBrand: 'Deck brand',
     all: 'All',
     colour: 'Colour',
@@ -64,6 +62,7 @@ export const T = {
     realization: (name, n) => `${name} — completed project ${n}`,
     realizationN: (n) => `Completed project photo ${n}`,
     illustrative: 'Illustrative visualisation',
+    enlarge: 'Enlarge',
     otherMaterial: 'We can also make this deck from another material:',
     askQuote: 'ask for a quote.',
     scan: 'Order a scan',
@@ -75,7 +74,6 @@ export const T = {
     brandLead: 'Choose your boat model to see the available decks.',
     modelSeo: (m) => `Foam deck for ${m} — patterns and colours | VENDECK`,
     modelDesc: (m) => `VENDECK foam decking for the ${m} — a ready, custom-fit design for your boat, choose the pattern and colour. Ask for a quote.`,
-    modelLead: 'Deck design ready — choose a pattern and colour.',
     notListed: "Can't find your boat in the catalogue?",
     notListedText: "Send us CAD drawings (.dxf, .dwg) or film templates — we'll design your deck to size, cut it and ship it for DIY installation.",
     searchLabel: 'Boat brand or model',
@@ -90,7 +88,6 @@ export const T = {
   de: {
     brands: 'Bootsmarken',
     empty: 'Der Katalog ist noch leer.',
-    decksFor: 'Decks für dieses Boot',
     deckBrand: 'Deckmarke',
     all: 'Alle',
     colour: 'Farbe',
@@ -103,6 +100,7 @@ export const T = {
     realization: (name, n) => `${name} — Referenz ${n}`,
     realizationN: (n) => `Referenzfoto ${n}`,
     illustrative: 'Beispielvisualisierung',
+    enlarge: 'Vergrößern',
     otherMaterial: 'Dieses Deck fertigen wir auch aus einem anderen Material:',
     askQuote: 'fragen Sie ein Angebot an.',
     scan: 'Scan bestellen',
@@ -114,7 +112,6 @@ export const T = {
     brandLead: 'Wählen Sie Ihr Bootsmodell und sehen Sie die verfügbaren Decks.',
     modelSeo: (m) => `Schaumstoffdeck für ${m} — Muster und Farben | VENDECK`,
     modelDesc: (m) => `VENDECK-Schaumstoffdeck für ${m} — fertiger Entwurf nach Maß, wählen Sie Muster und Farbe. Fragen Sie ein Angebot an.`,
-    modelLead: 'Der Deckentwurf ist fertig — wählen Sie Muster und Farbe.',
     notListed: 'Ihr Boot ist nicht im Katalog?',
     notListedText: 'Senden Sie uns CAD-Zeichnungen (.dxf, .dwg) oder Folienschablonen — wir entwerfen Ihr Deck nach Maß, fräsen es und versenden es zur Selbstmontage.',
     searchLabel: 'Bootsmarke oder -modell',
@@ -129,7 +126,6 @@ export const T = {
   cs: {
     brands: 'Značky lodí',
     empty: 'Katalog je zatím prázdný.',
-    decksFor: 'Paluby pro tuto loď',
     deckBrand: 'Značka paluby',
     all: 'Vše',
     colour: 'Barva',
@@ -142,6 +138,7 @@ export const T = {
     realization: (name, n) => `${name} — realizace ${n}`,
     realizationN: (n) => `Fotografie realizace ${n}`,
     illustrative: 'Ilustrativní vizualizace',
+    enlarge: 'Zvětšit',
     otherMaterial: 'Tuto palubu vyrobíme i z jiného materiálu:',
     askQuote: 'poptejte cenu.',
     scan: 'Objednat skenování',
@@ -153,7 +150,6 @@ export const T = {
     brandLead: 'Vyberte model lodi a prohlédněte si dostupné paluby.',
     modelSeo: (m) => `Pěnová paluba pro ${m} — vzory a barvy | VENDECK`,
     modelDesc: (m) => `Pěnová paluba VENDECK pro loď ${m} — hotový návrh na míru, vyberte vzor a barvu. Poptejte cenu.`,
-    modelLead: 'Návrh paluby je hotový — vyberte vzor a barvu.',
     notListed: 'Vaše loď v katalogu není?',
     notListedText: 'Pošlete nám výkresy CAD (.dxf, .dwg) nebo šablony z fólie — navrhneme palubu na míru, vyfrézujeme ji a pošleme k vlastní montáži.',
     searchLabel: 'Značka nebo model lodi',
@@ -204,14 +200,6 @@ export function deckTitle(brand, model, deck) {
   return `${modelTitle(brand, model)} ${deck.name}`;
 }
 
-/** Przyciski w hero strony modelu: skanowanie (gdy dostępne) i wycena */
-function modelActions(ctx, model) {
-  const t = T[ctx.lang];
-  const kind = scanOrQuote(ctx);
-  return `${kind === 'scan' ? `<a href="${leadUrl(ctx, 'scan', { model: model.id })}" class="btn-brand">${esc(t.scan)} ${icon('arrow-right', 'size-4')}</a>` : ''}
-      <a href="${leadUrl(ctx, 'quote', { model: model.id })}" class="${kind === 'scan' ? 'btn-light' : 'btn-brand'}">${esc(t.quote)}</a>`;
-}
-
 /** Wirtualne strony marek i modeli. Adresy pod stroną o kluczu "catalog" (np. /katalog/, /en/catalogue/). */
 export function catalogPages(catalog, pages) {
   const out = [];
@@ -225,7 +213,7 @@ export function catalogPages(catalog, pages) {
         ...base, url: `${root.url}${brand.slug}/`, slug: brand.slug, catalog: { kind: 'brand', brand },
         data: {
           key: brandKey(brand), layout: 'page', hero: HERO, parent: 'catalog',
-          title: brand.name, seoTitle: t.brandSeo(brand.name), lead: t.brandLead, crumbsBottom: true,
+          title: brand.name, seoTitle: t.brandSeo(brand.name), lead: t.brandLead,
           description: t.brandDesc(brand.name, brand.models.map((m) => m.name).join(', ')),
         },
       });
@@ -235,8 +223,7 @@ export function catalogPages(catalog, pages) {
           ...base, url: `${root.url}${brand.slug}/${model.slug}/`, slug: model.slug, catalog: { kind: 'model', brand, model },
           data: {
             key: modelKey(brand, model), layout: 'page', hero: HERO, parent: brandKey(brand),
-            title, seoTitle: t.modelSeo(title), description: t.modelDesc(title), lead: t.modelLead, crumbsBottom: true,
-            heroActions: (ctx) => modelActions(ctx, model),
+            title, seoTitle: t.modelSeo(title), description: t.modelDesc(title),
           },
         });
       }
@@ -336,8 +323,16 @@ function deckCard(ctx, deck, model, brand) {
   const kind = scanOrQuote(ctx);
   const variants = deck.variants;
   const shown = (i) => (i ? ` x-show="photo === null && variant === ${i}" x-cloak` : ' x-show="photo === null && variant === 0"');
-  const images = variants.map((v, i) => `<div class="absolute inset-0"${shown(i)}>${deckImage(ctx, v.image, { alt: `${deck.name} — ${v.label}`, cls: 'relative block size-full p-4', sizes: '(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw' })}</div>`).join('');
-  const photos = deck.realization_images.map((url, i) => `<div class="absolute inset-0" x-show="photo === ${i}" x-cloak>${deckImage(ctx, url, { alt: t.realization(deck.name, i + 1), cls: 'relative block size-full', sizes: '(min-width:1024px) 33vw, 100vw', note: false })}</div>`).join('');
+  const title = deckTitle(brand, model, deck);
+  /** Grafika w odnośniku do lightboxa (zwiększenie po kliknięciu); bez pliku w manifeście — sama grafika */
+  const zoom = (url, caption, inner) => {
+    const key = imgKey(ctx, url);
+    if (!key) return inner;
+    const f = fullImage(ctx, key);
+    return `<a href="${f.href}" data-lb="deck-${deck.id}" data-srcset="${f.srcset}" data-caption="${esc(caption)}" data-w="${f.w}" data-h="${f.h}" class="block size-full cursor-zoom-in" aria-label="${esc(t.enlarge)}: ${esc(caption)}">${inner}</a>`;
+  };
+  const images = variants.map((v, i) => `<div class="absolute inset-0"${shown(i)}>${zoom(v.image, `${title} — ${v.label}`, deckImage(ctx, v.image, { alt: `${title} — ${v.label}`, cls: 'relative block size-full p-4', sizes: '(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw' }))}</div>`).join('');
+  const photos = deck.realization_images.map((url, i) => `<div class="absolute inset-0" x-show="photo === ${i}" x-cloak>${zoom(url, t.realization(title, i + 1), deckImage(ctx, url, { alt: t.realization(title, i + 1), cls: 'relative block size-full', sizes: '(min-width:1024px) 33vw, 100vw', note: false }))}</div>`).join('');
   const dots = deck.realization_images.length
     ? `<div class="absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2">
         <button type="button" class="size-2.5 rounded-full border border-navy/40" :class="photo === null ? 'bg-navy' : 'bg-white'" @click="photo = null" aria-label="${esc(t.patternVisual)}"></button>
@@ -352,18 +347,20 @@ function deckCard(ctx, deck, model, brand) {
   const picker = variants.length > 1
     ? `<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="${esc(t.variants)}">${variants.map((v, i) => `<button type="button" class="flex items-center gap-1 rounded-sm border p-1.5 transition" :class="variant === ${i} ? 'border-navy' : 'border-line hover:border-navy/40'" :aria-pressed="variant === ${i}" @click="variant = ${i}; photo = null" title="${esc(v.label)}" aria-label="${esc(v.label)}">${swatch(v.top_color?.hex, t.topColour)}${swatch(v.bottom_color?.hex, t.bottomColour)}${v.pattern ? `<span class="px-1 text-xs">${esc(v.pattern)}</span>` : ''}</button>`).join('')}</div>`
     : '';
-  const title = deckTitle(brand, model, deck);
   const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(v.deck_brand_label)}</p>`).join('');
   return `<article class="flex flex-col overflow-hidden rounded-lg bg-white" data-reveal
   x-show="filter === '' || ${esc(JSON.stringify(deck.deck_brands))}.includes(filter)" x-data="{ variant: 0, photo: null }">
-  <div class="relative ${variants.some((v) => isTall(imgRatio(ctx, v.image))) ? 'aspect-[3/4]' : 'aspect-square'} w-full bg-paper">${images}${photos}${dots}</div>
+  <div class="relative ${variants.some((v) => isTall(imgRatio(ctx, v.image))) ? 'aspect-[3/4]' : 'aspect-square'} w-full bg-white">${images}${photos}${dots}</div>
   <div class="flex flex-1 flex-col p-6">
     ${labels}
     <h3 class="mt-1 text-2xl font-medium tracking-tight">${esc(title)}</h3>
     ${details}
     ${picker}
     ${deck.description ? `<p class="mt-4 text-base text-muted">${esc(deck.description).replace(/\n/g, '<br>')}</p>` : ''}
-    <div class="mt-auto pt-6"><a href="${leadUrl(ctx, kind, { model: model.id, deck: deck.id })}" class="btn-dark w-full">${esc(kind === 'scan' ? t.scan : t.quote)}</a></div>
+    <div class="mt-auto flex flex-col gap-3 pt-6">
+      ${kind === 'scan' ? `<a href="${leadUrl(ctx, 'scan', { model: model.id, deck: deck.id })}" class="btn-dark w-full">${esc(t.scan)}</a>` : ''}
+      <a href="${leadUrl(ctx, 'quote', { model: model.id, deck: deck.id })}" class="${kind === 'scan' ? 'btn-outline' : 'btn-dark'} w-full">${esc(t.quote)}</a>
+    </div>
   </div>
 </article>`;
 }

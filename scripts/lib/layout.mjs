@@ -250,8 +250,8 @@ export function breadcrumbItems(ctx) {
 function breadcrumbs(ctx) {
   const items = breadcrumbItems(ctx);
   if (items.length < 2) return '';
-  return `<nav aria-label="${esc(ctx.t.breadcrumbs)}" class="text-sm text-white/80"><ol class="flex flex-wrap items-center gap-2">${items.map((c, i) =>
-    i === items.length - 1 ? `<li aria-current="page" class="text-white">${esc(c.label)}</li>` : `<li><a href="${c.url}" class="hover:text-white">${esc(c.label)}</a></li><li aria-hidden="true">/</li>`).join('')}</ol></nav>`;
+  return `<nav aria-label="${esc(ctx.t.breadcrumbs)}" class="px-5 pt-4 text-sm text-muted md:px-10"><ol class="flex flex-wrap items-center gap-2">${items.map((c, i) =>
+    i === items.length - 1 ? `<li aria-current="page" class="text-navy">${esc(c.label)}</li>` : `<li><a href="${c.url}" class="hover:text-navy">${esc(c.label)}</a></li><li aria-hidden="true">/</li>`).join('')}</ol></nav>`;
 }
 
 /* ---------- Hero podstron ---------- */
@@ -262,15 +262,10 @@ function pageHero(ctx) {
   <div class="absolute inset-0 -z-10 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
   ${heroHeader(ctx)}
   <div class="px-5 pb-10 pt-24 text-white md:px-10 md:pb-14 md:pt-36">
-    ${d.crumbsBottom ? '' : breadcrumbs(ctx)}
-    <div class="${d.crumbsBottom ? '' : 'mt-4 '}flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <h1 class="text-balance text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
-      ${d.lead || d.heroActions ? `<div class="flex max-w-md flex-col gap-6 lg:mb-2">
-        ${d.lead ? `<p class="text-lead leading-snug text-white/85" data-reveal style="--d:2">${d.lead}</p>` : ''}
-        ${d.heroActions ? `<div class="flex flex-wrap gap-3" data-reveal style="--d:3">${d.heroActions(ctx)}</div>` : ''}
-      </div>` : ''}
+      ${d.lead ? `<p class="max-w-md text-lead leading-snug text-white/85 lg:mb-2" data-reveal style="--d:2">${d.lead}</p>` : ''}
     </div>
-    ${d.crumbsBottom ? `<div class="mt-10">${breadcrumbs(ctx)}</div>` : ''}
   </div>
 </section>`;
 }
@@ -350,10 +345,10 @@ function deckAside(ctx) {
 export const LAYOUTS = {
   home: (ctx, body) => shell(ctx, `<main id="main">${body}</main>`),
 
-  page: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}</div>
+  page: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
 <main id="main" class="mx-auto max-w-[1400px] px-5 py-20 md:px-8 md:py-32">${body}</main>`),
 
-  deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}</div>
+  deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
 <main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 py-20 md:px-8 md:py-32 lg:grid-cols-12 lg:gap-20">
   <div class="order-first lg:order-last lg:col-span-9">${body}</div>
   ${deckAside(ctx)}
