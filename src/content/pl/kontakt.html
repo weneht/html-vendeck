@@ -6,6 +6,7 @@ heading: Kontakt z nami
 description: Skontaktuj się z VENDECK — pokłady z pianki na wymiar. Produkcja w Chynowie koło Warszawy. Telefon +48 794 731 825.
 lead: Masz pytania albo chcesz wycenić pokład? Napisz lub zadzwoń.
 hero: gallery/vendeck-016.jpg
+leaflet: true
 ---
 <div class="relative isolate overflow-x-clip">
   {{ deckArt class="deck-art -right-40 -top-16 w-[820px] rotate-[8deg]" }}
@@ -42,5 +43,11 @@ hero: gallery/vendeck-016.jpg
       <p class="eyebrow">{{ t k="registration" }}</p>
       <p class="mt-6 text-lg leading-relaxed text-navy/70"><span class="font-medium text-navy">{{ site path="contact.registration.name" }}</span><br>{{ site path="contact.registration.street" }}<br>{{ site path="contact.registration.zip" }} {{ site path="contact.registration.city" }}<br>{{ t k="nip" }}: {{ site path="contact.registration.nip" }}</p>
     </div>
+  </div>
+
+  <div class="mt-24 md:mt-32" data-reveal>
+    <p class="eyebrow">Formularz</p>
+    <h2 class="headline mt-5">Opisz,<br><span class="text-muted">czego potrzebujesz.</span></h2>
+    <div class="mt-10">{{ leadForm mode="quote" }}</div>
   </div>
 </div>

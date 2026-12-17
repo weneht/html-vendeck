@@ -399,10 +399,10 @@ export function leadForm(ctx, a = {}) {
 
   return `<div x-data="leadForm(${esc(JSON.stringify(config))})">
   ${thanks}
+  <p class="mb-6 rounded-sm border-l-4 border-error bg-white px-4 py-3 text-base" x-show="configError && !done" x-text="configError" x-cloak role="alert"></p>
   <form x-show="!done" @submit.prevent="submit()" @input="refresh()" @change="refresh()" @pin-change="hasPin = $event.detail.hasPin" novalidate class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
     <div class="hidden" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="space-y-4">
-      <p class="rounded-sm bg-paper px-4 py-3 text-base" x-show="configError" x-text="configError" x-cloak role="alert"></p>
       ${step(1, 'lf-boat', t.boat, t.boatHelp, boat)}
       ${step(2, 'lf-material', t.material, t.materialHelp, material)}
       ${step(3, 'lf-contact', t.contact, t.contactHelp, contact)}

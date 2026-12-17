@@ -37,6 +37,7 @@ items:
   - name: "Mojave (32) / Light camel (20)"
     src: colors/32_20.png
   - name: "Light Oak (52) / Black (01)"
+    src: colors/52_01.png
   - name: "Light Oak (52) / Beach Sand (51)"
     src: colors/52_51.png
   - name: "Beach Sand (51) / Light Oak (52)"

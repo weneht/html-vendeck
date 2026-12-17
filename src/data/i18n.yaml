@@ -33,7 +33,8 @@ pl:
   backHome: Wróć na stronę główną
   offlineTitle: Jesteś offline
   offlineText: Brak połączenia z internetem. Strony, które już odwiedziłeś, są dostępne offline.
-  colorsNote: Kliknij próbkę, aby ją powiększyć.
+  colorsAll: Wszystkie
+  colorsFilter: Filtruj po kolorze wierzchu
   items: realizacji
   faqOthers: Inne<br><span class="text-muted">pytania</span>
   faqLink: Link do odpowiedzi
@@ -73,7 +74,8 @@ en:
   backHome: Back to the home page
   offlineTitle: You are offline
   offlineText: No internet connection. Pages you have already visited are available offline.
-  colorsNote: Click a swatch to enlarge it.
+  colorsAll: All
+  colorsFilter: Filter by top colour
   items: projects
   faqOthers: Other<br><span class="text-muted">questions</span>
   faqLink: Link to this answer
@@ -113,7 +115,8 @@ de:
   backHome: Zur Startseite
   offlineTitle: Sie sind offline
   offlineText: Keine Internetverbindung. Bereits besuchte Seiten sind offline verfügbar.
-  colorsNote: Klicken Sie auf ein Muster, um es zu vergrößern.
+  colorsAll: Alle
+  colorsFilter: Nach Deckfarbe filtern
   items: Referenzen
   faqOthers: Weitere<br><span class="text-muted">Fragen</span>
   faqLink: Link zu dieser Antwort
@@ -153,7 +156,8 @@ cs:
   backHome: Zpět na úvodní stránku
   offlineTitle: Jste offline
   offlineText: Nemáte připojení k internetu. Stránky, které jste už navštívili, jsou dostupné offline.
-  colorsNote: Kliknutím na vzorek jej zvětšíte.
+  colorsAll: Všechny
+  colorsFilter: Filtrovat podle barvy vrchní vrstvy
   items: realizací
   faqOthers: Další<br><span class="text-muted">otázky</span>
   faqLink: Odkaz na tuto odpověď

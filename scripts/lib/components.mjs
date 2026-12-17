@@ -142,19 +142,27 @@ ${list.slice(0, GALLERY_PAGE).map((it, i) => galleryItem(ctx, it, i)).join('\n')
 
 /* ---------- Kolory ---------- */
 function colorGrid(ctx) {
-  return `<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+  // Filtr po kolorze wierzchu (pierwsza część nazwy „Teak (03) / Black (01)”), Alpine po stronie klienta
+  const top = (c) => c.name.split(' / ')[0];
+  const tops = [...new Set(ctx.colors.items.map(top))];
+  const chip = (value, label) => `<button type="button" @click="f = '${esc(value)}'" :aria-pressed="f === '${esc(value)}'" :class="f === '${esc(value)}' ? 'bg-navy text-white' : 'bg-white text-navy hover:bg-navy/10'" class="rounded-full px-4 py-2 text-base font-medium transition">${esc(label)}</button>`;
+  return `<div x-data="{ f: '' }">
+<div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="${esc(ctx.t.colorsFilter)}" x-cloak>${chip('', ctx.t.colorsAll)}${tops.map((t) => chip(t, t)).join('')}</div>
+<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
 ${ctx.colors.items.map((c, i) => {
+    const show = `x-show="f === '' || f === '${esc(top(c))}'"`;
     // Połączenie bez zdjęcia próbki — kafel zastępczy
-    if (!c.src) return `<div data-reveal style="--d:${i % 4}" class="rounded-md bg-white p-3">
+    if (!c.src) return `<div ${show} data-reveal style="--d:${i % 4}" class="rounded-md bg-white p-3">
   <div class="grid aspect-square w-full place-items-center rounded-sm bg-paper text-center text-xs text-muted">${esc(ctx.t.sampleSoon)}</div>
   <span class="mt-3 block px-1 text-base font-medium">${esc(c.name)}</span>
 </div>`;
-    const f = fullImage(ctx, c.src);
-    return `<a href="${f.href}" data-lb="colors" data-srcset="${f.srcset}" data-caption="${esc(c.name)}" data-w="${f.w}" data-h="${f.h}" data-reveal style="--d:${i % 4}" class="group card-hover rounded-md bg-white p-3">
+    // Bez powiększania (lightbox) — zdjęcia próbek mają zbyt małą rozdzielczość
+    return `<div ${show} data-reveal style="--d:${i % 4}" class="rounded-md bg-white p-3">
   ${picture(ctx, c.src, { alt: `${c.name}`, img: 'aspect-square w-full rounded-sm object-cover', sizes: '(min-width:1024px) 220px, 45vw' })}
   <span class="mt-3 block px-1 text-base font-medium">${esc(c.name)}</span>
-</a>`;
+</div>`;
   }).join('\n')}
+</div>
 </div>`;
 }
 
