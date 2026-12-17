@@ -255,6 +255,15 @@ export function searchIndex(catalog, pages, lang, manifest) {
 /** Lokalny klucz obrazu (manifest potoku obrazów) dla adresu grafiki z API */
 const imgKey = (ctx, url) => (url && ctx.catalog.images[url] && ctx.manifest[ctx.catalog.images[url]] ? ctx.catalog.images[url] : null);
 
+/** Proporcje grafiki z manifestu (szerokość / wysokość); null, gdy brak obrazu */
+function imgRatio(ctx, url) {
+  const key = imgKey(ctx, url);
+  const m = key && ctx.manifest[key];
+  return m?.width && m?.height ? m.width / m.height : null;
+}
+/** Wąska, wysoka grafika (np. pokład z rufą i dziobem w jednym pasie) — dostaje wyższe pole zamiast kwadratu */
+const isTall = (ratio) => ratio !== null && ratio < 0.8;
+
 function deckImage(ctx, url, { alt, cls = '', sizes, note = true }) {
   const key = imgKey(ctx, url);
   if (!key) return `<span class="${cls} flex items-center justify-center text-muted">${icon('file', 'size-8 opacity-40')}</span>`;
@@ -276,7 +285,7 @@ export const scanOrQuote = (ctx) => (ctx.byKey('scan', ctx.lang) ? 'scan' : 'quo
 function modelCard(ctx, brand, model, url) {
   const t = T[ctx.lang];
   return `<a href="${url}" class="group card-hover flex flex-col overflow-hidden rounded-lg bg-white" data-reveal>
-  ${deckImage(ctx, model.thumbnail, { alt: '', cls: 'relative block aspect-[4/3] bg-paper p-4', sizes: '(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw', note: false })}
+  ${deckImage(ctx, model.thumbnail, { alt: '', cls: `relative block ${isTall(imgRatio(ctx, model.thumbnail)) ? 'aspect-[3/4]' : 'aspect-[4/3]'} bg-paper p-4`, sizes: '(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw', note: false })}
   <span class="flex flex-1 flex-col p-6">
     <span class="eyebrow">${esc(brand.name)}${model.years ? ` · ${esc(model.years)}` : ''}</span>
     <span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">${esc(model.name)} ${icon('arrow-right', 'size-5 transition group-hover:translate-x-1')}</span>
@@ -330,7 +339,7 @@ function deckCard(ctx, deck, model) {
   const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(v.deck_brand_label)}</p>`).join('');
   return `<article class="flex flex-col overflow-hidden rounded-lg bg-white" data-reveal
   x-show="filter === '' || ${esc(JSON.stringify(deck.deck_brands))}.includes(filter)" x-data="{ variant: 0, photo: null }">
-  <div class="relative aspect-square w-full bg-paper">${images}${photos}${dots}</div>
+  <div class="relative ${variants.some((v) => isTall(imgRatio(ctx, v.image))) ? 'aspect-[3/4]' : 'aspect-square'} w-full bg-paper">${images}${photos}${dots}</div>
   <div class="flex flex-1 flex-col p-6">
     ${labels}
     <h3 class="mt-1 text-2xl font-medium tracking-tight">${esc(deck.name)}</h3>
