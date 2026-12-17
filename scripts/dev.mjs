@@ -10,7 +10,7 @@ const PORT = Number(process.env.PORT ?? 8080);
 const clients = new Set();
 
 const run = (cmd, args) => new Promise((resolve) => {
-  const p = spawn(cmd, args, { cwd: ROOT, stdio: 'inherit' });
+  const p = spawn(cmd, args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, INCLUDE_DRAFTS: '1' } });
   p.on('close', (code) => resolve(code === 0));
 });
 

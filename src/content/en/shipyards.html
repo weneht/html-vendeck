@@ -16,7 +16,7 @@ status: approved
     <p>We mill custom-fit deck parts for your models — ready to install. Design and cutting are done in-house.</p>
     <p>We work from CAD drawings (.dxf, .dwg) or foil templates and ship the finished panels to you.</p>
   </div>
-  <p class="mt-8"><a href="{{ url key="sheets" }}" class="btn-outline">Foam sheets {{ icon name="arrow-right" class="size-4" }}</a></p>
+  {{ pageLink key="sheets" label="Foam sheets" class="btn-outline" wrap="mt-8" }}
 </div>
 
 <section class="mt-20 rounded-lg bg-white p-8 md:mt-28 md:p-14" data-reveal>
@@ -51,7 +51,7 @@ status: approved
 <section class="mt-20 rounded-lg bg-navy p-8 text-white md:mt-28 md:p-12" data-reveal>
   <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
     <p class="max-w-3xl text-balance text-title font-medium leading-[1.05] tracking-tight">We have been in the marine market with foam decking since 2011.<br>We are a partner of Ultralon (U-DEK).</p>
-    <a href="{{ url key="shipyard-request" }}" class="btn-light shrink-0">Let's talk {{ icon name="arrow-right" class="size-4" }}</a>
+    <a href="{{ url key="shipyard-request" fallback="contact" }}" class="btn-light shrink-0">Let's talk {{ icon name="arrow-right" class="size-4" }}</a>
   </div>
 </section>
 

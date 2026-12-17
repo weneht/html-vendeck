@@ -13,7 +13,7 @@ import { orderForm } from './lib/orderform.mjs';
 import { sheetsForm } from './lib/sheetsform.mjs';
 import { shipyardForm } from './lib/shipyardform.mjs';
 import { LAYOUTS, layoutCodes, JS_FLAG } from './lib/layout.mjs';
-import { loadPages } from './lib/pages.mjs';
+import { loadPages, skippedDrafts } from './lib/pages.mjs';
 import { colors as C } from './lib/tokens.mjs';
 
 const t0 = Date.now();
@@ -254,4 +254,5 @@ const htaccess = (await fs.readFile(path.join(SRC, 'htaccess.conf'), 'utf8'))
 await write(path.join(OUT, '.htaccess'), htaccess);
 
 if (!catalog.fetchedAt) console.warn('\x1b[33mBuild: katalog pokładów pusty (API było niedostępne przy `npm run catalog`).\x1b[0m');
+if (skippedDrafts.length) console.warn(`\x1b[33mBuild: pominięto ${skippedDrafts.length} stron ze statusem draft (nie trafią na produkcję): ${[...new Set(skippedDrafts.map((d) => d.key))].join(', ')}\x1b[0m`);
 console.log(`Build: ${pages.length} stron, ${((Date.now() - t0) / 1000).toFixed(1)} s → public/`);

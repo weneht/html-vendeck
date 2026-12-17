@@ -58,6 +58,12 @@ Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_fr
 `{{ colorMarquee }}`, `{{ stack … }}`, `{{ faqList }}`,
 `{{ boatSearch }}` (wyszukiwarka łodzi), `{{ catalogBrands }}` (lista marek), `{{ leadForm mode="scan|quote" }}` (formularz skanowania/wyceny).
 
+### Strony robocze (`status: draft`)
+
+Strona z `status: draft` w front matter jest budowana tylko w `npm run dev` (podgląd). `npm run build` i `npm run deploy` ją pomijają: nie ma jej w `public/`, w sitemap ani w menu, a build wypisuje listę pominiętych stron. Po akceptacji treści zmień `draft` na `approved`.
+
+Link do strony, która może być draftem: `{{ url key="klucz" fallback="contact" }}` (gdy strony brak, link prowadzi do zastępczej i build ostrzega) albo `{{ pageLink key="klucz" label="…" class="btn-outline" wrap="mt-8" }}` (gdy strony brak, nie renderuje nic).
+
 ## Katalog łodzi i formularze (API fabostore)
 
 Katalog pokładów i leady obsługuje backend fabostore przez dwa osobne API:

@@ -221,7 +221,22 @@ function faqOthers(ctx) {
 /* ---------- Shortcody ---------- */
 const SHORTCODES = {
   picture: (ctx, a) => picture(ctx, a.src, { alt: a.alt, cls: a.class ?? '', img: a.img ?? 'w-full h-auto', sizes: a.sizes ?? '100vw', priority: a.priority === 'true' || a.priority === true }),
-  url: (ctx, a) => pageUrl(ctx, a.key, a.lang ?? ctx.lang),
+  // fallback="klucz": gdy strony brak (np. draft poza buildem produkcyjnym) — link do strony zastępczej
+  url: (ctx, a) => {
+    const lang = a.lang ?? ctx.lang;
+    if (a.fallback && !ctx.byKey(a.key, lang)) {
+      console.warn(`\x1b[33mBuild: ${ctx.page?.file} linkuje do pominiętej strony "${a.key}" → użyto "${a.fallback}"\x1b[0m`);
+      return pageUrl(ctx, a.fallback, lang);
+    }
+    return pageUrl(ctx, a.key, lang);
+  },
+  // Link-przycisk do strony, która może nie istnieć (draft) — wtedy nic nie renderuje
+  pageLink: (ctx, a) => {
+    const p = ctx.byKey(a.key, a.lang ?? ctx.lang);
+    if (!p) return '';
+    const link = `<a href="${p.url}" class="${a.class ?? 'btn-outline'}">${esc(a.label)} ${icon(a.icon ?? 'arrow-right', 'size-4')}</a>`;
+    return a.wrap ? `<p class="${a.wrap}">${link}</p>` : link;
+  },
   site: (ctx, a) => esc(get(ctx.site, a.path)),
   t: (ctx, a) => esc(ctx.t[a.k]),
   icon: (ctx, a) => icon(a.name, a.class ?? 'size-5'),
