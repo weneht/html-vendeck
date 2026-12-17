@@ -285,7 +285,6 @@ export const scanOrQuote = (ctx) => (ctx.byKey('scan', ctx.lang) ? 'scan' : 'quo
 function modelCard(ctx, brand, model, url) {
   const t = T[ctx.lang];
   return `<a href="${url}" class="group card-hover flex flex-col overflow-hidden rounded-lg bg-white" data-reveal>
-  ${deckImage(ctx, model.thumbnail, { alt: '', cls: `relative block ${isTall(imgRatio(ctx, model.thumbnail)) ? 'aspect-[3/4]' : 'aspect-[4/3]'} bg-paper p-4`, sizes: '(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw' })}
   <span class="flex flex-1 flex-col p-6">
     <span class="eyebrow">${esc(brand.name)}${model.years ? ` · ${esc(model.years)}` : ''}</span>
     <span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">${esc(model.name)} ${icon('arrow-right', 'size-5 transition group-hover:translate-x-1')}</span>
@@ -315,7 +314,7 @@ function swatch(hex, title) {
   return hex ? `<span class="inline-block size-4 rounded-full border border-navy/15" style="background:${esc(hex)}" title="${esc(title)}"></span>` : '';
 }
 
-function deckCard(ctx, deck, model) {
+function deckCard(ctx, deck, model, brand) {
   const t = T[ctx.lang];
   const kind = scanOrQuote(ctx);
   const variants = deck.variants;
@@ -336,7 +335,7 @@ function deckCard(ctx, deck, model) {
   const picker = variants.length > 1
     ? `<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="${esc(t.variants)}">${variants.map((v, i) => `<button type="button" class="flex items-center gap-1 rounded-sm border p-1.5 transition" :class="variant === ${i} ? 'border-navy' : 'border-line hover:border-navy/40'" :aria-pressed="variant === ${i}" @click="variant = ${i}; photo = null" title="${esc(v.label)}" aria-label="${esc(v.label)}">${swatch(v.top_color?.hex, t.topColour)}${swatch(v.bottom_color?.hex, t.bottomColour)}${v.pattern ? `<span class="px-1 text-xs">${esc(v.pattern)}</span>` : ''}</button>`).join('')}</div>`
     : '';
-  const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(v.deck_brand_label)}</p>`).join('');
+  const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(modelTitle(brand, model))} · ${esc(v.deck_brand_label)}</p>`).join('');
   return `<article class="flex flex-col overflow-hidden rounded-lg bg-white" data-reveal
   x-show="filter === '' || ${esc(JSON.stringify(deck.deck_brands))}.includes(filter)" x-data="{ variant: 0, photo: null }">
   <div class="relative ${variants.some((v) => isTall(imgRatio(ctx, v.image))) ? 'aspect-[3/4]' : 'aspect-square'} w-full bg-paper">${images}${photos}${dots}</div>
@@ -377,7 +376,7 @@ export function modelBody(ctx) {
     </div>
   </div>
   ${filter}
-  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model)).join('\n')}</div>
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand)).join('\n')}</div>
   ${materials.length ? `<p class="mt-12 border-t border-line pt-8 text-base text-muted">${esc(t.otherMaterial)} ${materials.map((m) => `<a href="${quoteUrl(m)}" class="font-medium text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">${esc(m.name)}</a>`).join(' · ')} — ${esc(t.askQuote)}</p>` : ''}
 </div>`;
 }
