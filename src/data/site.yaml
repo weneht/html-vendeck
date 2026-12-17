@@ -60,7 +60,7 @@ languages:
     locale: cs_CZ
     prefix: /cs
     name: Čeština
-    short: CS
+    short: CZ
     siteTitle: VENDECK — pěnová paluba pro lodě
     country: Polsko
     fontExt: true

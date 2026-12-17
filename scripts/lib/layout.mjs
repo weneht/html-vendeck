@@ -118,12 +118,20 @@ const hubPage = (ctx, item) => (item.key ? ctx.byKey(item.key, ctx.lang) : null)
 
 const isCurrent = (ctx, item) => item.key === ctx.page.data.key || (item.children ?? []).some((c) => c.key === ctx.page.data.key);
 
-function langSwitch(ctx, cls = '') {
-  return `<span class="${cls}" aria-label="${esc(ctx.t.langSwitch)}" role="group">${Object.entries(ctx.site.languages).map(([l, L], i) => {
+/** Przełącznik języka — lista rozwijana z nazwami języków w ich własnych językach (Polski, English, Deutsch, Čeština).
+ *  id — unikalny w obrębie strony; up — lista otwiera się nad przyciskiem (stopka, menu mobilne); alignRight — wyrównanie do prawej krawędzi */
+function langSwitch(ctx, cls = '', id = 'lang', { up = false, alignRight = false } = {}) {
+  const cur = ctx.site.languages[ctx.lang];
+  const items = Object.entries(ctx.site.languages).map(([l, L]) => {
     const target = ctx.translations(ctx.page).find((p) => p.lang === l) ?? ctx.byKey('home', l);
-    const cur = l === ctx.lang;
-    return `${i ? '<span aria-hidden="true" class="opacity-40">/</span>' : ''}<a href="${target.url}" hreflang="${l}" lang="${l}" ${cur ? 'aria-current="true" class="font-semibold"' : 'class="opacity-80 transition hover:opacity-100"'}><span class="sr-only">${esc(L.name)}</span><span aria-hidden="true">${L.short}</span></a>`;
-  }).join(' ')}</span>`;
+    return `<a href="${target.url}" hreflang="${l}" lang="${l}" ${l === ctx.lang ? 'aria-current="true" ' : ''}class="flex items-center justify-between rounded-sm px-4 py-3 text-nav font-medium transition hover:bg-paper focus-visible:bg-paper aria-[current=true]:bg-paper aria-[current=true]:font-semibold">${esc(L.name)}</a>`;
+  }).join('');
+  return `<div class="relative ${cls}" x-data="dropdown" @keydown.escape.stop="close(true)" @click.outside="close()">
+  <button type="button" x-ref="btn" @click="toggle()" @keydown.arrow-down.prevent="openFocus()" :aria-expanded="open" aria-controls="${id}" aria-label="${esc(ctx.t.langSwitch)}: ${esc(cur.name)}" class="inline-flex items-center gap-1 transition hover:opacity-70"><span lang="${ctx.lang}">${esc(cur.name)}</span> ${icon('chevron-down', 'size-3.5 transition duration-300')}</button>
+  <div id="${id}" x-ref="panel" x-cloak x-show="open" x-transition:enter="transition duration-300 ease-out-soft" x-transition:enter-start="opacity-0 ${up ? '' : '-'}translate-y-2" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+    @keydown.arrow-down.prevent="$focus.wrap().next()" @keydown.arrow-up.prevent="$focus.wrap().previous()" @keydown.home.prevent="$focus.first()" @keydown.end.prevent="$focus.last()"
+    class="absolute ${alignRight ? 'right-0' : 'left-0'} ${up ? 'bottom-full mb-3' : 'top-full mt-3'} z-30 w-44 rounded-md bg-white p-2 text-left text-navy shadow-2xl shadow-navy/20">${items}</div>
+</div>`;
 }
 
 /** Główna nawigacja desktop. id — unikalny prefiks (nagłówek w hero / przyklejony) */
@@ -154,7 +162,7 @@ function headerBar(ctx, id, dark) {
   ${desktopNav(ctx, id, dark)}
   <a href="${home}" class="xl:order-first min-[2000px]:absolute min-[2000px]:left-1/2 min-[2000px]:order-none min-[2000px]:-translate-x-1/2" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
   <div class="flex items-center gap-5 whitespace-nowrap">
-    ${langSwitch(ctx, 'hidden items-center gap-1.5 sm:flex')}
+    ${langSwitch(ctx, 'hidden sm:block', `${id}-lang`, { alignRight: true })}
     ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="hidden transition hover:opacity-70 min-[1800px]:inline">${esc(l.label)}</a>`).join('')}
     <a href="${pageUrl(ctx, 'contact')}" class="hidden underline decoration-1 underline-offset-4 transition hover:decoration-2 2xl:inline">${esc(ctx.t.quote.toUpperCase())}</a>
     <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
@@ -193,7 +201,7 @@ function mobileMenu(ctx) {
     ${catalogLinks(ctx).slice(0, 2).map((l) => `<a href="${l.url}" class="glass rounded-md p-4 transition hover:bg-white/25"><span class="flex items-center gap-1 text-lg font-medium">${esc(l.label)} ${icon('arrow-right', 'size-4')}</span></a>`).join('')}
   </div>
   <div class="mt-auto flex items-center justify-between pt-8 text-sm">
-    ${langSwitch(ctx, 'flex items-center gap-1.5')}
+    ${langSwitch(ctx, '', 'mm-lang', { up: true })}
     <a href="tel:${ctx.site.contact.phoneHref}" class="text-white/70">${esc(ctx.site.contact.phone)}</a>
   </div>
 </div>`;
@@ -292,7 +300,7 @@ function footer(ctx) {
       <p><span class="text-white">${esc(t.registration)}</span><br>${esc(c.registration.name)}<br>${esc(c.registration.street)}, ${esc(c.registration.zip)} ${esc(c.registration.city)}<br>${esc(t.nip)}: ${esc(c.registration.nip)}</p>
       <div class="flex flex-col gap-4 md:items-end">
         ${site.social.facebook ? `<a href="${site.social.facebook}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-white/80 hover:text-white">${facebookIcon()} Facebook</a>` : ''}
-        ${langSwitch(ctx, 'flex items-center gap-1.5 text-white')}
+        ${langSwitch(ctx, 'text-white', 'footer-lang', { up: true, alignRight: true })}
       </div>
     </div>
     <div class="mt-12 flex flex-col justify-between gap-4 text-sm text-white/70 md:flex-row md:items-end">
