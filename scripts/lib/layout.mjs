@@ -264,7 +264,6 @@ function pageHero(ctx) {
   <div class="px-5 pb-10 pt-24 text-white md:px-10 md:pb-14 md:pt-36">
     <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <h1 class="text-balance text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
-      ${d.lead ? `<p class="max-w-md text-lead leading-snug text-white/85 lg:mb-2" data-reveal style="--d:2">${d.lead}</p>` : ''}
     </div>
   </div>
 </section>`;
@@ -290,7 +289,7 @@ function footer(ctx) {
       </div>
       <div class="grid grid-cols-2 gap-10 text-base sm:grid-cols-3 lg:col-span-6">
         ${col(decks.label, [...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((x) => li(pageUrl(ctx, x.key), x === decks ? ctx.t.overview : x.label)))}
-        ${col('VENDECK', [...menu.filter((m) => !m.children), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
+        ${col('VENDECK', [...menu.filter((m) => !m.children && m.key !== 'catalog'), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
         ${col(ctx.byKey('catalog', lang)?.data.title ?? '', catalogLinks(ctx).map((l) => li(l.url, l.label)))}
       </div>
     </div>
@@ -346,10 +345,10 @@ export const LAYOUTS = {
   home: (ctx, body) => shell(ctx, `<main id="main">${body}</main>`),
 
   page: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
-<main id="main" class="mx-auto max-w-[1400px] px-5 py-20 md:px-8 md:py-32">${body}</main>`),
+<main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-10 md:px-8 md:pb-32 md:pt-16">${body}</main>`),
 
   deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
-<main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 py-20 md:px-8 md:py-32 lg:grid-cols-12 lg:gap-20">
+<main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 pb-20 pt-10 md:px-8 md:pb-32 md:pt-16 lg:grid-cols-12 lg:gap-20">
   <div class="order-first lg:order-last lg:col-span-9">${body}</div>
   ${deckAside(ctx)}
 </main>`),

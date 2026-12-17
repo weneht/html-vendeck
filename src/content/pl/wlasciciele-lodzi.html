@@ -9,16 +9,7 @@ hero: gallery/vendeck-017.jpg
 status: approved
 ---
 <!-- Treść zaakceptowana 2026-12-10. Wyszukiwarka i formularz skanowania wołają publiczne API fabostore. Claimy: C004, C005, C006, C008, C009. -->
-<div class="grid gap-16 lg:grid-cols-12">
-  <div class="lg:col-span-6" data-reveal>
-    <p class="eyebrow">Katalog pokładów</p>
-    <h2 class="headline mt-5">Twoja łódź,<br><span class="text-muted">Twój wzór.</span></h2>
-  </div>
-  <div class="relative z-20 lg:col-span-6 lg:pt-4" data-reveal style="--d:2">
-    {{ boatSearch id="owners" }}
-    <p class="mt-4 text-base text-muted"><a href="{{ url key="catalog" }}" class="underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">Przeglądaj wszystkie marki</a></p>
-  </div>
-</div>
+{{ catalogBanner }}
 
 <div class="mt-20 grid gap-4 md:mt-28 lg:grid-cols-2">
   <a href="{{ url key="scan" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal>

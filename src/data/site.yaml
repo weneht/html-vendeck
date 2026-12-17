@@ -78,6 +78,7 @@ menu:
         - { label: Produkty, key: products }
         - { label: Czyszczenie, key: cleaning }
         - { label: FAQ, key: faq }
+    - { label: Katalog, key: catalog }
     - { label: Stocznie, key: shipyards }
     - { label: Właściciele łodzi, key: owners }
     - { label: Wędkarze, key: anglers }
@@ -94,6 +95,7 @@ menu:
         - { label: Related products, key: products }
         - { label: Maintenance, key: cleaning }
         - { label: FAQ, key: faq }
+    - { label: Catalogue, key: catalog }
     - { label: Shipyards, key: shipyards }
     - { label: Boat owners, key: owners }
     - { label: Anglers, key: anglers }
@@ -110,6 +112,7 @@ menu:
         - { label: Zubehör, key: products }
         - { label: Pflege, key: cleaning }
         - { label: FAQ, key: faq }
+    - { label: Katalog, key: catalog }
     - { label: Werften, key: shipyards }
     - { label: Bootseigner, key: owners }
     - { label: Angler, key: anglers }
@@ -126,6 +129,7 @@ menu:
         - { label: Související produkty, key: products }
         - { label: Údržba, key: cleaning }
         - { label: FAQ, key: faq }
+    - { label: Katalog, key: catalog }
     - { label: Loděnice, key: shipyards }
     - { label: Majitelé lodí, key: owners }
     - { label: Rybáři, key: anglers }

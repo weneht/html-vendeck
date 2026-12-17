@@ -9,16 +9,7 @@ hero: gallery/vendeck-017.jpg
 status: approved
 ---
 <!-- Content approved 2026-12-10. DE without scanning and installation (C008): catalogue + CAD drawings / templates, shipping, DIY. Claims: C004, C006, C009. -->
-<div class="grid gap-16 lg:grid-cols-12">
-  <div class="lg:col-span-6" data-reveal>
-    <p class="eyebrow">Deck-Katalog</p>
-    <h2 class="headline mt-5">Ihr Boot,<br><span class="text-muted">Ihr Muster.</span></h2>
-  </div>
-  <div class="relative z-20 lg:col-span-6 lg:pt-4" data-reveal style="--d:2">
-    {{ boatSearch id="owners" }}
-    <p class="mt-4 text-base text-muted"><a href="{{ url key="catalog" }}" class="underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">Alle Marken ansehen</a></p>
-  </div>
-</div>
+{{ catalogBanner }}
 
 <div class="mt-20 grid gap-4 md:mt-28 lg:grid-cols-2">
   <a href="/doc/vendeck-Instructions-for-preparing-templates.pdf" target="_blank" rel="noopener" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal>

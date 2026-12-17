@@ -23,6 +23,8 @@ export const T = {
     realization: (name, n) => `${name} — realizacja ${n}`,
     realizationN: (n) => `Zdjęcie realizacji ${n}`,
     illustrative: 'Wizualizacja poglądowa',
+    bannerTitle: 'Sprawdź, czy mamy już projekt pokładu dla Twojej łodzi.',
+    bannerAll: 'Przeglądaj wszystkie marki',
     enlarge: 'Powiększ',
     otherMaterial: 'Ten pokład wykonamy też z innego materiału:',
     scan: 'Zamów skanowanie',
@@ -31,7 +33,6 @@ export const T = {
     models: (n) => `${n} ${plural(n, 'model', 'modele', 'modeli')}`,
     brandSeo: (b) => `Pokłady z pianki do łodzi ${b} | VENDECK`,
     brandDesc: (b, models) => `Pokłady z pianki VENDECK do łodzi ${b}: ${models}. Wybierz model i zobacz wzory i kolory.`,
-    brandLead: 'Wybierz model łodzi i zobacz dostępne pokłady.',
     modelSeo: (m) => `Pokład z pianki do ${m} — wzory i kolory | VENDECK`,
     modelDesc: (m) => `Pokład z pianki VENDECK do łodzi ${m} — gotowy projekt na wymiar, wybierz wzór i kolor. Zamów skanowanie albo zapytaj o wycenę.`,
     notListed: 'Nie ma Twojej łodzi w katalogu?',
@@ -61,6 +62,8 @@ export const T = {
     realization: (name, n) => `${name} — completed project ${n}`,
     realizationN: (n) => `Completed project photo ${n}`,
     illustrative: 'Illustrative visualisation',
+    bannerTitle: 'Check whether we already have a deck design for your boat.',
+    bannerAll: 'Browse all brands',
     enlarge: 'Enlarge',
     otherMaterial: 'We can also make this deck from another material:',
     scan: 'Order a scan',
@@ -69,7 +72,6 @@ export const T = {
     models: (n) => `${n} ${n === 1 ? 'model' : 'models'}`,
     brandSeo: (b) => `Foam decking for ${b} boats | VENDECK`,
     brandDesc: (b, models) => `VENDECK foam decks for ${b} boats: ${models}. Choose a model to see patterns and colours.`,
-    brandLead: 'Choose your boat model to see the available decks.',
     modelSeo: (m) => `Foam deck for ${m} — patterns and colours | VENDECK`,
     modelDesc: (m) => `VENDECK foam decking for the ${m} — a ready, custom-fit design for your boat, choose the pattern and colour. Ask for a quote.`,
     notListed: "Can't find your boat in the catalogue?",
@@ -98,6 +100,8 @@ export const T = {
     realization: (name, n) => `${name} — Referenz ${n}`,
     realizationN: (n) => `Referenzfoto ${n}`,
     illustrative: 'Beispielvisualisierung',
+    bannerTitle: 'Prüfen Sie, ob wir schon einen Deckentwurf für Ihr Boot haben.',
+    bannerAll: 'Alle Marken ansehen',
     enlarge: 'Vergrößern',
     otherMaterial: 'Dieses Deck fertigen wir auch aus einem anderen Material:',
     scan: 'Scan bestellen',
@@ -106,7 +110,6 @@ export const T = {
     models: (n) => `${n} ${n === 1 ? 'Modell' : 'Modelle'}`,
     brandSeo: (b) => `Schaumstoffdeck für Boote von ${b} | VENDECK`,
     brandDesc: (b, models) => `VENDECK-Schaumstoffdecks für Boote von ${b}: ${models}. Wählen Sie ein Modell und sehen Sie Muster und Farben.`,
-    brandLead: 'Wählen Sie Ihr Bootsmodell und sehen Sie die verfügbaren Decks.',
     modelSeo: (m) => `Schaumstoffdeck für ${m} — Muster und Farben | VENDECK`,
     modelDesc: (m) => `VENDECK-Schaumstoffdeck für ${m} — fertiger Entwurf nach Maß, wählen Sie Muster und Farbe. Fragen Sie ein Angebot an.`,
     notListed: 'Ihr Boot ist nicht im Katalog?',
@@ -135,6 +138,8 @@ export const T = {
     realization: (name, n) => `${name} — realizace ${n}`,
     realizationN: (n) => `Fotografie realizace ${n}`,
     illustrative: 'Ilustrativní vizualizace',
+    bannerTitle: 'Ověřte si, zda už máme návrh paluby pro vaši loď.',
+    bannerAll: 'Zobrazit všechny značky',
     enlarge: 'Zvětšit',
     otherMaterial: 'Tuto palubu vyrobíme i z jiného materiálu:',
     scan: 'Objednat skenování',
@@ -143,7 +148,6 @@ export const T = {
     models: (n) => `${n} ${pluralCs(n, 'model', 'modely', 'modelů')}`,
     brandSeo: (b) => `Pěnová paluba pro lodě ${b} | VENDECK`,
     brandDesc: (b, models) => `Pěnové paluby VENDECK pro lodě ${b}: ${models}. Vyberte model a prohlédněte si vzory a barvy.`,
-    brandLead: 'Vyberte model lodi a prohlédněte si dostupné paluby.',
     modelSeo: (m) => `Pěnová paluba pro ${m} — vzory a barvy | VENDECK`,
     modelDesc: (m) => `Pěnová paluba VENDECK pro loď ${m} — hotový návrh na míru, vyberte vzor a barvu. Poptejte cenu.`,
     notListed: 'Vaše loď v katalogu není?',
@@ -209,7 +213,7 @@ export function catalogPages(catalog, pages) {
         ...base, url: `${root.url}${brand.slug}/`, slug: brand.slug, catalog: { kind: 'brand', brand },
         data: {
           key: brandKey(brand), layout: 'page', hero: HERO, parent: 'catalog',
-          title: brand.name, seoTitle: t.brandSeo(brand.name), lead: t.brandLead,
+          title: brand.name, seoTitle: t.brandSeo(brand.name),
           description: t.brandDesc(brand.name, brand.models.map((m) => m.name).join(', ')),
         },
       });
@@ -396,6 +400,24 @@ export function catalogBrands(ctx) {
   <span><span class="block text-xl font-medium tracking-tight">${esc(b.name)}</span><span class="mt-1 block text-base text-muted">${esc(t.models(b.models.length))}</span></span>
   ${icon('arrow-right', 'size-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100')}
 </a>`).join('\n')}</div>${notListed(ctx)}`;
+}
+
+/** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strony stoczni, właścicieli, wędkarzy) */
+export function catalogBanner(ctx) {
+  const t = T[ctx.lang];
+  const catalogPage = ctx.byKey('catalog', ctx.lang);
+  return `<section class="rounded-lg bg-navy p-8 text-white md:p-12" data-reveal aria-labelledby="catalog-banner-title">
+  <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-6">
+      <p class="eyebrow-dark">${esc(catalogPage.data.title)}</p>
+      <h2 id="catalog-banner-title" class="mt-5 text-title font-medium leading-[1.05] tracking-tight">${esc(t.bannerTitle)}</h2>
+    </div>
+    <div class="relative z-20 text-navy lg:col-span-6">
+      ${boatSearch(ctx, { id: 'banner' })}
+      <p class="mt-4 text-base text-white"><a href="${catalogPage.url}" class="text-white/80 underline decoration-brand decoration-2 underline-offset-4 hover:text-white">${esc(t.bannerAll)}</a></p>
+    </div>
+  </div>
+</section>`;
 }
 
 /** {{ boatSearch variant="light|paper" }} — wyszukiwarka modeli na indeksie z buildu (bez API); bez JS formularz prowadzi do katalogu */
