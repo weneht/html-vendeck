@@ -262,11 +262,15 @@ function pageHero(ctx) {
   <div class="absolute inset-0 -z-10 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
   ${heroHeader(ctx)}
   <div class="px-5 pb-10 pt-24 text-white md:px-10 md:pb-14 md:pt-36">
-    ${breadcrumbs(ctx)}
-    <div class="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    ${d.crumbsBottom ? '' : breadcrumbs(ctx)}
+    <div class="${d.crumbsBottom ? '' : 'mt-4 '}flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
       <h1 class="text-balance text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
-      ${d.lead ? `<p class="max-w-md text-lead leading-snug text-white/85 lg:mb-2" data-reveal style="--d:2">${d.lead}</p>` : ''}
+      ${d.lead || d.heroActions ? `<div class="flex max-w-md flex-col gap-6 lg:mb-2">
+        ${d.lead ? `<p class="text-lead leading-snug text-white/85" data-reveal style="--d:2">${d.lead}</p>` : ''}
+        ${d.heroActions ? `<div class="flex flex-wrap gap-3" data-reveal style="--d:3">${d.heroActions(ctx)}</div>` : ''}
+      </div>` : ''}
     </div>
+    ${d.crumbsBottom ? `<div class="mt-10">${breadcrumbs(ctx)}</div>` : ''}
   </div>
 </section>`;
 }

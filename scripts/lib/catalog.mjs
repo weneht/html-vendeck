@@ -196,6 +196,22 @@ const brandKey = (brand) => `catalog:${brand.slug}`;
 const modelKey = (brand, model) => `catalog:${brand.slug}/${model.slug}`;
 export const modelTitle = (brand, model) => `${brand.name} ${model.name}`;
 
+/** Tytuł pokładu: marka + model + nazwa pokładu, bez dublowania („COBALT R6” + „R6 Elementy (1-19)” → „COBALT R6 Elementy (1-19)”) */
+export function deckTitle(brand, model, deck) {
+  if (deck.name.startsWith(`${brand.name} `)) return deck.name;
+  if (deck.name === model.name) return modelTitle(brand, model);
+  if (deck.name.startsWith(`${model.name} `)) return `${brand.name} ${deck.name}`;
+  return `${modelTitle(brand, model)} ${deck.name}`;
+}
+
+/** Przyciski w hero strony modelu: skanowanie (gdy dostępne) i wycena */
+function modelActions(ctx, model) {
+  const t = T[ctx.lang];
+  const kind = scanOrQuote(ctx);
+  return `${kind === 'scan' ? `<a href="${leadUrl(ctx, 'scan', { model: model.id })}" class="btn-brand">${esc(t.scan)} ${icon('arrow-right', 'size-4')}</a>` : ''}
+      <a href="${leadUrl(ctx, 'quote', { model: model.id })}" class="${kind === 'scan' ? 'btn-light' : 'btn-brand'}">${esc(t.quote)}</a>`;
+}
+
 /** Wirtualne strony marek i modeli. Adresy pod stroną o kluczu "catalog" (np. /katalog/, /en/catalogue/). */
 export function catalogPages(catalog, pages) {
   const out = [];
@@ -209,7 +225,7 @@ export function catalogPages(catalog, pages) {
         ...base, url: `${root.url}${brand.slug}/`, slug: brand.slug, catalog: { kind: 'brand', brand },
         data: {
           key: brandKey(brand), layout: 'page', hero: HERO, parent: 'catalog',
-          title: brand.name, seoTitle: t.brandSeo(brand.name), lead: t.brandLead,
+          title: brand.name, seoTitle: t.brandSeo(brand.name), lead: t.brandLead, crumbsBottom: true,
           description: t.brandDesc(brand.name, brand.models.map((m) => m.name).join(', ')),
         },
       });
@@ -219,7 +235,8 @@ export function catalogPages(catalog, pages) {
           ...base, url: `${root.url}${brand.slug}/${model.slug}/`, slug: model.slug, catalog: { kind: 'model', brand, model },
           data: {
             key: modelKey(brand, model), layout: 'page', hero: HERO, parent: brandKey(brand),
-            title, seoTitle: t.modelSeo(title), description: t.modelDesc(title), lead: t.modelLead,
+            title, seoTitle: t.modelSeo(title), description: t.modelDesc(title), lead: t.modelLead, crumbsBottom: true,
+            heroActions: (ctx) => modelActions(ctx, model),
           },
         });
       }
@@ -335,13 +352,14 @@ function deckCard(ctx, deck, model, brand) {
   const picker = variants.length > 1
     ? `<div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="${esc(t.variants)}">${variants.map((v, i) => `<button type="button" class="flex items-center gap-1 rounded-sm border p-1.5 transition" :class="variant === ${i} ? 'border-navy' : 'border-line hover:border-navy/40'" :aria-pressed="variant === ${i}" @click="variant = ${i}; photo = null" title="${esc(v.label)}" aria-label="${esc(v.label)}">${swatch(v.top_color?.hex, t.topColour)}${swatch(v.bottom_color?.hex, t.bottomColour)}${v.pattern ? `<span class="px-1 text-xs">${esc(v.pattern)}</span>` : ''}</button>`).join('')}</div>`
     : '';
-  const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(modelTitle(brand, model))} · ${esc(v.deck_brand_label)}</p>`).join('');
+  const title = deckTitle(brand, model, deck);
+  const labels = variants.map((v, i) => `<p class="eyebrow"${i ? ` x-show="variant === ${i}" x-cloak` : ' x-show="variant === 0"'}>${esc(v.deck_brand_label)}</p>`).join('');
   return `<article class="flex flex-col overflow-hidden rounded-lg bg-white" data-reveal
   x-show="filter === '' || ${esc(JSON.stringify(deck.deck_brands))}.includes(filter)" x-data="{ variant: 0, photo: null }">
   <div class="relative ${variants.some((v) => isTall(imgRatio(ctx, v.image))) ? 'aspect-[3/4]' : 'aspect-square'} w-full bg-paper">${images}${photos}${dots}</div>
   <div class="flex flex-1 flex-col p-6">
     ${labels}
-    <h3 class="mt-1 text-2xl font-medium tracking-tight">${esc(deck.name)}</h3>
+    <h3 class="mt-1 text-2xl font-medium tracking-tight">${esc(title)}</h3>
     ${details}
     ${picker}
     ${deck.description ? `<p class="mt-4 text-base text-muted">${esc(deck.description).replace(/\n/g, '<br>')}</p>` : ''}
@@ -353,7 +371,6 @@ function deckCard(ctx, deck, model, brand) {
 export function modelBody(ctx) {
   const { brand, model } = ctx.page.catalog;
   const t = T[ctx.lang];
-  const kind = scanOrQuote(ctx);
   const deckBrands = [...new Set(model.decks.flatMap((d) => d.deck_brands))].sort();
   const filter = deckBrands.length > 1
     ? `<div class="mt-10 flex flex-wrap gap-3" role="group" aria-label="${esc(t.deckBrand)}">
@@ -364,19 +381,9 @@ export function modelBody(ctx) {
   const materials = ctx.catalog.langs[ctx.lang].materials;
   const quoteUrl = (m) => leadUrl(ctx, 'quote', { model: model.id, material: m.slug });
   return `<div x-data="{ filter: '' }">
-  <div class="flex flex-col gap-8 md:flex-row md:items-end md:justify-between" data-reveal>
-    <div class="max-w-2xl">
-      <p class="eyebrow">${esc(brand.name)}${model.years ? ` · ${esc(model.years)}` : ''} · ${esc(t.decks(model.decks_count))}</p>
-      <h2 class="headline mt-5">${esc(t.decksFor)}</h2>
-      ${model.description ? `<p class="mt-6 lead-text">${esc(model.description).replace(/\n/g, '<br>')}</p>` : ''}
-    </div>
-    <div class="flex shrink-0 flex-wrap gap-3">
-      ${kind === 'scan' ? `<a href="${leadUrl(ctx, 'scan', { model: model.id })}" class="btn-dark">${esc(t.scan)} ${icon('arrow-right', 'size-4')}</a>` : ''}
-      <a href="${leadUrl(ctx, 'quote', { model: model.id })}" class="${kind === 'scan' ? 'btn-outline' : 'btn-dark'}">${esc(t.quote)}</a>
-    </div>
-  </div>
+  ${model.description ? `<p class="max-w-2xl lead-text" data-reveal>${esc(model.description).replace(/\n/g, '<br>')}</p>` : ''}
   ${filter}
-  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand)).join('\n')}</div>
+  <div class="${model.description || filter ? 'mt-10' : ''} grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand)).join('\n')}</div>
   ${materials.length ? `<p class="mt-12 border-t border-line pt-8 text-base text-muted">${esc(t.otherMaterial)} ${materials.map((m) => `<a href="${quoteUrl(m)}" class="font-medium text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">${esc(m.name)}</a>`).join(' · ')} — ${esc(t.askQuote)}</p>` : ''}
 </div>`;
 }
