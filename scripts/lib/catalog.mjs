@@ -43,7 +43,7 @@ export const T = {
     search: 'Szukaj',
     tooShort: (n) => `Wpisz co najmniej ${n} znaki.`,
     notFound: (q) => `Nie znaleźliśmy „${q}”.`,
-    searchError: 'Wyszukiwarka chwilowo nie działa. Napisz lub zadzwoń — sprawdzimy Twój model.',
+    searchError: 'Wyszukiwarka chwilowo nie działa. Napisz lub zadzwoń: {phone} — sprawdzimy Twój model.',
     results: (n) => `${n} ${plural(n, 'wynik', 'wyniki', 'wyników')}`,
     // Formy liczebnikowe dla JS: [1, 2–4, 5+]
     forms: { results: ['%n wynik', '%n wyniki', '%n wyników'], decks: ['%n projekt pokładu', '%n projekty pokładu', '%n projektów pokładu'] },
@@ -74,7 +74,7 @@ export const T = {
     brandDesc: (b, models) => `VENDECK foam decks for ${b} boats: ${models}. Choose a model to see patterns and colours.`,
     brandLead: 'Choose your boat model to see the available decks.',
     modelSeo: (m) => `Foam deck for ${m} — patterns and colours | VENDECK`,
-    modelDesc: (m) => `VENDECK foam decking for the ${m} — a ready custom-fit design, choose the pattern and colour. Ask for a quote.`,
+    modelDesc: (m) => `VENDECK foam decking for the ${m} — a ready, custom-fit design for your boat, choose the pattern and colour. Ask for a quote.`,
     modelLead: 'Deck design ready — choose a pattern and colour.',
     notListed: "Can't find your boat in the catalogue?",
     notListedText: "Send us CAD drawings (.dxf, .dwg) or film templates — we'll design your deck to size, cut it and ship it for DIY installation.",
@@ -83,7 +83,7 @@ export const T = {
     search: 'Search',
     tooShort: (n) => `Type at least ${n} characters.`,
     notFound: (q) => `We couldn't find “${q}”.`,
-    searchError: 'Search is temporarily unavailable. Email or call us — we’ll check your boat model.',
+    searchError: "Search is temporarily unavailable. Email or call us on {phone} — we'll check your boat model.",
     results: (n) => `${n} ${n === 1 ? 'result' : 'results'}`,
     forms: { results: ['%n result', '%n results', '%n results'], decks: ['%n deck design', '%n deck designs', '%n deck designs'] },
   },
@@ -109,11 +109,11 @@ export const T = {
     quote: 'Angebot anfragen',
     decks: (n) => `${n} ${n === 1 ? 'Deckentwurf' : 'Deckentwürfe'}`,
     models: (n) => `${n} ${n === 1 ? 'Modell' : 'Modelle'}`,
-    brandSeo: (b) => `Schaumstoffdeck für ${b} Boote | VENDECK`,
-    brandDesc: (b, models) => `VENDECK-Schaumstoffdecks für ${b} Boote: ${models}. Wählen Sie ein Modell und sehen Sie Muster und Farben.`,
+    brandSeo: (b) => `Schaumstoffdeck für Boote von ${b} | VENDECK`,
+    brandDesc: (b, models) => `VENDECK-Schaumstoffdecks für Boote von ${b}: ${models}. Wählen Sie ein Modell und sehen Sie Muster und Farben.`,
     brandLead: 'Wählen Sie Ihr Bootsmodell und sehen Sie die verfügbaren Decks.',
     modelSeo: (m) => `Schaumstoffdeck für ${m} — Muster und Farben | VENDECK`,
-    modelDesc: (m) => `VENDECK-Schaumstoffdeck für ${m} — fertiger maßgefertigter Entwurf, wählen Sie Muster und Farbe. Fragen Sie ein Angebot an.`,
+    modelDesc: (m) => `VENDECK-Schaumstoffdeck für ${m} — fertiger Entwurf nach Maß, wählen Sie Muster und Farbe. Fragen Sie ein Angebot an.`,
     modelLead: 'Der Deckentwurf ist fertig — wählen Sie Muster und Farbe.',
     notListed: 'Ihr Boot ist nicht im Katalog?',
     notListedText: 'Senden Sie uns CAD-Zeichnungen (.dxf, .dwg) oder Folienschablonen — wir entwerfen Ihr Deck nach Maß, fräsen es und versenden es zur Selbstmontage.',
@@ -122,7 +122,7 @@ export const T = {
     search: 'Suchen',
     tooShort: (n) => `Geben Sie mindestens ${n} Zeichen ein.`,
     notFound: (q) => `Wir haben „${q}“ nicht gefunden.`,
-    searchError: 'Die Suche ist vorübergehend nicht verfügbar. Schreiben Sie uns oder rufen Sie an — wir prüfen Ihr Bootsmodell.',
+    searchError: 'Die Suche ist vorübergehend nicht verfügbar. Schreiben Sie uns oder rufen Sie an: {phone} — wir prüfen Ihr Bootsmodell.',
     results: (n) => `${n} ${n === 1 ? 'Ergebnis' : 'Ergebnisse'}`,
     forms: { results: ['%n Ergebnis', '%n Ergebnisse', '%n Ergebnisse'], decks: ['%n Deckentwurf', '%n Deckentwürfe', '%n Deckentwürfe'] },
   },
@@ -161,7 +161,7 @@ export const T = {
     search: 'Hledat',
     tooShort: (n) => `Zadejte alespoň ${n} znaky.`,
     notFound: (q) => `„${q}“ jsme nenašli.`,
-    searchError: 'Vyhledávání je dočasně nedostupné. Napište nebo zavolejte — váš model ověříme.',
+    searchError: 'Vyhledávání je dočasně nedostupné. Napište nebo zavolejte: {phone} — váš model ověříme.',
     results: (n) => `${n} ${pluralCs(n, 'výsledek', 'výsledky', 'výsledků')}`,
     forms: { results: ['%n výsledek', '%n výsledky', '%n výsledků'], decks: ['%n návrh paluby', '%n návrhy paluby', '%n návrhů paluby'] },
   },
@@ -285,7 +285,7 @@ export const scanOrQuote = (ctx) => (ctx.byKey('scan', ctx.lang) ? 'scan' : 'quo
 function modelCard(ctx, brand, model, url) {
   const t = T[ctx.lang];
   return `<a href="${url}" class="group card-hover flex flex-col overflow-hidden rounded-lg bg-white" data-reveal>
-  ${deckImage(ctx, model.thumbnail, { alt: '', cls: `relative block ${isTall(imgRatio(ctx, model.thumbnail)) ? 'aspect-[3/4]' : 'aspect-[4/3]'} bg-paper p-4`, sizes: '(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw', note: false })}
+  ${deckImage(ctx, model.thumbnail, { alt: '', cls: `relative block ${isTall(imgRatio(ctx, model.thumbnail)) ? 'aspect-[3/4]' : 'aspect-[4/3]'} bg-paper p-4`, sizes: '(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw' })}
   <span class="flex flex-1 flex-col p-6">
     <span class="eyebrow">${esc(brand.name)}${model.years ? ` · ${esc(model.years)}` : ''}</span>
     <span class="mt-3 flex items-center justify-between text-2xl font-medium tracking-tight">${esc(model.name)} ${icon('arrow-right', 'size-5 transition group-hover:translate-x-1')}</span>
@@ -402,7 +402,7 @@ export function boatSearch(ctx, a = {}) {
   const catalogPage = ctx.byKey('catalog', ctx.lang);
   const config = {
     index: `/_frag/catalog/${ctx.lang}.json`,
-    t: { tooShort: t.tooShort('%n'), notFound: t.notFound('%q'), error: t.searchError, ...t.forms },
+    t: { tooShort: t.tooShort('%n'), notFound: t.notFound('%q'), error: t.searchError.replaceAll('{phone}', ctx.site.contact.phone), ...t.forms },
   };
   const box = a.variant === 'paper' ? 'bg-paper p-1.5' : 'bg-white p-2 shadow-sm';
   return `<div x-data="boatSearch(${esc(JSON.stringify(config))})" class="relative" @keydown.escape="open = false" @click.outside="open = false">
