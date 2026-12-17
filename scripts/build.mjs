@@ -9,6 +9,7 @@ import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
 import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
 import { loadCatalog, catalogPages, searchIndex, brandBody, modelBody, catalogBrands, boatSearch, catalogBanner } from './lib/catalog.mjs';
 import { leadForm } from './lib/leadform.mjs';
+import { orderForm } from './lib/orderform.mjs';
 import { LAYOUTS, layoutCodes, JS_FLAG } from './lib/layout.mjs';
 import { loadPages } from './lib/pages.mjs';
 import { colors as C } from './lib/tokens.mjs';
@@ -32,7 +33,7 @@ const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.jso
 // Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
 const catalog = await loadCatalog(Object.keys(site.languages));
 const api = (process.env.VENDECK_API_URL ?? site.api).replace(/\/$/, '');
-registerShortcodes({ catalogBrands, boatSearch, catalogBanner, leadForm });
+registerShortcodes({ catalogBrands, boatSearch, catalogBanner, leadForm, orderForm });
 await loadLogo();
 
 /* ---------- Czysty katalog wyjściowy ---------- */

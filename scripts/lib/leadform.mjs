@@ -5,7 +5,7 @@ import { esc } from './util.mjs';
 import { icon } from './components.mjs';
 import { modelTitle } from './catalog.mjs';
 
-const T = {
+export const T = {
   pl: {
     boat: 'Wybierz swoją łódź',
     boatHelp: 'Wybierz model z katalogu albo wpisz markę i model.',
@@ -257,17 +257,17 @@ const T = {
   },
 };
 
-const field = 'mt-2 w-full rounded-sm border border-line bg-white px-4 py-3 text-lg outline-none transition focus:border-navy aria-[invalid=true]:border-error';
-const label = 'block text-base font-medium';
-const err = (name) => `<p class="mt-2 text-sm text-error" x-show="errors.${name}" x-text="errors.${name}?.[0]" x-cloak id="err-${name}"></p>`;
-const aria = (name) => `:aria-invalid="!!errors.${name}" aria-describedby="err-${name}"`;
+export const field = 'mt-2 w-full rounded-sm border border-line bg-white px-4 py-3 text-lg outline-none transition focus:border-navy aria-[invalid=true]:border-error';
+export const label = 'block text-base font-medium';
+export const err = (name) => `<p class="mt-2 text-sm text-error" x-show="errors.${name}" x-text="errors.${name}?.[0]" x-cloak id="err-${name}"></p>`;
+export const aria = (name) => `:aria-invalid="!!errors.${name}" aria-describedby="err-${name}"`;
 
-function input(name, lbl, { type = 'text', autocomplete = '', inputmode = '', cls = '', required = false } = {}) {
+export function input(name, lbl, { type = 'text', autocomplete = '', inputmode = '', cls = '', required = false } = {}) {
   return `<div class="${cls}"><label for="lf-${name}" class="${label}">${esc(lbl)}${required ? ' <span class="text-muted" aria-hidden="true">*</span>' : ''}</label>
   <input id="lf-${name}" name="${name}" type="${type}"${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${inputmode ? ` inputmode="${inputmode}"` : ''} class="${field}" ${aria(name)}>${err(name)}</div>`;
 }
 
-function step(n, id, title, help, body) {
+export function step(n, id, title, help, body) {
   return `<section class="rounded-lg bg-white p-6 md:p-10" aria-labelledby="${id}">
   <header class="flex items-start gap-4"><span class="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-base font-medium tabular-nums">${n}</span>
     <div><h2 id="${id}" class="text-2xl font-medium tracking-tight">${esc(title)}</h2>${help ? `<p class="mt-1 text-base text-muted">${esc(help)}</p>` : ''}</div></header>

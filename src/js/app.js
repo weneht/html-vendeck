@@ -264,6 +264,90 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
+  // Formularz zamówienia produktu: token i lista produktów z API (leads/config/), wysyłka fetch z polem `product`.
+  // Produkt z adresu (?product=slug); model łodzi pokazywany tylko dla produktów z asks_boat (folia na szablony).
+  Alpine.data('orderForm', (c) => ({
+    t: c.t,
+    ready: false,
+    sending: false,
+    done: false,
+    result: {},
+    errors: {},
+    message: '',
+    configError: '',
+    token: '',
+    products: [],
+    product: '',
+    quantity: 1,
+    consent: false,
+    get current() { return this.products.find((p) => p.slug === this.product); },
+    get productLabel() { return this.current?.name ?? ''; },
+    get asksBoat() { return Boolean(this.current?.asks_boat); },
+    get form() { return this.$root.querySelector('form'); },
+
+    async init() {
+      const q = new URLSearchParams(location.search);
+      await this.loadConfig();
+      if (this.products.some((p) => p.slug === q.get('product'))) this.product = q.get('product');
+    },
+
+    async loadConfig() {
+      try {
+        const res = await fetch(`${c.api}/leads/config/?lang=${c.lang}`);
+        if (!res.ok) throw new Error(res.status);
+        const cfg = await res.json();
+        this.token = cfg.form_token;
+        this.products = cfg.products ?? [];
+        if (cfg.default_country) {
+          const country = this.form.elements.namedItem('country');
+          if (country && !country.value) country.value = cfg.default_country;
+        }
+        this.configError = '';
+        this.ready = true;
+      } catch {
+        this.configError = navigator.onLine ? c.t.configFailed : c.t.offline;
+      }
+    },
+
+    async submit() {
+      if (this.sending) return;
+      this.errors = {};
+      this.message = '';
+      if (!navigator.onLine) { this.message = c.t.offline; return; }
+      if (!this.ready) await this.loadConfig();
+      if (!this.ready) return;
+      this.sending = true;
+      const body = new FormData(this.form);
+      body.set('form_token', this.token);
+      let res;
+      try {
+        res = await fetch(`${c.api}/leads/?lang=${c.lang}`, { method: 'POST', body });
+      } catch {
+        this.message = navigator.onLine ? c.t.failed : c.t.offline;
+        this.sending = false;
+        return;
+      }
+      let data = {};
+      try { data = await res.json(); } catch { /* odpowiedź bez JSON */ }
+      this.sending = false;
+      if (res.status === 201) {
+        this.result = data;
+        this.done = true;
+        this.$nextTick(() => { this.$refs.thanks.scrollIntoView({ block: 'center' }); this.$refs.thanks.focus({ preventScroll: true }); });
+      } else if (res.status === 400 && data.form_token) {
+        // Token wygasł — nowy z API; dane zostają w formularzu
+        await this.loadConfig();
+        this.message = data.form_token[0];
+      } else if (res.status === 400) {
+        this.errors = data;
+        this.message = c.t.errors;
+        this.$nextTick(() => this.form.querySelector('[aria-invalid="true"]')?.focus());
+      } else {
+        this.message = data.detail ?? c.t.failed;
+      }
+    },
+  }));
+
   // Zdjęcia: przeciągnij i upuść (komputer), aparat lub galeria (telefon), podgląd, usuwanie.
   // Lista plików trafia do <input name="photos"> przez DataTransfer — FormData wysyła ją razem z formularzem.
   Alpine.data('photoDrop', () => {

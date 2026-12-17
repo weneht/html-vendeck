@@ -27,6 +27,7 @@ Stan 2026-12-10. Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi 
 | catalog | `/katalog/` | `/en/catalogue/` | `/de/katalog/` | `/cs/katalog/` |
 | scan | `/skanowanie/` | — | — | — |
 | quote | `/wycena/` | `/en/quote/` | `/de/angebot/` | `/cs/poptavka/` |
+| order | `/zamowienie/` | `/en/order/` | `/de/bestellung/` | `/cs/objednavka/` |
 | FAQ — 7 odpowiedzi | `/faq/…/` | `/en/faq/…/` | `/de/faq/…/` | `/cs/faq/…/` |
 
 Katalog: `<katalog>/<marka>/` i `<katalog>/<marka>/<model>/` — generowane w buildzie z API, w każdym języku pod adresem strony katalogu.
