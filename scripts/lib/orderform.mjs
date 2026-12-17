@@ -29,6 +29,9 @@ const O = {
     thanks: 'Dziękujemy — odezwiemy się w sprawie zamówienia',
     thanksText: 'Zamówienie dotarło do nas. Sprawdzimy dane i odezwiemy się w sprawie zamówienia.',
     back: 'Wróć do produktów',
+    variantRequired: 'Wybierz kolor.',
+    sizeRequired: 'Podaj wymiar.',
+    shipPl: 'Wysyłamy na terenie Polski.',
   },
   en: {
     productTitle: 'What would you like to order?',
@@ -52,6 +55,9 @@ const O = {
     thanks: 'Thank you — we will get back to you about the order',
     thanksText: 'We have received your order. We will check the details and get back to you about it.',
     back: 'Back to the products',
+    variantRequired: 'Choose an option.',
+    sizeRequired: 'Enter the size.',
+    shipPl: '',
   },
   de: {
     productTitle: 'Was möchten Sie bestellen?',
@@ -75,6 +81,9 @@ const O = {
     thanks: 'Vielen Dank — wir melden uns zu Ihrer Bestellung',
     thanksText: 'Ihre Bestellung ist bei uns eingegangen. Wir prüfen die Angaben und melden uns dazu bei Ihnen.',
     back: 'Zurück zu den Produkten',
+    variantRequired: 'Bitte wählen.',
+    sizeRequired: 'Bitte Größe angeben.',
+    shipPl: '',
   },
   cs: {
     productTitle: 'Co si objednáváte?',
@@ -98,6 +107,9 @@ const O = {
     thanks: 'Děkujeme — ozveme se ohledně objednávky',
     thanksText: 'Objednávku jsme obdrželi. Zkontrolujeme údaje a ozveme se vám.',
     back: 'Zpět k produktům',
+    variantRequired: 'Vyberte možnost.',
+    sizeRequired: 'Zadejte rozměr.',
+    shipPl: '',
   },
 };
 
@@ -106,8 +118,17 @@ export function orderForm(ctx) {
   const t = { ...LEAD[lang], ...O[lang] };
   const privacy = ctx.byKey('privacy', 'pl');
   const productsPage = ctx.byKey('products', lang);
+  // Produkty ze strony (src/data/products.yaml) dostępne w tym języku; nazwa PL trafia do zamówienia
+  const siteProducts = (ctx.products?.items ?? []).filter((p) => p.langs?.includes(lang)).map((p) => ({
+    slug: p.slug,
+    name: p.name[lang] ?? p.name.pl,
+    namePl: p.name.pl,
+    variant: p.variant ? { label: p.variant.label[lang] ?? p.variant.label.pl, options: p.variant.options.map((o) => o[lang] ?? o.pl) } : null,
+    field: p.field ? { label: p.field.label[lang] ?? p.field.label.pl, placeholder: p.field.placeholder?.[lang] ?? p.field.placeholder?.pl ?? '', help: p.field.help?.[lang] ?? p.field.help?.pl ?? '' } : null,
+    note: p.note?.[lang] ?? p.note?.pl ?? '',
+  }));
   const config = {
-    api: ctx.api, lang,
+    api: ctx.api, lang, siteProducts,
     t: Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.replaceAll('{phone}', ctx.site.contact.phone)])),
   };
 
@@ -119,6 +140,18 @@ export function orderForm(ctx) {
       </select>${err('product')}</div>
     <div><label for="of-quantity" class="${label}">${esc(t.quantity)} <span class="text-muted" aria-hidden="true">*</span></label>
       <input id="of-quantity" name="quantity" type="number" min="1" max="999" inputmode="numeric" x-model="quantity" class="${field}" ${aria('quantity')}>${err('quantity')}</div>
+    <div class="sm:col-span-3" x-show="current?.variant" x-cloak x-transition>
+      <label for="of-variant" class="${label}"><span x-text="current?.variant?.label"></span> <span class="text-muted" aria-hidden="true">*</span></label>
+      <select id="of-variant" x-model="variant" class="${field}" ${aria('product_variant')}>
+        <option value="">${esc(t.choose)}</option>
+        <template x-for="o in (current?.variant?.options ?? [])" :key="o"><option :value="o" x-text="o"></option></template>
+      </select>${err('product_variant')}</div>
+    <div class="sm:col-span-3" x-show="current?.field" x-cloak x-transition>
+      <label for="of-size" class="${label}"><span x-text="current?.field?.label"></span> <span class="text-muted" aria-hidden="true">*</span></label>
+      <input id="of-size" type="text" x-model="size" :placeholder="current?.field?.placeholder" class="${field}" ${aria('product_variant')}>
+      <p class="mt-2 text-sm text-muted" x-show="current?.field?.help" x-text="current?.field?.help"></p></div>
+    <p class="sm:col-span-3 text-base text-muted" x-show="current?.note" x-cloak x-text="current?.note"></p>
+    ${t.shipPl ? `<p class="sm:col-span-3 text-base text-muted" x-show="current?.sitePl" x-cloak>${esc(t.shipPl)}</p>` : ''}
     <div class="sm:col-span-3" x-show="asksBoat" x-cloak x-transition>
       <label for="of-boat_model_name" class="${label}">${esc(t.boatModel)}</label>
       <input id="of-boat_model_name" name="boat_model_name" type="text" :disabled="!asksBoat" class="${field}" ${aria('boat_model_name')}>
@@ -155,10 +188,10 @@ export function orderForm(ctx) {
 
   return `<div x-data="orderForm(${esc(JSON.stringify(config))})">
   ${thanks}
+  <p class="mb-6 rounded-sm border-l-4 border-error bg-white px-4 py-3 text-base" x-show="configError && !done" x-text="configError" x-cloak role="alert"></p>
   <form x-show="!done" @submit.prevent="submit()" novalidate class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
     <div class="hidden" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="space-y-4">
-      <p class="rounded-sm bg-paper px-4 py-3 text-base" x-show="configError" x-text="configError" x-cloak role="alert"></p>
       ${step(1, 'of-product-title', t.productTitle, t.productHelp, productStep)}
       ${step(2, 'of-contact', t.contactTitle, t.contactHelp, contact)}
       ${step(3, 'of-address', t.addressTitle, t.addressHelp, address)}
@@ -169,6 +202,7 @@ export function orderForm(ctx) {
         <p class="eyebrow-dark">${esc(t.summary)}</p>
         <dl class="mt-5 space-y-4 text-base">
           <div><dt class="text-white/60">${esc(t.summaryProduct)}</dt><dd class="mt-0.5 text-lg" x-text="productLabel || '—'">—</dd></div>
+          <div x-show="variantSummary" x-cloak><dt class="text-white/60">${esc(t.variant ?? 'Wariant')}</dt><dd class="mt-0.5 text-lg" x-text="variantSummary"></dd></div>
           <div><dt class="text-white/60">${esc(t.summaryQuantity)}</dt><dd class="mt-0.5 text-lg" x-text="quantity || '—'">—</dd></div>
         </dl>
       </div>

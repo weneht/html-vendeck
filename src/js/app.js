@@ -281,9 +281,17 @@ document.addEventListener('alpine:init', () => {
     products: [],
     product: '',
     quantity: 1,
+    variant: '',
+    size: '',
     consent: false,
     get current() { return this.products.find((p) => p.slug === this.product); },
     get productLabel() { return this.current?.name ?? ''; },
+    // Produkt ze strony (products.yaml): wariant z listy i/lub wymiar składają się na `product_variant`
+    get variantSummary() {
+      if (!this.current?.sitePl && !this.current?.variant && !this.current?.field) return '';
+      const size = this.size.trim();
+      return [this.variant, size && (/mm$/i.test(size) ? size : `${size} mm`)].filter(Boolean).join(' · ');
+    },
     get asksBoat() { return Boolean(this.current?.asks_boat); },
     get form() { return this.$root.querySelector('form'); },
 
@@ -291,15 +299,20 @@ document.addEventListener('alpine:init', () => {
       const q = new URLSearchParams(location.search);
       await this.loadConfig();
       if (this.products.some((p) => p.slug === q.get('product'))) this.product = q.get('product');
+      this.$watch('product', () => { this.variant = ''; this.size = ''; });
     },
 
     async loadConfig() {
+      // Produkty ze strony (products.yaml, tylko w tym języku) widać od razu, także gdy API nie odpowiada
+      const site = (c.siteProducts ?? []).map((p) => ({ ...p, sitePl: true }));
+      this.products = site;
       try {
         const res = await fetch(`${c.api}/leads/config/?lang=${c.lang}`);
         if (!res.ok) throw new Error(res.status);
         const cfg = await res.json();
         this.token = cfg.form_token;
-        this.products = cfg.products ?? [];
+        // Produkty historyczne z API + produkty ze strony
+        this.products = [...(cfg.products ?? []), ...site];
         if (cfg.default_country) {
           const country = this.form.elements.namedItem('country');
           if (country && !country.value) country.value = cfg.default_country;
@@ -318,9 +331,20 @@ document.addEventListener('alpine:init', () => {
       if (!navigator.onLine) { this.message = c.t.offline; return; }
       if (!this.ready) await this.loadConfig();
       if (!this.ready) return;
+      const cur = this.current;
+      if (cur?.sitePl) {
+        const missing = {};
+        if (cur.variant && !this.variant) missing.product_variant = [c.t.variantRequired];
+        if (cur.field && !this.size.trim()) missing.product_variant = [c.t.sizeRequired];
+        if (Object.keys(missing).length) { this.errors = missing; this.message = c.t.errors; return; }
+      }
       this.sending = true;
       const body = new FormData(this.form);
       body.set('form_token', this.token);
+      if (cur?.sitePl) {
+        body.set('product_name', cur.namePl);
+        if (this.variantSummary) body.set('product_variant', this.variantSummary);
+      }
       let res;
       try {
         res = await fetch(`${c.api}/leads/?lang=${c.lang}`, { method: 'POST', body });

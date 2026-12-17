@@ -106,23 +106,48 @@ function colorValue(name) {
   return codes.length === 2 ? codes.join('/') : name;
 }
 
+/** Miniaturka próbki (najmniejszy WebP z manifestu); brak zdjęcia → szary kwadrat */
+function swatch(ctx, src, cls) {
+  const m = src ? ctx.manifest[src] : null;
+  if (!m) return `<span class="${cls} bg-paper" aria-hidden="true"></span>`;
+  return `<img src="/img/${m.webp[0][0]}" alt="" width="40" height="40" loading="lazy" decoding="async" class="${cls} object-cover" aria-hidden="true">`;
+}
+
+/** Lista wyboru koloru z miniaturkami (zwykły <select> nie pokazuje obrazków); wartość trafia do ukrytego pola sheet_color */
+function colorPicker(ctx, t, colors) {
+  const item = (value, name, thumb) => `<button type="button" role="option" :aria-selected="color === '${esc(value)}'" @click="color = '${esc(value)}'; open = false; $refs.btn.focus()" :class="color === '${esc(value)}' && 'bg-paper font-semibold'" class="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-base transition hover:bg-paper focus-visible:bg-paper">${thumb}<span>${esc(name)}</span></button>`;
+  const none = '<span class="size-10 shrink-0 rounded-sm border border-dashed border-line" aria-hidden="true"></span>';
+  return `<div class="relative" x-data="{ open: false }" @keydown.escape.stop="open = false" @click.outside="open = false">
+        <input type="hidden" name="sheet_color" :value="color">
+        <button type="button" id="sf-sheet_color" x-ref="btn" @click="open = !open" :aria-expanded="open" aria-haspopup="listbox" class="${field} flex items-center gap-3 text-left" ${aria('sheet_color')}>
+          <span class="grid size-10 shrink-0 place-items-center" aria-hidden="true">
+            <span x-show="!color" class="size-10 rounded-sm border border-dashed border-line"></span>
+            <span x-show="color === 'advise'" x-cloak class="size-10 rounded-sm border border-dashed border-line"></span>
+            ${colors.map((c) => `<span x-show="color === '${esc(c.value)}'" x-cloak>${swatch(ctx, c.src, 'size-10 rounded-sm')}</span>`).join('')}
+          </span>
+          <span class="min-w-0 flex-1 truncate" :class="!color && 'text-muted'" x-text="colorLabel || '${esc(t.choose)}'">${esc(t.choose)}</span>
+          <svg class="size-4 shrink-0 text-muted transition" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="listbox" class="absolute inset-x-0 z-30 mt-2 max-h-80 overflow-y-auto rounded-md bg-white p-2 shadow-2xl shadow-navy/20">
+          ${item('advise', t.adviseColor, none)}
+          ${colors.map((c) => item(c.value, c.name, swatch(ctx, c.src, 'size-10 shrink-0 rounded-sm'))).join('\n          ')}
+        </div>
+      </div>${err('sheet_color')}`;
+}
+
 export function sheetsForm(ctx) {
   const lang = ctx.lang;
   const t = { ...LEAD[lang], ...S[lang] };
   const privacy = ctx.byKey('privacy', 'pl');
-  const colors = ctx.colors.items.map((c) => ({ value: colorValue(c.name), name: c.name }));
+  const colors = ctx.colors.items.map((c) => ({ value: colorValue(c.name), name: c.name, src: c.src }));
   const config = {
-    api: ctx.api, lang, colors,
+    api: ctx.api, lang, colors: colors.map(({ value, name }) => ({ value, name })),
     t: Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.replaceAll('{phone}', ctx.site.contact.phone)])),
   };
 
   const itemStep = `<div class="grid gap-5 sm:grid-cols-3">
     <div class="sm:col-span-2"><label for="sf-sheet_color" class="${label}">${esc(t.color)} <span class="text-muted" aria-hidden="true">*</span></label>
-      <select id="sf-sheet_color" name="sheet_color" x-model="color" class="${field}" ${aria('sheet_color')}>
-        <option value="">${esc(t.choose)}</option>
-        <option value="advise">${esc(t.adviseColor)}</option>
-        ${colors.map((c) => `<option value="${esc(c.value)}">${esc(c.name)}</option>`).join('')}
-      </select>${err('sheet_color')}</div>
+      ${colorPicker(ctx, t, colors)}${err('sheet_color')}</div>
     <div><label for="sf-quantity" class="${label}">${esc(t.quantity)} <span class="text-muted" aria-hidden="true">*</span></label>
       <input id="sf-quantity" name="quantity" type="number" min="1" max="999" inputmode="numeric" x-model="quantity" class="${field}" ${aria('quantity')}>${err('quantity')}</div>
   </div>`;

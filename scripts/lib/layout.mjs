@@ -183,7 +183,7 @@ function stickyHeader(ctx) {
 
 function mobileMenu(ctx) {
   const menu = ctx.site.menu[ctx.lang];
-  return `<div id="mobile-menu" x-data="{ open: false, sub: ${menu.some((m) => m.children && isCurrent(ctx, m))} }" @menu-open.window="open = true" @keydown.escape.window="open = false"
+  return `<div id="mobile-menu" x-data='{ open: false, sub: ${JSON.stringify(Object.fromEntries(menu.filter((m) => m.children).map((m) => [m.key, isCurrent(ctx, m)])))} }' @menu-open.window="open = true" @keydown.escape.window="open = false"
   x-show="open" x-cloak x-trap.inert.noscroll="open" role="dialog" aria-modal="true" aria-label="${esc(ctx.t.mainNav)}"
   x-transition:enter="transition duration-500 ease-out-soft" x-transition:enter-start="opacity-0 scale-[.98]" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0"
   class="fixed inset-2 z-50 flex flex-col overflow-y-auto rounded-xl bg-navy p-6 text-white xl:hidden">
@@ -193,8 +193,8 @@ function mobileMenu(ctx) {
   </div>
   <nav class="mt-10 flex flex-col gap-1 text-[34px] font-medium leading-tight tracking-tight" aria-label="${esc(ctx.t.mainNav)}">
     ${menu.map((item, i) => item.children
-      ? `<button type="button" @click="sub = !sub" :aria-expanded="sub" aria-controls="mm-sub" class="flex items-center justify-between text-left">${esc(item.label)} <span class="text-brand transition" :class="sub && 'rotate-45'">${icon('plus', 'size-6')}</span></button>
-    <div id="mm-sub" x-show="sub" x-transition.opacity.duration.300ms class="grid grid-cols-2 gap-x-4 gap-y-2 py-3 pl-1 text-base font-normal text-white/70">${hubPage(ctx, item) ? `<a href="${pageUrl(ctx, item.key)}" class="col-span-2 font-medium text-white hover:text-brand aria-[current=page]:text-brand" ${item.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(item.label)}</a>` : ''}${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" class="hover:text-white aria-[current=page]:text-brand" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(c.label)}</a>`).join('')}</div>`
+      ? `<button type="button" @click="sub.${item.key} = !sub.${item.key}" :aria-expanded="sub.${item.key}" aria-controls="mm-sub-${item.key}" class="flex items-center justify-between text-left">${esc(item.label)} <span class="text-brand transition" :class="sub.${item.key} && 'rotate-45'">${icon('plus', 'size-6')}</span></button>
+    <div id="mm-sub-${item.key}" x-show="sub.${item.key}" x-transition.opacity.duration.300ms class="grid grid-cols-2 gap-x-4 gap-y-2 py-3 pl-1 text-base font-normal text-white/70">${hubPage(ctx, item) ? `<a href="${pageUrl(ctx, item.key)}" class="col-span-2 font-medium text-white hover:text-brand aria-[current=page]:text-brand" ${item.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(item.label)}</a>` : ''}${item.children.map((c) => `<a href="${pageUrl(ctx, c.key)}" class="hover:text-white aria-[current=page]:text-brand" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''}>${esc(c.label)}</a>`).join('')}</div>`
       : `<a href="${pageUrl(ctx, item.key)}" class="transition hover:translate-x-1 aria-[current=page]:text-brand" ${isCurrent(ctx, item) ? 'aria-current="page"' : ''}>${esc(item.label)}</a>`).join('\n    ')}
   </nav>
   <div class="mt-8 grid grid-cols-2 gap-3">
@@ -242,7 +242,8 @@ export function breadcrumbItems(ctx) {
     chain.unshift({ label: pp.data.title, url: pp.url });
     key = pp.data.parent;
   }
-  list.push(...chain);
+  const parentUrl = parent ? list.at(-1).url : null;
+  list.push(...chain.filter((c) => c.url !== parentUrl));
   list.push({ label: page.data.title, url: page.url });
   return list;
 }
@@ -274,7 +275,7 @@ function footer(ctx) {
   const { site, lang, t } = ctx;
   const c = site.contact;
   const menu = site.menu[lang];
-  const decks = menu.find((m) => m.children);
+  const decks = menu.find((m) => m.key === 'decks');
   const col = (title, links, raw = false) => `<div><p class="${raw ? 'text-sm font-medium text-brand' : 'text-xs font-medium uppercase tracking-label text-brand'}">${esc(title)}</p><ul class="mt-5 space-y-3">${links.join('')}</ul></div>`;
   const li = (href, label) => `<li><a href="${href}" class="text-white/80 transition hover:text-white">${esc(label)}</a></li>`;
   return `<footer class="p-2 md:p-3">
@@ -289,7 +290,7 @@ function footer(ctx) {
       </div>
       <div class="grid grid-cols-2 gap-10 text-base sm:grid-cols-3 lg:col-span-6">
         ${col(decks.label, [...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((x) => li(pageUrl(ctx, x.key), x === decks ? ctx.t.overview : x.label)))}
-        ${col('VENDECK', [...menu.filter((m) => !m.children && m.key !== 'catalog'), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
+        ${col('VENDECK', [...menu.filter((m) => m.key !== 'decks' && m.key !== 'catalog'), { key: 'process', label: ctx.byKey('process', lang).data.title }].map((x) => li(pageUrl(ctx, x.key), x.label)))}
         ${col(ctx.byKey('catalog', lang)?.data.title ?? '', catalogLinks(ctx).map((l) => li(l.url, l.label)))}
       </div>
     </div>
@@ -327,7 +328,7 @@ ${lightbox(ctx)}
 
 /* ---------- Layouty ---------- */
 function deckAside(ctx) {
-  const decks = ctx.site.menu[ctx.lang].find((m) => m.children);
+  const decks = ctx.site.menu[ctx.lang].find((m) => m.key === 'decks');
   return `<aside class="lg:col-span-3">
   <div class="sticky top-24 space-y-3">
     <nav aria-label="${esc(decks.label)}" class="space-y-1">

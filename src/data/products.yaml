@@ -1,0 +1,51 @@
+# Produkty zamawiane przez formularz „Zamów produkt” (/zamowienie/), poza czterema historycznymi
+# (folia na szablony, 3M Primer 94, SOLVE, odbijacze) — te lista pobiera z API fabostore.
+# Dodanie produktu = wpis tutaj + deploy strony; fabostore i fabo nie wymagają zmian (T090).
+#
+# slug      — identyfikator: małe litery, cyfry, myślniki, do 40 znaków
+# langs     — wersje językowe, w których produkt jest dostępny
+# name      — nazwa w języku strony; `name.pl` trafia do zamówienia (czyta zespół)
+# variant   — opcjonalny wybór z listy (label + options); wartość trafia do `product_variant`
+# field     — opcjonalne pole tekstowe (np. wymiar); dopisywane do `product_variant`
+# Ceny i terminy nie są podawane (zamówienie potwierdza zespół).
+items:
+  - slug: fish-ruler
+    langs: [pl]
+    name: { pl: "Miarka na ryby z pianki (100 cm)" }
+    variant: &evadek
+      label: { pl: "Kolor (EVADEK)" }
+      options:
+        - { pl: "E10 — brązowy / czarny" }
+        - { pl: "E11 — szary / czarny" }
+        - { pl: "E12 — terra / czarny" }
+        - { pl: "E14 — piaskowy / czarny" }
+        - { pl: "E15 — grafitowy / czerwony" }
+        - { pl: "E16 — beżowy / czarny" }
+        - { pl: "E17 — grafitowy / czarny" }
+
+  - slug: cooler-pad
+    langs: [pl]
+    name: { pl: "Pad na pokrywę skrzyni lub lodówki" }
+    variant: *evadek
+    field: &size
+      label: { pl: "Wymiar maty: długość × szerokość (mm)" }
+      placeholder: { pl: "np. 600 × 400" }
+      help: { pl: "Prostokąt na wymiar. Rysunek możesz odesłać w odpowiedzi na mail z potwierdzeniem." }
+
+  - slug: rod-pad
+    langs: [pl]
+    name: { pl: "Podkładka pod wędziska" }
+    variant: *evadek
+    field: *size
+
+  - slug: casting-mat
+    langs: [pl]
+    name: { pl: "Mata pod nogi przy rzucaniu" }
+    variant: *evadek
+    field: *size
+
+  - slug: boat-mat
+    langs: [pl]
+    name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej" }
+    variant: *evadek
+    note: { pl: "Mata wycięta według rysunku. Rysunek odeślesz w odpowiedzi na mail z potwierdzeniem." }

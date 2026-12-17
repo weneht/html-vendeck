@@ -79,7 +79,11 @@ menu:
         - { label: Czyszczenie, key: cleaning }
         - { label: FAQ, key: faq }
     - { label: Katalog, key: catalog }
-    - { label: Stocznie, key: shipyards }
+    - label: Stocznie
+      key: shipyards
+      children:
+        - { label: Arkusze, key: sheets }
+        - { label: Współpraca, key: shipyard-request }
     - { label: Właściciele łodzi, key: owners }
     - { label: Wędkarze, key: anglers }
     - { label: Realizacje, key: gallery }
@@ -96,7 +100,11 @@ menu:
         - { label: Maintenance, key: cleaning }
         - { label: FAQ, key: faq }
     - { label: Catalogue, key: catalog }
-    - { label: Shipyards, key: shipyards }
+    - label: Shipyards
+      key: shipyards
+      children:
+        - { label: Sheets, key: sheets }
+        - { label: Cooperation, key: shipyard-request }
     - { label: Boat owners, key: owners }
     - { label: Anglers, key: anglers }
     - { label: Projects, key: gallery }
@@ -113,7 +121,11 @@ menu:
         - { label: Pflege, key: cleaning }
         - { label: FAQ, key: faq }
     - { label: Katalog, key: catalog }
-    - { label: Werften, key: shipyards }
+    - label: Werften
+      key: shipyards
+      children:
+        - { label: Platten, key: sheets }
+        - { label: Zusammenarbeit, key: shipyard-request }
     - { label: Bootseigner, key: owners }
     - { label: Angler, key: anglers }
     - { label: Referenzen, key: gallery }
@@ -130,7 +142,11 @@ menu:
         - { label: Údržba, key: cleaning }
         - { label: FAQ, key: faq }
     - { label: Katalog, key: catalog }
-    - { label: Loděnice, key: shipyards }
+    - label: Loděnice
+      key: shipyards
+      children:
+        - { label: Archy, key: sheets }
+        - { label: Spolupráce, key: shipyard-request }
     - { label: Majitelé lodí, key: owners }
     - { label: Rybáři, key: anglers }
     - { label: Realizace, key: gallery }

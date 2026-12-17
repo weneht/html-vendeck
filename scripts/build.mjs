@@ -31,6 +31,7 @@ site.backgroundColor = C.paper;
 const i18n = await readYaml(path.join(SRC, 'data/i18n.yaml'));
 const gallery = await readYaml(path.join(SRC, 'data/gallery.yaml'));
 const colors = await readYaml(path.join(SRC, 'data/colors.yaml'));
+const products = await readYaml(path.join(SRC, 'data/products.yaml'));
 const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.json'), 'utf8'));
 // Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
 const catalog = await loadCatalog(Object.keys(site.languages));
@@ -74,6 +75,14 @@ const pages = await loadPages(site);
 pages.push(...catalogPages(catalog, pages));
 
 const byKey = (key, lang) => pages.find((p) => p.data.key === key && p.lang === lang);
+// Menu: podmenu bez istniejących stron (np. szkice pomijane w produkcji) znika; bez dzieci pozycja jest zwykłym linkiem
+for (const [lang, items] of Object.entries(site.menu)) {
+  for (const item of items) {
+    if (!item.children) continue;
+    item.children = item.children.filter((c) => byKey(c.key, lang));
+    if (!item.children.length) delete item.children;
+  }
+}
 const translations = (page) => (page.data.noindex ? [page] : pages.filter((p) => p.data.key === page.data.key));
 const faqItems = (lang) => pages.filter((p) => p.isFaqItem && p.lang === lang).sort((a, b) => (a.data.weight ?? 50) - (b.data.weight ?? 50));
 
@@ -116,7 +125,7 @@ async function ogImage(page) {
 /* ---------- Renderowanie ---------- */
 function makeCtx(page) {
   return {
-    site, lang: page.lang, t: i18n[page.lang], page, pages, manifest, gallery, colors, assets,
+    site, lang: page.lang, t: i18n[page.lang], page, pages, manifest, gallery, colors, products, assets,
     byKey, translations, faqItems, layoutCodes, catalog, api, leafletIcons,
   };
 }
