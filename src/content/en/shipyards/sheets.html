@@ -28,6 +28,10 @@ status: draft
 <section class="mt-20 rounded-lg bg-navy p-8 text-white md:mt-28 md:p-12" data-reveal>
   <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
     <p class="max-w-3xl text-balance text-title font-medium leading-[1.05] tracking-tight">Ask for a sheet price list.</p>
-    <a href="{{ url key="quote" }}" class="btn-light shrink-0">Request a quote {{ icon name="arrow-right" class="size-4" }}</a>
+    <a href="#zapytanie" class="btn-light shrink-0">Send the enquiry {{ icon name="arrow-right" class="size-4" }}</a>
   </div>
 </section>
+
+<div class="mt-20 md:mt-28" data-reveal>
+  {{ sheetsForm }}
+</div>

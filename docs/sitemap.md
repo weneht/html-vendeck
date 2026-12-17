@@ -20,6 +20,7 @@ Stan 2026-12-10. Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi 
 | faq | `/faq/` | `/en/faq/` | `/de/faq/` | `/cs/faq/` |
 | shipyards | `/stocznie/` | `/en/shipyards/` | `/de/werften/` | `/cs/lodenice/` |
 | sheets | `/stocznie/arkusze/` | `/en/shipyards/sheets/` | `/de/werften/platten/` | `/cs/lodenice/archy/` |
+| shipyard-request | `/stocznie/zapytanie/` | `/en/shipyards/enquiry/` | `/de/werften/anfrage/` | `/cs/lodenice/spoluprace/` |
 | owners | `/wlasciciele-lodzi/` | `/en/boat-owners/` | `/de/bootseigner/` | `/cs/majitele-lodi/` |
 | anglers | `/wedkarze/` | `/en/anglers/` | `/de/angler/` | `/cs/rybari/` |
 | gallery | `/vendeck/galeria/` | `/en/vendeck/gallery/` | `/de/vendeck/referenzen/` | `/cs/vendeck/realizace/` |

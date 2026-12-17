@@ -177,6 +177,8 @@ document.addEventListener('alpine:init', () => {
     get form() { return this.$root.querySelector('form'); },
 
     async init() {
+      // /wycena/?temat=arkusze → zapytanie o arkusze ma własny formularz na podstronie Arkusze
+      if (c.sheetsUrl && new URLSearchParams(location.search).get('temat') === 'arkusze') { location.replace(`${c.sheetsUrl}#zapytanie`); return; }
       const params = new URLSearchParams(location.search);
       const deck = c.decks[params.get('deck')];
       const select = this.form.elements.namedItem('boat_model');
@@ -345,6 +347,104 @@ document.addEventListener('alpine:init', () => {
       } else {
         this.message = data.detail ?? c.t.failed;
       }
+    },
+  }));
+
+  // Łączy obiekty zachowując gettery (spread wykonałby je od razu, a `this.$root` jeszcze nie istnieje).
+  const mix = (...parts) => Object.defineProperties({}, Object.assign({}, ...parts.map(Object.getOwnPropertyDescriptors)));
+
+  // Formularze tematyczne (arkusze `sheets`, stocznia `shipyard`): wspólny token i wysyłka jak w orderForm.
+  const topicBase = (c) => ({
+    t: c.t,
+    ready: false,
+    sending: false,
+    done: false,
+    result: {},
+    errors: {},
+    message: '',
+    configError: '',
+    token: '',
+    company: '',
+    consent: false,
+    get form() { return this.$root.querySelector('form'); },
+
+    async initBase() {
+      await this.loadConfig();
+      this.form.elements.namedItem('company_name').addEventListener('input', (e) => { this.company = e.target.value; });
+    },
+
+    async loadConfig() {
+      try {
+        const res = await fetch(`${c.api}/leads/config/?lang=${c.lang}`);
+        if (!res.ok) throw new Error(res.status);
+        this.token = (await res.json()).form_token;
+        this.configError = '';
+        this.ready = true;
+      } catch {
+        this.configError = navigator.onLine ? c.t.configFailed : c.t.offline;
+      }
+    },
+
+    async submit() {
+      if (this.sending) return;
+      this.errors = {};
+      this.message = '';
+      if (!navigator.onLine) { this.message = c.t.offline; return; }
+      if (!this.ready) await this.loadConfig();
+      if (!this.ready) return;
+      this.sending = true;
+      const body = new FormData(this.form);
+      body.set('form_token', this.token);
+      let res;
+      try {
+        res = await fetch(`${c.api}/leads/?lang=${c.lang}`, { method: 'POST', body });
+      } catch {
+        this.message = navigator.onLine ? c.t.failed : c.t.offline;
+        this.sending = false;
+        return;
+      }
+      let data = {};
+      try { data = await res.json(); } catch { /* odpowiedź bez JSON */ }
+      this.sending = false;
+      if (res.status === 201) {
+        this.result = data;
+        this.done = true;
+        this.$nextTick(() => { this.$refs.thanks.scrollIntoView({ block: 'center' }); this.$refs.thanks.focus({ preventScroll: true }); });
+      } else if (res.status === 400 && data.form_token) {
+        // Token wygasł — nowy z API; dane zostają w formularzu
+        await this.loadConfig();
+        this.message = data.form_token[0];
+      } else if (res.status === 400) {
+        this.errors = data;
+        this.message = c.t.errors;
+        this.$nextTick(() => this.form.querySelector('[aria-invalid="true"]')?.focus());
+      } else {
+        this.message = data.detail ?? c.t.failed;
+      }
+    },
+  });
+
+  // Zapytanie o arkusze pianki (temat `sheets`)
+  Alpine.data('sheetsForm', (c) => mix(topicBase(c), {
+    color: '',
+    quantity: 1,
+    get colorLabel() {
+      if (this.color === 'advise') return c.t.adviseColor;
+      return c.colors.find((x) => x.value === this.color)?.name ?? '';
+    },
+    async init() {
+      await this.initBase();
+      const q = new URLSearchParams(location.search).get('kolor');
+      if (q && c.colors.some((x) => x.value === q)) this.color = q;
+    },
+  }));
+
+  // Zapytanie stoczni (temat `shipyard`): firma, kraj, modele łodzi i ilości w roku; bez plików (etap 1)
+  Alpine.data('shipyardForm', (c) => mix(topicBase(c), {
+    country: '',
+    async init() {
+      await this.initBase();
+      this.form.elements.namedItem('country').addEventListener('input', (e) => { this.country = e.target.value; });
     },
   }));
 

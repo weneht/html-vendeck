@@ -286,7 +286,7 @@ export function leadForm(ctx, a = {}) {
   const privacy = ctx.byKey('privacy', 'pl');
   const catalogPage = ctx.byKey('catalog', lang);
   const config = {
-    api: ctx.api, lang, mode, scanAvailable, decks,
+    api: ctx.api, lang, mode, scanAvailable, decks, sheetsUrl: ctx.byKey('sheets', lang)?.url ?? '',
     t: Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.replaceAll('{phone}', ctx.site.contact.phone)])),
     icons: ctx.leafletIcons,
   };
