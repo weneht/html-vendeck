@@ -261,9 +261,9 @@ function pageHero(ctx) {
   ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0 -z-10', img: 'h-full w-full object-cover animate-kenburns', sizes: '100vw', priority: true })}
   <div class="absolute inset-0 -z-10 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
   ${heroHeader(ctx)}
-  <div class="px-5 pb-10 pt-24 text-white md:px-10 md:pb-14 md:pt-36">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <h1 class="text-balance text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
+  <div class="px-5 pt-24 text-paper md:px-10 md:pt-36">
+    <div class="flex justify-center">
+      <h1 class="text-balance pb-[.17em] text-center text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
     </div>
   </div>
 </section>`;

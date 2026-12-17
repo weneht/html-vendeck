@@ -297,13 +297,15 @@ function modelCard(ctx, brand, model, url) {
 </a>`;
 }
 
-function notListed(ctx) {
+export function notListed(ctx) {
   const t = T[ctx.lang];
   const kind = scanOrQuote(ctx);
-  return `<div class="mt-20 flex flex-col gap-8 border-t border-line pt-12 md:flex-row md:items-center md:justify-between" data-reveal>
-  <div class="max-w-xl"><p class="subhead">${esc(t.notListed)}</p><p class="mt-4 lead-text">${esc(t.notListedText)}</p></div>
-  <a href="${leadUrl(ctx, kind)}" class="btn-dark shrink-0">${esc(kind === 'scan' ? t.scan : t.quote)} ${icon('arrow-right', 'size-4')}</a>
-</div>`;
+  return `<section class="mt-16 rounded-lg bg-navy p-8 text-white md:mt-24 md:p-12" data-reveal>
+  <div class="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+    <div class="max-w-xl"><h2 class="text-title font-medium leading-[1.05] tracking-tight">${esc(t.notListed)}</h2><p class="mt-4 text-lead leading-snug text-white/80">${esc(t.notListedText)}</p></div>
+    <a href="${leadUrl(ctx, kind)}" class="btn-light shrink-0">${esc(kind === 'scan' ? t.scan : t.quote)} ${icon('arrow-right', 'size-4')}</a>
+  </div>
+</section>`;
 }
 
 /* ---------- Treść stron ---------- */
@@ -399,7 +401,7 @@ export function catalogBrands(ctx) {
   return `<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">${brands.map((b) => `<a href="${root}${b.slug}/" class="group card-hover flex items-center justify-between rounded-md bg-white px-6 py-5" data-reveal>
   <span><span class="block text-xl font-medium tracking-tight">${esc(b.name)}</span><span class="mt-1 block text-base text-muted">${esc(t.models(b.models.length))}</span></span>
   ${icon('arrow-right', 'size-5 opacity-40 transition group-hover:translate-x-1 group-hover:opacity-100')}
-</a>`).join('\n')}</div>${notListed(ctx)}`;
+</a>`).join('\n')}</div>`;
 }
 
 /** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strony stoczni, właścicieli, wędkarzy) */

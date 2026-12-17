@@ -8,18 +8,10 @@ lead: Sprawdź, czy mamy już projekt pokładu dla Twojej łodzi.
 hero: gallery/vendeck-017.jpg
 ---
 <!-- Marki i modele z publicznego API fabostore (scripts/catalog.mjs); strony marek i modeli generuje build. Claimy: C006, C008. -->
-<div class="grid gap-16 lg:grid-cols-12">
-  <div class="lg:col-span-6" data-reveal>
-    <p class="eyebrow">Katalog pokładów</p>
-    <h2 class="headline mt-5">Twoja łódź,<br><span class="text-muted">Twój wzór.</span></h2>
-  </div>
-  <div class="relative z-20 lg:col-span-6 lg:pt-4" data-reveal style="--d:2">{{ boatSearch id="catalog" }}</div>
-</div>
+<div class="relative z-20" data-reveal>{{ boatSearch id="catalog" }}</div>
 
-<div class="content mt-20 max-w-3xl md:mt-28">
-  <p data-reveal>W katalogu są łodzie, dla których mamy już gotowy projekt pokładu. Wybierasz kolor, wzór i styl frezowania — resztą zajmiemy się my.</p>
-  <p data-reveal>Nie ma Twojej łodzi? <a href="{{ url key="scan" }}">Zamów skanowanie</a> albo prześlij rysunki CAD lub szablony z folii — <a href="{{ url key="quote" }}">zapytaj o wycenę</a>.</p>
-</div>
+<div class="mt-12 md:mt-16">{{ catalogBrands }}</div>
 
-<h2 class="subhead mt-20" data-reveal>Marki łodzi</h2>
-<div class="mt-10">{{ catalogBrands }}</div>
+<p class="mt-10 max-w-3xl lead-text" data-reveal>W katalogu są łodzie, dla których mamy już gotowy projekt pokładu. Wybierasz kolor, wzór i styl frezowania — resztą zajmiemy się my.</p>
+
+{{ notListed }}
