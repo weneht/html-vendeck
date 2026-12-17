@@ -25,7 +25,6 @@ export const T = {
     illustrative: 'Wizualizacja poglądowa',
     enlarge: 'Powiększ',
     otherMaterial: 'Ten pokład wykonamy też z innego materiału:',
-    askQuote: 'zapytaj o wycenę.',
     scan: 'Zamów skanowanie',
     quote: 'Zapytaj o wycenę',
     decks: (n) => `${n} ${plural(n, 'projekt pokładu', 'projekty pokładu', 'projektów pokładu')}`,
@@ -64,7 +63,6 @@ export const T = {
     illustrative: 'Illustrative visualisation',
     enlarge: 'Enlarge',
     otherMaterial: 'We can also make this deck from another material:',
-    askQuote: 'ask for a quote.',
     scan: 'Order a scan',
     quote: 'Ask for a quote',
     decks: (n) => `${n} deck ${n === 1 ? 'design' : 'designs'}`,
@@ -102,7 +100,6 @@ export const T = {
     illustrative: 'Beispielvisualisierung',
     enlarge: 'Vergrößern',
     otherMaterial: 'Dieses Deck fertigen wir auch aus einem anderen Material:',
-    askQuote: 'fragen Sie ein Angebot an.',
     scan: 'Scan bestellen',
     quote: 'Angebot anfragen',
     decks: (n) => `${n} ${n === 1 ? 'Deckentwurf' : 'Deckentwürfe'}`,
@@ -140,7 +137,6 @@ export const T = {
     illustrative: 'Ilustrativní vizualizace',
     enlarge: 'Zvětšit',
     otherMaterial: 'Tuto palubu vyrobíme i z jiného materiálu:',
-    askQuote: 'poptejte cenu.',
     scan: 'Objednat skenování',
     quote: 'Poptat cenu',
     decks: (n) => `${n} ${pluralCs(n, 'návrh paluby', 'návrhy paluby', 'návrhů paluby')}`,
@@ -381,7 +377,11 @@ export function modelBody(ctx) {
   ${model.description ? `<p class="max-w-2xl lead-text" data-reveal>${esc(model.description).replace(/\n/g, '<br>')}</p>` : ''}
   ${filter}
   <div class="${model.description || filter ? 'mt-10' : ''} grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand)).join('\n')}</div>
-  ${materials.length ? `<p class="mt-12 border-t border-line pt-8 text-base text-muted">${esc(t.otherMaterial)} ${materials.map((m) => `<a href="${quoteUrl(m)}" class="font-medium text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">${esc(m.name)}</a>`).join(' · ')} — ${esc(t.askQuote)}</p>` : ''}
+  ${materials.length ? `<div class="mt-12 rounded-lg bg-white px-6 py-10 text-center md:px-12 md:py-12" data-reveal>
+    <p class="mx-auto max-w-2xl text-lg text-muted">${esc(t.otherMaterial)}</p>
+    <p class="mt-3 text-xl font-medium">${materials.map((m) => `<a href="${quoteUrl(m)}" class="text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">${esc(m.name)}</a>`).join(' <span class="text-muted">·</span> ')}</p>
+    <a href="${leadUrl(ctx, 'quote', { model: model.id })}" class="btn-dark mt-8">${esc(t.quote)} ${icon('arrow-right', 'size-4')}</a>
+  </div>` : ''}
 </div>`;
 }
 
