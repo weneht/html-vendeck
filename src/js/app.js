@@ -284,6 +284,7 @@ document.addEventListener('alpine:init', () => {
     variant: '',
     size: '',
     consent: false,
+    maxPhotos: 10,
     get current() { return this.products.find((p) => p.slug === this.product); },
     get productLabel() { return this.current?.name ?? ''; },
     // Wybrany kolor (z miniaturą) — do podglądu na przycisku listy wariantów
@@ -295,6 +296,11 @@ document.addEventListener('alpine:init', () => {
       if (!this.current?.sitePl && !this.current?.variant && !this.current?.field) return '';
       const size = this.size.trim();
       return [this.variant, size && (/mm$/i.test(size) ? size : `${size} mm`)].filter(Boolean).join(' · ');
+    },
+    // To samo co variantSummary, ale z nazwą koloru w języku strony (do podglądu); do zamówienia idzie nazwa PL
+    get variantDisplay() {
+      const size = this.size.trim();
+      return [this.selectedOption?.text ?? this.variant, size && (/mm$/i.test(size) ? size : `${size} mm`)].filter(Boolean).join(' · ');
     },
     get asksBoat() { return Boolean(this.current?.asks_boat); },
     get form() { return this.$root.querySelector('form'); },
@@ -315,6 +321,7 @@ document.addEventListener('alpine:init', () => {
         if (!res.ok) throw new Error(res.status);
         const cfg = await res.json();
         this.token = cfg.form_token;
+        this.maxPhotos = cfg.max_photos ?? this.maxPhotos;
         // Produkty historyczne z API + produkty ze strony
         this.products = [...(cfg.products ?? []), ...site];
         if (cfg.default_country) {
@@ -345,6 +352,7 @@ document.addEventListener('alpine:init', () => {
       this.sending = true;
       const body = new FormData(this.form);
       body.set('form_token', this.token);
+      if (!cur?.sitePl) body.delete('photos');
       if (cur?.sitePl) {
         body.set('product_name', cur.namePl);
         if (this.variantSummary) body.set('product_variant', this.variantSummary);

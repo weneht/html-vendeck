@@ -1,10 +1,10 @@
 // {{ orderForm }} — formularz zamówienia produktu (folia na szablony, 3M Primer, SOLVE, odbijacze),
 // wysyłany do publicznego API fabostore (GET leads/config/ → token i lista produktów, POST leads/ z polem `product`).
-// Rodzaj leada „order": bez łodzi z katalogu, mapy, zdjęć i materiału; adres dostawy wymagany;
+// Rodzaj leada „order": bez łodzi z katalogu, mapy i materiału; rysunek lub zdjęcie (`photos`) opcjonalnie, tylko dla produktów ze strony; adres dostawy wymagany;
 // model łodzi (opcjonalny) tylko dla produktów z `asks_boat` (folia na szablony). Opis API: fabostore/docs/API_PUBLIC.md.
 // Brak cen i terminów w tekstach — nie ma na nie zatwierdzonych claimów.
 import { esc } from './util.mjs';
-import { T as LEAD, field, label, err, aria, input, step } from './leadform.mjs';
+import { T as LEAD, field, label, err, aria, input, step, photoPicker } from './leadform.mjs';
 
 const O = {
   pl: {
@@ -25,6 +25,9 @@ const O = {
     summary: 'Twoje zamówienie',
     summaryProduct: 'Produkt',
     summaryVariant: 'Kolor i wymiar',
+    photos: 'Rysunek lub zdjęcie',
+    photosLimit: 'Opcjonalnie. Do %(count)s plików (JPG, PNG, WebP, HEIC): rysunek, szkic lub zdjęcie.',
+    addPhotos: 'Dodaj rysunek lub zdjęcie',
     summaryQuantity: 'Ilość',
     failed: 'Nie udało się wysłać zamówienia. Spróbuj za chwilę ponownie albo zadzwoń do nas: {phone}.',
     sent: 'Zamówienie wysłane',
@@ -53,6 +56,13 @@ const O = {
     summary: 'Your order',
     summaryProduct: 'Product',
     summaryVariant: 'Colour and size',
+    street: 'Street and number',
+    postal: 'Postal code',
+    city: 'City',
+    country: 'Country',
+    photos: 'Drawing or photo',
+    photosLimit: 'Optional. Up to %(count)s files (JPG, PNG, WebP, HEIC): a drawing, sketch or photo.',
+    addPhotos: 'Add a drawing or photo',
     summaryQuantity: 'Quantity',
     failed: 'We could not send your order. Please try again in a moment or call us: {phone}.',
     sent: 'Order sent',
@@ -81,6 +91,13 @@ const O = {
     summary: 'Ihre Bestellung',
     summaryProduct: 'Produkt',
     summaryVariant: 'Farbe und Größe',
+    street: 'Straße und Hausnummer',
+    postal: 'Postleitzahl',
+    city: 'Ort',
+    country: 'Land',
+    photos: 'Zeichnung oder Foto',
+    photosLimit: 'Optional. Bis zu %(count)s Dateien (JPG, PNG, WebP, HEIC): Zeichnung, Skizze oder Foto.',
+    addPhotos: 'Zeichnung oder Foto hinzufügen',
     summaryQuantity: 'Menge',
     failed: 'Die Bestellung konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: {phone}.',
     sent: 'Bestellung gesendet',
@@ -109,6 +126,13 @@ const O = {
     summary: 'Vaše objednávka',
     summaryProduct: 'Produkt',
     summaryVariant: 'Barva a rozměr',
+    street: 'Ulice a číslo popisné',
+    postal: 'PSČ',
+    city: 'Obec',
+    country: 'Země',
+    photos: 'Výkres nebo fotografie',
+    photosLimit: 'Nepovinné. Až %(count)s souborů (JPG, PNG, WebP, HEIC): výkres, skica nebo fotografie.',
+    addPhotos: 'Přidat výkres nebo fotografii',
     summaryQuantity: 'Množství',
     failed: 'Objednávku se nepodařilo odeslat. Zkuste to prosím za chvíli znovu, nebo nám zavolejte: {phone}.',
     sent: 'Objednávka odeslána',
@@ -136,12 +160,13 @@ function thumbUrl(ctx, src) {
 function variantConfig(ctx, v, lang) {
   const groups = (v.groups ?? [{ options: v.options ?? [] }]).map((g) => {
     const prefix = g.prefix ? `${g.prefix} ` : '';
+    // `pl` — nazwa dla zespołu (trafia do zamówienia), `name` — nazwa w języku strony
     const raw = g.fromColors
-      ? ctx.colors.items.map((c) => ({ name: c.name, src: c.src }))
-      : (g.options ?? []).map((o) => ({ name: o[lang] ?? o.pl, src: o.src }));
+      ? ctx.colors.items.map((c) => ({ pl: c.name, name: c.name, src: c.src }))
+      : (g.options ?? []).map((o) => ({ pl: o.pl, name: o[lang] ?? o.pl, src: o.src }));
     return {
       label: g.label?.[lang] ?? g.label?.pl ?? '',
-      options: raw.map((o) => ({ value: `${prefix}${o.name}`, name: o.name, thumb: thumbUrl(ctx, o.src) })),
+      options: raw.map((o) => ({ value: `${prefix}${o.pl}`, name: o.name, text: `${prefix}${o.name}`, thumb: thumbUrl(ctx, o.src) })),
     };
   });
   return { label: v.label[lang] ?? v.label.pl, groups };
@@ -182,7 +207,7 @@ export function orderForm(ctx) {
             <template x-if="selectedOption?.thumb"><img :src="selectedOption.thumb" alt="" width="40" height="40" class="size-10 rounded-sm bg-paper object-contain"></template>
             <template x-if="!selectedOption?.thumb"><span class="size-10 rounded-sm border border-dashed border-line"></span></template>
           </span>
-          <span class="min-w-0 flex-1 truncate" :class="!variant && 'text-muted'" x-text="variant || '${esc(t.chooseColor)}'">${esc(t.chooseColor)}</span>
+          <span class="min-w-0 flex-1 truncate" :class="!variant && 'text-muted'" x-text="selectedOption?.text || '${esc(t.chooseColor)}'">${esc(t.chooseColor)}</span>
           <svg class="size-4 shrink-0 text-muted transition" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="listbox" class="absolute inset-x-0 z-30 mt-2 max-h-96 overflow-y-auto rounded-md bg-white p-2 shadow-2xl shadow-navy/20">
@@ -208,6 +233,7 @@ export function orderForm(ctx) {
       <p class="mt-2 text-sm text-muted" x-show="current?.field?.help" x-text="current?.field?.help"></p></div>
     <p class="sm:col-span-3 text-base text-muted" x-show="current?.note" x-cloak x-text="current?.note"></p>
     ${t.shipPl ? `<p class="sm:col-span-3 text-base text-muted" x-show="current?.sitePl" x-cloak>${esc(t.shipPl)}</p>` : ''}
+    <div class="sm:col-span-3" x-show="current?.sitePl" x-cloak x-transition>${photoPicker(t, 'of-photos')}</div>
     <div class="sm:col-span-3" x-show="asksBoat" x-cloak x-transition>
       <label for="of-boat_model_name" class="${label}">${esc(t.boatModel)}</label>
       <input id="of-boat_model_name" name="boat_model_name" type="text" :disabled="!asksBoat" class="${field}" ${aria('boat_model_name')}>
@@ -258,7 +284,7 @@ export function orderForm(ctx) {
         <p class="eyebrow-dark">${esc(t.summary)}</p>
         <dl class="mt-5 space-y-4 text-base">
           <div><dt class="text-white/60">${esc(t.summaryProduct)}</dt><dd class="mt-0.5 text-lg" x-text="productLabel || '—'">—</dd></div>
-          <div x-show="variantSummary" x-cloak><dt class="text-white/60">${esc(t.summaryVariant)}</dt><dd class="mt-0.5 text-lg" x-text="variantSummary"></dd></div>
+          <div x-show="variantSummary" x-cloak><dt class="text-white/60">${esc(t.summaryVariant)}</dt><dd class="mt-0.5 text-lg" x-text="variantDisplay"></dd></div>
           <div><dt class="text-white/60">${esc(t.summaryQuantity)}</dt><dd class="mt-0.5 text-lg" x-text="quantity || '—'">—</dd></div>
         </dl>
       </div>

@@ -258,9 +258,12 @@ function breadcrumbs(ctx) {
 /* ---------- Hero podstron ---------- */
 function pageHero(ctx) {
   const d = ctx.page.data;
-  return `<section class="relative isolate overflow-hidden rounded-xl md:rounded-2xl">
-  ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0 -z-10', img: 'h-full w-full object-cover animate-kenburns', sizes: '100vw', priority: true })}
-  <div class="absolute inset-0 -z-10 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
+  // Przycinanie (zaokrąglenie, kenburns) tylko na warstwie tła — rozwijane menu nie może być ucinane przez niskie hero
+  return `<section class="relative isolate rounded-xl md:rounded-2xl">
+  <div class="absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl">
+    ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0', img: 'h-full w-full object-cover animate-kenburns', sizes: '100vw', priority: true })}
+    <div class="absolute inset-0 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
+  </div>
   ${heroHeader(ctx)}
   <div class="px-5 pt-24 text-paper md:px-10 md:pt-36">
     <div class="flex justify-center">

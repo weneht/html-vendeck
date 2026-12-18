@@ -275,6 +275,36 @@ export function step(n, id, title, help, body) {
 </section>`;
 }
 
+/** Pole zdjęć/rysunków (przeciągnij i upuść, aparat, galeria; Alpine `photoDrop`). Wymaga w zakresie `t` i `maxPhotos`. */
+export function photoPicker(t, id = 'lf-photos') {
+  const photoIcon = '<svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+  return `<div x-data="photoDrop" @dragover.window.prevent @drop.window.prevent>
+    <span class="${label}">${esc(t.photos)}</span>
+    <label for="${id}" class="mt-2 hidden cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-8 text-center transition pointer-fine:flex"
+      :class="dragging ? 'border-brand bg-brand/10' : 'border-line bg-white hover:border-navy'"
+      @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true" @dragleave="onLeave($event)" @drop.prevent.stop="onDrop($event)">
+      <span class="text-muted">${photoIcon}</span><span class="font-medium uppercase tracking-label">${esc(t.addPhotos)}</span><span class="text-sm text-muted">${esc(t.dropHere)}</span>
+    </label>
+    <div class="mt-2 grid grid-cols-2 gap-3 pointer-fine:hidden">
+      <label class="btn-dark cursor-pointer px-3">${photoIcon}${esc(t.takePhoto)}<input type="file" accept="image/*" capture="environment" class="sr-only" @change="add($event.target.files); $event.target.value = ''"></label>
+      <label class="btn-outline cursor-pointer px-3">${esc(t.fromGallery)}<input type="file" accept="image/*,.heic,.heif" multiple class="sr-only" @change="add($event.target.files); $event.target.value = ''"></label>
+    </div>
+    <input type="file" name="photos" id="${id}" multiple accept="image/*,.heic,.heif" class="sr-only" x-ref="input" @change="add($event.target.files)" tabindex="-1">
+    <p class="mt-2 text-sm text-muted" x-show="items.length" x-cloak x-text="countText"></p>
+    <p class="mt-2 text-sm text-muted" x-text="limitText"></p>
+    <p class="mt-2 text-sm text-error" x-show="error" x-text="error" x-cloak></p>${err('photos')}
+    <ul class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" x-show="items.length" x-cloak>
+      <template x-for="(p, index) in items" :key="p.key">
+        <li class="relative aspect-square overflow-hidden rounded-sm bg-paper">
+          <img x-show="p.url" :src="p.url" alt="" class="size-full object-cover">
+          <span x-show="!p.url" class="flex size-full items-center justify-center break-all p-2 text-center text-xs text-muted" x-text="p.name"></span>
+          <button type="button" class="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-navy/80 text-white hover:bg-navy" @click="remove(index)" :aria-label="${esc(JSON.stringify(t.removePhoto + ' '))} + p.name">${icon('x', 'size-4')}</button>
+        </li>
+      </template>
+    </ul>
+  </div>`;
+}
+
 export function leadForm(ctx, a = {}) {
   const lang = ctx.lang;
   const t = T[lang];
@@ -352,33 +382,8 @@ export function leadForm(ctx, a = {}) {
     </fieldset>
   </section>` : '';
 
-  const photoIcon = '<svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
-  const photos = `<div x-data="photoDrop" @dragover.window.prevent @drop.window.prevent>
-    <span class="${label}">${esc(t.photos)}</span>
-    <label for="lf-photos" class="mt-2 hidden cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-8 text-center transition pointer-fine:flex"
-      :class="dragging ? 'border-brand bg-brand/10' : 'border-line bg-white hover:border-navy'"
-      @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true" @dragleave="onLeave($event)" @drop.prevent.stop="onDrop($event)">
-      <span class="text-muted">${photoIcon}</span><span class="font-medium uppercase tracking-label">${esc(t.addPhotos)}</span><span class="text-sm text-muted">${esc(t.dropHere)}</span>
-    </label>
-    <div class="mt-2 grid grid-cols-2 gap-3 pointer-fine:hidden">
-      <label class="btn-dark cursor-pointer px-3">${photoIcon}${esc(t.takePhoto)}<input type="file" accept="image/*" capture="environment" class="sr-only" @change="add($event.target.files); $event.target.value = ''"></label>
-      <label class="btn-outline cursor-pointer px-3">${esc(t.fromGallery)}<input type="file" accept="image/*,.heic,.heif" multiple class="sr-only" @change="add($event.target.files); $event.target.value = ''"></label>
-    </div>
-    <input type="file" name="photos" id="lf-photos" multiple accept="image/*,.heic,.heif" class="sr-only" x-ref="input" @change="add($event.target.files)" tabindex="-1">
-    <p class="mt-2 text-sm text-muted" x-show="items.length" x-cloak x-text="countText"></p>
-    <p class="mt-2 text-sm text-muted" x-text="limitText"></p>
-    <p class="mt-2 text-sm text-error" x-show="error" x-text="error" x-cloak></p>${err('photos')}
-    <ul class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" x-show="items.length" x-cloak>
-      <template x-for="(p, index) in items" :key="p.key">
-        <li class="relative aspect-square overflow-hidden rounded-sm bg-paper">
-          <img x-show="p.url" :src="p.url" alt="" class="size-full object-cover">
-          <span x-show="!p.url" class="flex size-full items-center justify-center break-all p-2 text-center text-xs text-muted" x-text="p.name"></span>
-          <button type="button" class="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-navy/80 text-white hover:bg-navy" @click="remove(index)" :aria-label="${esc(JSON.stringify(t.removePhoto + ' '))} + p.name">${icon('x', 'size-4')}</button>
-        </li>
-      </template>
-    </ul>
-  </div>
-  <div class="mt-6"><label for="lf-notes" class="${label}">${esc(t.notes)}</label><textarea id="lf-notes" name="notes" rows="4" class="${field}" ${aria('notes')}></textarea>${err('notes')}</div>`;
+  const photos = photoPicker(t) + `
+    <div class="mt-6"><label for="lf-notes" class="${label}">${esc(t.notes)}</label><textarea id="lf-notes" name="notes" rows="4" class="${field}" ${aria('notes')}></textarea>${err('notes')}</div>`;
 
   const n = scanAvailable ? 6 : 5;
   const send = `<div class="space-y-5">

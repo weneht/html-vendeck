@@ -11,48 +11,48 @@
 # Ceny i terminy nie są podawane (zamówienie potwierdza zespół).
 items:
   - slug: fish-ruler
-    langs: [pl]
-    name: { pl: "Miarka na ryby z pianki (100 cm)" }
+    langs: [pl, en, de, cs]
+    name: { pl: "Miarka na ryby z pianki (100 cm)", en: "Foam fish ruler (100 cm)", de: "Fischlineal aus Schaumstoff (100 cm)", cs: "Pěnové pravítko na ryby (100 cm)" }
     variant: &colors
-      label: { pl: "Kolor" }
+      label: { pl: "Kolor", en: "Colour", de: "Farbe", cs: "Barva" }
       groups:
         - label: { pl: "EVADEK" }
           prefix: EVADEK
           options:
-            - { pl: "E10 — brązowy / czarny", src: colors-evadek/e10.png }
-            - { pl: "E11 — szary / czarny", src: colors-evadek/e11.png }
-            - { pl: "E12 — terra / czarny", src: colors-evadek/e12.png }
-            - { pl: "E14 — piaskowy / czarny", src: colors-evadek/e14.png }
-            - { pl: "E15 — grafitowy / czerwony", src: colors-evadek/e15.png }
-            - { pl: "E16 — beżowy / czarny", src: colors-evadek/e16.png }
-            - { pl: "E17 — grafitowy / czarny", src: colors-evadek/e17.png }
+            - { pl: "E10 — brązowy / czarny", en: "E10 — brown / black", de: "E10 — braun / schwarz", cs: "E10 — hnědá / černá", src: colors-evadek/e10.png }
+            - { pl: "E11 — szary / czarny", en: "E11 — grey / black", de: "E11 — grau / schwarz", cs: "E11 — šedá / černá", src: colors-evadek/e11.png }
+            - { pl: "E12 — terra / czarny", en: "E12 — terracotta / black", de: "E12 — terra / schwarz", cs: "E12 — terakota / černá", src: colors-evadek/e12.png }
+            - { pl: "E14 — piaskowy / czarny", en: "E14 — sand / black", de: "E14 — sand / schwarz", cs: "E14 — písková / černá", src: colors-evadek/e14.png }
+            - { pl: "E15 — grafitowy / czerwony", en: "E15 — graphite / red", de: "E15 — graphit / rot", cs: "E15 — grafitová / červená", src: colors-evadek/e15.png }
+            - { pl: "E16 — beżowy / czarny", en: "E16 — beige / black", de: "E16 — beige / schwarz", cs: "E16 — béžová / černá", src: colors-evadek/e16.png }
+            - { pl: "E17 — grafitowy / czarny", en: "E17 — graphite / black", de: "E17 — graphit / schwarz", cs: "E17 — grafitová / černá", src: colors-evadek/e17.png }
         - label: { pl: "VENDECK" }
           prefix: VENDECK
           fromColors: true   # wszystkie połączenia z src/data/colors.yaml (z miniaturami)
 
   - slug: cooler-pad
-    langs: [pl]
-    name: { pl: "Pad na pokrywę skrzyni lub lodówki" }
+    langs: [pl, en, de, cs]
+    name: { pl: "Pad na pokrywę skrzyni lub lodówki", en: "Pad for a box or cooler lid", de: "Pad für den Deckel von Kisten oder Kühlboxen", cs: "Podložka na víko boxu nebo chladicího boxu" }
     variant: *colors
     field: &size
-      label: { pl: "Wymiar maty: długość × szerokość (mm)" }
-      placeholder: { pl: "np. 600 × 400" }
-      help: { pl: "Prostokąt na wymiar." }
+      label: { pl: "Wymiar maty: długość × szerokość (mm)", en: "Mat size: length × width (mm)", de: "Mattengröße: Länge × Breite (mm)", cs: "Rozměr podložky: délka × šířka (mm)" }
+      placeholder: { pl: "np. 600 × 400", en: "e.g. 600 × 400", de: "z. B. 600 × 400", cs: "např. 600 × 400" }
+      help: { pl: "Prostokąt na wymiar.", en: "A rectangle cut to size.", de: "Rechteck nach Maß.", cs: "Obdélník na míru." }
 
   - slug: rod-pad
-    langs: [pl]
-    name: { pl: "Podkładka pod wędziska" }
+    langs: [pl, en, de, cs]
+    name: { pl: "Podkładka pod wędziska", en: "Rod rest pad", de: "Unterlage für Angelruten", cs: "Podložka pod pruty" }
     variant: *colors
     field: *size
 
   - slug: casting-mat
-    langs: [pl]
-    name: { pl: "Mata pod nogi przy rzucaniu" }
+    langs: [pl, en, de, cs]
+    name: { pl: "Mata pod nogi przy rzucaniu", en: "Casting mat for your feet", de: "Matte für die Füße beim Werfen", cs: "Rohož pod nohy při nahazování" }
     variant: *colors
     field: *size
 
   - slug: boat-mat
-    langs: [pl]
-    name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej" }
+    langs: [pl, en, de, cs]
+    name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej", en: "Mat for an inflatable, kayak or fishing boat", de: "Matte für Schlauchboot, Kajak oder Angelboot", cs: "Rohož do nafukovacího člunu, kajaku nebo rybářského člunu" }
     variant: *colors
-    note: { pl: "Mata wycięta według rysunku." }
+    note: { pl: "Mata wycięta według rysunku.", en: "A mat cut to your drawing.", de: "Matte nach Ihrer Zeichnung geschnitten.", cs: "Rohož vyříznutá podle výkresu." }
