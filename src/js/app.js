@@ -286,6 +286,10 @@ document.addEventListener('alpine:init', () => {
     consent: false,
     get current() { return this.products.find((p) => p.slug === this.product); },
     get productLabel() { return this.current?.name ?? ''; },
+    // Wybrany kolor (z miniaturą) — do podglądu na przycisku listy wariantów
+    get selectedOption() {
+      return (this.current?.variant?.groups ?? []).flatMap((g) => g.options).find((o) => o.value === this.variant);
+    },
     // Produkt ze strony (products.yaml): wariant z listy i/lub wymiar składają się na `product_variant`
     get variantSummary() {
       if (!this.current?.sitePl && !this.current?.variant && !this.current?.field) return '';

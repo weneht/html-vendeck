@@ -12,6 +12,7 @@ const O = {
     productHelp: 'Wybierz produkt i podaj ilość.',
     product: 'Produkt',
     choose: '— wybierz produkt —',
+    chooseColor: '— wybierz kolor —',
     quantity: 'Ilość',
     boatModel: 'Model łodzi (opcjonalnie)',
     boatModelHelp: 'Pomoże nam dobrać folię do szablonów.',
@@ -38,6 +39,7 @@ const O = {
     productHelp: 'Choose a product and enter the quantity.',
     product: 'Product',
     choose: '— choose a product —',
+    chooseColor: '— choose a colour —',
     quantity: 'Quantity',
     boatModel: 'Boat model (optional)',
     boatModelHelp: 'It helps us choose the template foil.',
@@ -64,6 +66,7 @@ const O = {
     productHelp: 'Wählen Sie ein Produkt und geben Sie die Menge an.',
     product: 'Produkt',
     choose: '— Produkt wählen —',
+    chooseColor: '— Farbe wählen —',
     quantity: 'Menge',
     boatModel: 'Bootsmodell (optional)',
     boatModelHelp: 'So können wir die passende Schablonenfolie auswählen.',
@@ -90,6 +93,7 @@ const O = {
     productHelp: 'Vyberte produkt a zadejte množství.',
     product: 'Produkt',
     choose: '— vyberte produkt —',
+    chooseColor: '— vyberte barvu —',
     quantity: 'Množství',
     boatModel: 'Model lodi (volitelné)',
     boatModelHelp: 'Pomůže nám vybrat fólii na šablony.',
@@ -113,6 +117,32 @@ const O = {
   },
 };
 
+
+/** Miniaturka z manifestu obrazów (najmniejszy WebP); brak zdjęcia → pusty adres */
+function thumbUrl(ctx, src) {
+  const m = src ? ctx.manifest[src] : null;
+  return m ? `/img/${m.webp[0][0]}` : '';
+}
+
+/**
+ * Wariant produktu (kolor) z miniaturami: grupy `[{ label, options: [{ value, name, thumb }] }]`.
+ * Opcje z `options` (nazwa + `src`) albo `fromColors` — połączenia VENDECK z colors.yaml. Wartość = prefiks grupy + nazwa;
+ * trafia do `product_variant`, więc zespół widzi, z której palety jest kolor.
+ */
+function variantConfig(ctx, v, lang) {
+  const groups = (v.groups ?? [{ options: v.options ?? [] }]).map((g) => {
+    const prefix = g.prefix ? `${g.prefix} ` : '';
+    const raw = g.fromColors
+      ? ctx.colors.items.map((c) => ({ name: c.name, src: c.src }))
+      : (g.options ?? []).map((o) => ({ name: o[lang] ?? o.pl, src: o.src }));
+    return {
+      label: g.label?.[lang] ?? g.label?.pl ?? '',
+      options: raw.map((o) => ({ value: `${prefix}${o.name}`, name: o.name, thumb: thumbUrl(ctx, o.src) })),
+    };
+  });
+  return { label: v.label[lang] ?? v.label.pl, groups };
+}
+
 export function orderForm(ctx) {
   const lang = ctx.lang;
   const t = { ...LEAD[lang], ...O[lang] };
@@ -123,7 +153,7 @@ export function orderForm(ctx) {
     slug: p.slug,
     name: p.name[lang] ?? p.name.pl,
     namePl: p.name.pl,
-    variant: p.variant ? { label: p.variant.label[lang] ?? p.variant.label.pl, options: p.variant.options.map((o) => o[lang] ?? o.pl) } : null,
+    variant: p.variant ? variantConfig(ctx, p.variant, lang) : null,
     field: p.field ? { label: p.field.label[lang] ?? p.field.label.pl, placeholder: p.field.placeholder?.[lang] ?? p.field.placeholder?.pl ?? '', help: p.field.help?.[lang] ?? p.field.help?.pl ?? '' } : null,
     note: p.note?.[lang] ?? p.note?.pl ?? '',
   }));
@@ -142,10 +172,32 @@ export function orderForm(ctx) {
       <input id="of-quantity" name="quantity" type="number" min="1" max="999" inputmode="numeric" x-model="quantity" class="${field}" ${aria('quantity')}>${err('quantity')}</div>
     <div class="sm:col-span-3" x-show="current?.variant" x-cloak x-transition>
       <label for="of-variant" class="${label}"><span x-text="current?.variant?.label"></span> <span class="text-muted" aria-hidden="true">*</span></label>
-      <select id="of-variant" x-model="variant" class="${field}" ${aria('product_variant')}>
-        <option value="">${esc(t.choose)}</option>
-        <template x-for="o in (current?.variant?.options ?? [])" :key="o"><option :value="o" x-text="o"></option></template>
-      </select>${err('product_variant')}</div>
+      <div class="relative" x-data="{ open: false }" @keydown.escape.stop="open = false" @click.outside="open = false">
+        <button type="button" id="of-variant" x-ref="vbtn" @click="open = !open" :aria-expanded="open" aria-haspopup="listbox" class="${field} flex items-center gap-3 text-left" ${aria('product_variant')}>
+          <span class="grid size-10 shrink-0 place-items-center" aria-hidden="true">
+            <template x-if="selectedOption?.thumb"><img :src="selectedOption.thumb" alt="" width="40" height="40" class="size-10 rounded-sm bg-paper object-contain"></template>
+            <template x-if="!selectedOption?.thumb"><span class="size-10 rounded-sm border border-dashed border-line"></span></template>
+          </span>
+          <span class="min-w-0 flex-1 truncate" :class="!variant && 'text-muted'" x-text="variant || '${esc(t.chooseColor)}'">${esc(t.chooseColor)}</span>
+          <svg class="size-4 shrink-0 text-muted transition" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div x-show="open" x-cloak x-transition.opacity.duration.150ms role="listbox" class="absolute inset-x-0 z-30 mt-2 max-h-96 overflow-y-auto rounded-md bg-white p-2 shadow-2xl shadow-navy/20">
+          <template x-for="g in (current?.variant?.groups ?? [])" :key="g.label">
+            <div>
+              <p class="px-3 pb-1 pt-3 text-sm font-medium uppercase tracking-label text-muted" x-show="g.label" x-text="g.label"></p>
+              <template x-for="o in g.options" :key="o.value">
+                <button type="button" role="option" :aria-selected="variant === o.value" @click="variant = o.value; open = false; $refs.vbtn.focus()" :class="variant === o.value && 'bg-paper font-semibold'" class="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-base transition hover:bg-paper">
+                  <span class="grid size-10 shrink-0 place-items-center" aria-hidden="true">
+                    <template x-if="o.thumb"><img :src="o.thumb" alt="" width="40" height="40" loading="lazy" decoding="async" class="size-10 rounded-sm bg-paper object-contain"></template>
+                    <template x-if="!o.thumb"><span class="size-10 rounded-sm bg-paper"></span></template>
+                  </span>
+                  <span class="min-w-0 flex-1" x-text="o.name"></span>
+                </button>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>${err('product_variant')}</div>
     <div class="sm:col-span-3" x-show="current?.field" x-cloak x-transition>
       <label for="of-size" class="${label}"><span x-text="current?.field?.label"></span> <span class="text-muted" aria-hidden="true">*</span></label>
       <input id="of-size" type="text" x-model="size" :placeholder="current?.field?.placeholder" class="${field}" ${aria('product_variant')}>
@@ -181,7 +233,7 @@ export function orderForm(ctx) {
   const thanks = `<section class="mx-auto max-w-2xl rounded-lg bg-white p-8 text-center md:p-14" x-show="done" x-cloak tabindex="-1" x-ref="thanks">
     <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand" aria-hidden="true"><svg class="size-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
     <p class="eyebrow mt-6">${esc(t.sent)}</p>
-    <h2 class="mt-4 text-title font-medium leading-tight tracking-tight">${esc(t.thanks)}</h2>
+    <h2 class="mt-4 whitespace-pre-line text-title font-medium leading-tight tracking-tight">${esc(t.thanks.replace(' — ', '\n'))}</h2>
     <p class="mt-4 lead-text">${esc(t.thanksText)} <span x-show="result.has_email">${esc(t.thanksEmail)}</span></p>
     ${productsPage ? `<a href="${productsPage.url}" class="btn-outline mt-10">${esc(t.back)}</a>` : ''}
   </section>`;

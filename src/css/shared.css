@@ -45,6 +45,13 @@
   .content .lead { @apply max-w-4xl text-title font-medium leading-[1.08] tracking-tight text-navy text-balance; }
   .content .lead + * { @apply mt-8; }
 
+  /* Nagłówki sekcji i podstron: domyślnie wyśrodkowane (eyebrow + headline + lead).
+     Do lewej tylko banery i sekcje-karty z kolumnami (np. „Od pomysłu do gotowego pokładu”) — decyzja 2026-12-18 */
+  .section-head { @apply mx-auto max-w-4xl text-center; }
+  .section-head .lead-text { @apply mx-auto mt-8 max-w-3xl; }
+  .section-title { @apply mx-auto max-w-4xl text-balance text-center text-title font-medium leading-[1.05] tracking-tight text-navy; }
+  .page-lead { @apply mx-auto max-w-4xl text-balance text-center text-4xl font-semibold leading-[1.05] tracking-tight text-navy md:text-6xl; }
+
   /* Mała etykieta nad nagłówkiem: na jasnym tle muted (4,6:1), na ciemnym sky — decyzja 2026-12-04 */
   .eyebrow { @apply text-sm font-medium uppercase tracking-label text-muted; }
   .eyebrow-dark { @apply text-sm font-medium uppercase tracking-label text-brand; }

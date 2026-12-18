@@ -391,7 +391,7 @@ export function leadForm(ctx, a = {}) {
   const thanks = `<section class="mx-auto max-w-2xl rounded-lg bg-white p-8 text-center md:p-14" x-show="done" x-cloak tabindex="-1" x-ref="thanks">
     <span class="mx-auto grid size-14 place-items-center rounded-full bg-brand" aria-hidden="true"><svg class="size-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
     <p class="eyebrow mt-6">${esc(t.sent)}</p>
-    <h2 class="mt-4 text-title font-medium leading-tight tracking-tight" x-text="result.kind === 'scan' ? ${esc(JSON.stringify(t.thanksScan))} : ${esc(JSON.stringify(t.thanksQuote))}"></h2>
+    <h2 class="mt-4 whitespace-pre-line text-title font-medium leading-tight tracking-tight" x-text="result.kind === 'scan' ? ${esc(JSON.stringify(t.thanksScan.replace(' — ', '\n')))} : ${esc(JSON.stringify(t.thanksQuote.replace(' — ', '\n')))}"></h2>
     <p class="mt-4 lead-text"><span x-text="result.kind === 'scan' ? ${esc(JSON.stringify(t.thanksScanText))} : ${esc(JSON.stringify(t.thanksQuoteText))}"></span> <span x-show="result.has_email">${esc(t.thanksEmail)}</span></p>
     <p class="mt-4 text-muted">${esc(t.thanksMore)}</p>
     ${catalogPage ? `<a href="${catalogPage.url}" class="btn-outline mt-10">${esc(t.backCatalog)}</a>` : ''}

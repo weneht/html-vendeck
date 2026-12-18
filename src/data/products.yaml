@@ -5,28 +5,35 @@
 # slug      — identyfikator: małe litery, cyfry, myślniki, do 40 znaków
 # langs     — wersje językowe, w których produkt jest dostępny
 # name      — nazwa w języku strony; `name.pl` trafia do zamówienia (czyta zespół)
-# variant   — opcjonalny wybór z listy (label + options); wartość trafia do `product_variant`
+# variant   — opcjonalny wybór z listy z miniaturami: grupy (label, prefix) z options (`src` = miniatura z src/images)
+#             albo `fromColors: true` (kolory VENDECK z colors.yaml); wartość `prefix + nazwa` trafia do `product_variant`
 # field     — opcjonalne pole tekstowe (np. wymiar); dopisywane do `product_variant`
 # Ceny i terminy nie są podawane (zamówienie potwierdza zespół).
 items:
   - slug: fish-ruler
     langs: [pl]
     name: { pl: "Miarka na ryby z pianki (100 cm)" }
-    variant: &evadek
-      label: { pl: "Kolor (EVADEK)" }
-      options:
-        - { pl: "E10 — brązowy / czarny" }
-        - { pl: "E11 — szary / czarny" }
-        - { pl: "E12 — terra / czarny" }
-        - { pl: "E14 — piaskowy / czarny" }
-        - { pl: "E15 — grafitowy / czerwony" }
-        - { pl: "E16 — beżowy / czarny" }
-        - { pl: "E17 — grafitowy / czarny" }
+    variant: &colors
+      label: { pl: "Kolor" }
+      groups:
+        - label: { pl: "EVADEK" }
+          prefix: EVADEK
+          options:
+            - { pl: "E10 — brązowy / czarny", src: colors-evadek/e10.png }
+            - { pl: "E11 — szary / czarny", src: colors-evadek/e11.png }
+            - { pl: "E12 — terra / czarny", src: colors-evadek/e12.png }
+            - { pl: "E14 — piaskowy / czarny", src: colors-evadek/e14.png }
+            - { pl: "E15 — grafitowy / czerwony", src: colors-evadek/e15.png }
+            - { pl: "E16 — beżowy / czarny", src: colors-evadek/e16.png }
+            - { pl: "E17 — grafitowy / czarny", src: colors-evadek/e17.png }
+        - label: { pl: "VENDECK" }
+          prefix: VENDECK
+          fromColors: true   # wszystkie połączenia z src/data/colors.yaml (z miniaturami)
 
   - slug: cooler-pad
     langs: [pl]
     name: { pl: "Pad na pokrywę skrzyni lub lodówki" }
-    variant: *evadek
+    variant: *colors
     field: &size
       label: { pl: "Wymiar maty: długość × szerokość (mm)" }
       placeholder: { pl: "np. 600 × 400" }
@@ -35,17 +42,17 @@ items:
   - slug: rod-pad
     langs: [pl]
     name: { pl: "Podkładka pod wędziska" }
-    variant: *evadek
+    variant: *colors
     field: *size
 
   - slug: casting-mat
     langs: [pl]
     name: { pl: "Mata pod nogi przy rzucaniu" }
-    variant: *evadek
+    variant: *colors
     field: *size
 
   - slug: boat-mat
     langs: [pl]
     name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej" }
-    variant: *evadek
+    variant: *colors
     note: { pl: "Mata wycięta według rysunku. Rysunek odeślesz w odpowiedzi na mail z potwierdzeniem." }
