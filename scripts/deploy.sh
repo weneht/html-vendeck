@@ -51,6 +51,12 @@ for linia in sys.stdin:
 '
 }
 
+# .htaccess wysyłany osobno, jako ostatni (2026-12-18: wgrany w kroku 1 dał 500 na całej domenie przed wgraniem HTML)
+HTACCESS=""
+if [ -f public/.htaccess ]; then
+  if [ -z "$DRY" ]; then HTACCESS="put public/.htaccess -o ${DEPLOY_DIR}/.htaccess"; else echo "  .htaccess: wysłany jako ostatni (dry run — bez wysyłki)"; fi
+fi
+
 echo "→ ${PROTO}://${DEPLOY_HOST}${DEPLOY_DIR} ${DRY:+(dry run)} ${DELETE:+(z usuwaniem)}"
 lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" 2>&1 <<LFTP | maskuj_haslo
 set ftp:ssl-force true
@@ -60,10 +66,12 @@ set sftp:auto-confirm yes
 set net:max-retries 2
 set net:timeout 20
 # 1. assety i obrazy (nazwy z hashem) — najpierw, żeby nowy HTML nie wskazywał na brakujące pliki
-mirror -R --only-newer --parallel=4 $DRY $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' public/ ${DEPLOY_DIR}/
-# 2. HTML, service worker, sitemap, .htaccess
-mirror -R --parallel=4 $DRY $DELETE $EXCLUDES public/ ${DEPLOY_DIR}/
-# 3. usunięcie stron katalogu, których już nie ma
+mirror -R --only-newer --parallel=4 $DRY $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+# 2. HTML, service worker, sitemap (bez .htaccess)
+mirror -R --parallel=4 $DRY $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+# 3. .htaccess na samym końcu: zmienia działanie całej domeny, więc idzie po komplecie plików
+${HTACCESS}
+# 4. usunięcie stron katalogu, których już nie ma
 ${REMOVE}
 bye
 LFTP
