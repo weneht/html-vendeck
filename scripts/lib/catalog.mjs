@@ -81,7 +81,7 @@ export const T = {
     modelDesc: (m) => `VENDECK foam decking for the ${m} — a ready, custom-fit design for your boat, choose the pattern and colour. Ask for a quote.`,
     howEyebrow: 'From idea to deck',
     howTitle: 'Made to fit, <span class="text-navy/60">installed by you.</span>',
-    how: [['You choose', "Colour, pattern and edge style. Add a logo or your boat's name."], ['You send the shape', 'CAD drawings or foil templates, made with our instructions.'], ['You see the design', 'We show you how the deck will look before we cut anything.'], ['You install it', 'Self-adhesive panels, with no caulking and no waiting for glue to dry.']],
+    how: [['You choose', "Colour, pattern and edge style. Add a logo or your boat's name."], ['You send the template', 'CAD drawings or foil templates, made with our instructions.'], ['You see the design', 'We show you how the deck will look before we cut anything.'], ['You install it', 'Self-adhesive panels, with no caulking and no waiting for glue to dry.']],
     modelIntro: (name, n, patterns, colours) => `A VENDECK foam deck for the ${name}: ${n} in the catalogue.${patterns.length ? ` ${patterns.length > 1 ? 'Patterns' : 'Pattern'}: ${patterns.join(', ')}.` : ''}${colours.length ? ` ${colours.length > 1 ? 'Colours' : 'Colour'}: ${colours.join('; ')}.` : ''} Choose a design below and request a quote.`,
     brandIntro: (brand, list) => `VENDECK foam decks for ${brand} boats: ${list}. Choose a model to see the deck designs, patterns and colours.`,
     notListed: "Can't find your boat in the catalogue?",
@@ -480,7 +480,7 @@ export function boatSearch(ctx, a = {}) {
   <form action="${catalogPage.url}" method="get" role="search" class="flex gap-2 rounded-md ${box}" @submit.prevent="run(true)">
     <label for="${id}" class="sr-only">${esc(t.searchLabel)}</label>
     <input id="${id}" type="search" name="q" x-model="q" @input.debounce.300ms="run()" @focus="open = results.length > 0 || message !== ''" placeholder="${esc(t.searchPlaceholder)}" autocomplete="off"
-      class="min-w-0 flex-1 rounded-sm bg-transparent px-4 py-3 text-lg outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
+      class="min-w-0 flex-1 truncate rounded-sm bg-transparent px-4 py-3 text-lg outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
     <button type="submit" class="btn-dark shrink-0 px-5" aria-label="${esc(t.search)}">${icon('arrow-right', 'size-4')}</button>
   </form>
   <div x-show="open" x-cloak x-transition.opacity class="absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">
