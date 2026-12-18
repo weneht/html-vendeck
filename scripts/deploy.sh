@@ -57,22 +57,37 @@ if [ -f public/.htaccess ]; then
   if [ -z "$DRY" ]; then HTACCESS="put public/.htaccess -o ${DEPLOY_DIR}/.htaccess"; else echo "  .htaccess: wysłany jako ostatni (dry run — bez wysyłki)"; fi
 fi
 
-echo "→ ${PROTO}://${DEPLOY_HOST}${DEPLOY_DIR} ${DRY:+(dry run)} ${DELETE:+(z usuwaniem)}"
-lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" 2>&1 <<LFTP | maskuj_haslo
+# Równoległe wysyłki: kei.pl przy 4 połączeniach odrzucał pliki (2026-12-18: 114× „max-retries exceeded”).
+PARALLEL="${DEPLOY_PARALLEL:-2}"
+
+echo "→ ${PROTO}://${DEPLOY_HOST}${DEPLOY_DIR} ${DRY:+(dry run)} ${DELETE:+(z usuwaniem)} (równolegle: ${PARALLEL})"
+# cmd:fail-exit: błąd któregokolwiek kroku przerywa lftp — HTML i .htaccess nie idą,
+# jeśli assety nie doszły w komplecie, więc strona zostaje w całości w poprzedniej wersji.
+# --no-perms: bez osobnego chmod dla każdego pliku (serwer nadaje domyślne uprawnienia).
+if ! lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" 2>&1 <<LFTP | maskuj_haslo
+set cmd:fail-exit yes
 set ftp:ssl-force true
 set ftp:ssl-protect-data true
 set ssl:verify-certificate ${DEPLOY_VERIFY_CERT:-yes}
 set sftp:auto-confirm yes
-set net:max-retries 2
-set net:timeout 20
+set net:max-retries 5
+set net:timeout 60
+set net:reconnect-interval-base 5
+set net:reconnect-interval-multiplier 2
+set net:reconnect-interval-max 60
 # 1. assety i obrazy (nazwy z hashem) — najpierw, żeby nowy HTML nie wskazywał na brakujące pliki
-mirror -R --only-newer --parallel=4 $DRY $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+mirror -R --only-newer --no-perms --parallel=${PARALLEL} $DRY $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
 # 2. HTML, service worker, sitemap (bez .htaccess)
-mirror -R --parallel=4 $DRY $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+mirror -R --no-perms --parallel=${PARALLEL} $DRY $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
 # 3. .htaccess na samym końcu: zmienia działanie całej domeny, więc idzie po komplecie plików
 ${HTACCESS}
 # 4. usunięcie stron katalogu, których już nie ma
 ${REMOVE}
 bye
 LFTP
+then
+  echo "✗ Deploy przerwany: błąd wysyłki. Kolejne kroki (HTML, .htaccess) nie zostały wykonane."
+  echo "  Uruchom ponownie: pliki, które już doszły, nie pójdą drugi raz (--only-newer w kroku 1)."
+  exit 1
+fi
 echo "✓ Gotowe"
