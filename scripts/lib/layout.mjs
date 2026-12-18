@@ -153,17 +153,17 @@ function desktopNav(ctx, id, dark) {
     }
     return `<a href="${pageUrl(ctx, item.key)}" ${cur ? 'aria-current="page" ' : ''}class="transition ${under}">${esc(item.label)}</a>`;
   });
-  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 whitespace-nowrap font-semibold xl:flex">${items.join('')}</nav>`;
+  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="order-last hidden w-full items-center justify-center gap-x-3.5 whitespace-nowrap text-[15px] lg:gap-x-6 font-semibold md:flex xl:order-none xl:w-auto xl:gap-6 xl:text-nav">${items.join('')}</nav>`;
 }
 
 function headerBar(ctx, id, dark) {
   const home = pageUrl(ctx, 'home');
-  return `<div class="relative flex items-center justify-between gap-6 text-nav font-medium">
+  return `<div class="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-nav font-medium">
   ${desktopNav(ctx, id, dark)}
   <a href="${home}" class="xl:order-first" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
   <div class="flex items-center gap-5 whitespace-nowrap">
     ${langSwitch(ctx, 'hidden sm:block', `${id}-lang`, { alignRight: true })}
-    <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
+    <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition md:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
   </div>
 </div>`;
 }
@@ -184,7 +184,7 @@ function mobileMenu(ctx) {
   return `<div id="mobile-menu" x-data='{ open: false, sub: ${JSON.stringify(Object.fromEntries(menu.filter((m) => m.children).map((m) => [m.key, isCurrent(ctx, m)])))} }' @menu-open.window="open = true" @keydown.escape.window="open = false"
   x-show="open" x-cloak x-trap.inert.noscroll="open" role="dialog" aria-modal="true" aria-label="${esc(ctx.t.mainNav)}"
   x-transition:enter="transition duration-500 ease-out-soft" x-transition:enter-start="opacity-0 scale-[.98]" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0"
-  class="fixed inset-2 z-50 flex flex-col overflow-y-auto rounded-xl bg-navy p-6 text-white xl:hidden">
+  class="fixed inset-2 z-50 flex flex-col overflow-y-auto rounded-xl bg-navy p-6 text-white md:hidden">
   <div class="flex items-center justify-between">
     ${logo('h-8 w-auto text-white')}
     <button type="button" @click="open = false" class="grid size-11 place-items-center rounded-full bg-white text-navy" aria-label="${esc(ctx.t.menuClose)}">${icon('x')}</button>
