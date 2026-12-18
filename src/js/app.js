@@ -394,7 +394,7 @@ document.addEventListener('alpine:init', () => {
 
     async initBase() {
       await this.loadConfig();
-      this.form.elements.namedItem('company_name').addEventListener('input', (e) => { this.company = e.target.value; });
+      this.form.elements.namedItem('company_name')?.addEventListener('input', (e) => { this.company = e.target.value; });
     },
 
     async loadConfig() {
@@ -470,6 +470,11 @@ document.addEventListener('alpine:init', () => {
       await this.initBase();
       this.form.elements.namedItem('country').addEventListener('input', (e) => { this.country = e.target.value; });
     },
+  }));
+
+  // Formularz kontaktowy (temat `contact`): imię i nazwisko, e-mail lub telefon, wiadomość; bez firmy i adresu
+  Alpine.data('contactForm', (c) => mix(topicBase(c), {
+    async init() { await this.initBase(); },
   }));
 
   // Zdjęcia: przeciągnij i upuść (komputer), aparat lub galeria (telefon), podgląd, usuwanie.
