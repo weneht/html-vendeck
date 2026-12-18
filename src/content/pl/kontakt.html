@@ -16,13 +16,13 @@ leaflet: true
   </div>
 
   <div class="mt-16 grid gap-4 lg:grid-cols-2 md:mt-20">
-    <a href="mailto:{{ site path="contact.mail" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-white p-8 md:p-12" data-reveal>
+    <a href="mailto:{{ site path="contact.mail" }}" class="group card-hover flex min-h-40 flex-col justify-between gap-6 md:min-h-64 rounded-lg bg-white p-8 md:p-12" data-reveal>
       <span class="flex items-center justify-between"><span class="eyebrow">E-mail</span>{{ icon name="arrow-up-right" class="size-7 text-navy/30 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-navy" }}</span>
       <span class="mt-10 block">
         <span class="block text-[clamp(21px,3vw,44px)] [overflow-wrap:anywhere] font-medium leading-none tracking-tight text-navy">{{ site path="contact.mail" }}</span>
       </span>
     </a>
-    <a href="tel:{{ site path="contact.phoneHref" }}" class="group card-hover flex min-h-64 flex-col justify-between rounded-lg bg-navy p-8 text-white md:p-12" data-reveal style="--d:1">
+    <a href="tel:{{ site path="contact.phoneHref" }}" class="group card-hover flex min-h-40 flex-col justify-between gap-6 md:min-h-64 rounded-lg bg-navy p-8 text-white md:p-12" data-reveal style="--d:1">
       <span class="flex items-center justify-between"><span class="eyebrow-dark">Telefon</span>{{ icon name="phone" class="size-7 text-white/40 transition group-hover:text-brand" }}</span>
       <span class="mt-10 block text-[clamp(30px,3.6vw,52px)] font-light leading-none tracking-tight">{{ site path="contact.phone" }}</span>
     </a>
