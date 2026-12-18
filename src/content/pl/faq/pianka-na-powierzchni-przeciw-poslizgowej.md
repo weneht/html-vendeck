@@ -1,6 +1,7 @@
 ---
 key: faq-antislip
 title: Czy można stosować piankę na powierzchni antypoślizgowej?
+seoTitle: Pianka na powierzchni antypoślizgowej? | VENDECK
 description: Pianka VENDECK może być stosowana na pokładach z powierzchnią antypoślizgową. Kiedy szlifować, a kiedy użyć Primera 3M.
 weight: 1
 ---
