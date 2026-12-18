@@ -41,7 +41,7 @@ lftp_run() {
 set cmd:fail-exit yes
 set xfer:make-backup no
 set ftp:ssl-force true
-set ftp:ssl-protect-data true
+set ftp:ssl-protect-data ${DEPLOY_PROTECT_DATA:-false}
 set ssl:verify-certificate ${DEPLOY_VERIFY_CERT:-yes}
 set sftp:auto-confirm yes
 set net:max-retries 5

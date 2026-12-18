@@ -40,7 +40,7 @@ npm run deploy
 
 Jak działa `deploy` (od 2026-12-18):
 
-1. **Protokół:** `DEPLOY_PROTOCOL=sftp` (zalecany — jedno połączenie SSH). FTP otwiera osobne szyfrowane połączenie dla każdego pliku: wolno, a przy 4 równoległych wysyłkach kei.pl odrzucał pliki (`DEPLOY_PARALLEL`, domyślnie 2).
+1. **Protokół:** `DEPLOY_PROTOCOL=sftp` (zalecany — jedno połączenie SSH). FTP otwiera osobne szyfrowane połączenie dla każdego pliku: wolno, a przy 4 równoległych wysyłkach kei.pl odrzucał pliki (`DEPLOY_PARALLEL`, domyślnie 2). Kanał danych FTP idzie bez szyfrowania (`DEPLOY_PROTECT_DATA=false`): przy szyfrowanym kei.pl zrywa wysyłki większych plików błędem `426 Failure reading network stream` (test 2026-12-18). Login, hasło i polecenia są szyfrowane zawsze; nie wdrażaj z publicznego Wi-Fi.
 2. **Hasło** idzie do lftp w strumieniu poleceń (`user`), nie w argumentach — nie widać go w `ps`.
 3. **Kolejność:** assety i obrazy → strony HTML → `.htaccess` na końcu. Błąd wysyłki przerywa deploy przed `.htaccess`.
 4. **Kontrola i cofnięcie:** przed wysłaniem `.htaccess` skrypt pobiera z serwera obecny (`.cache/deploy/htaccess-poprzedni`). Po wysłaniu sprawdza adresy z `DEPLOY_CHECK_PATHS`; błąd 5xx → automatycznie wgrywa poprzedni `.htaccess`.
