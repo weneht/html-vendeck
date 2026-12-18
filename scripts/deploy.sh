@@ -61,6 +61,19 @@ kontrola() {
   return $zle
 }
 
+# Pełny mirror w dwóch krokach (2026-12-18):
+# 1. assety i obrazy — porównanie po rozmiarze (--ignore-time): nazwy zawierają skrót treści, a build
+#    za każdym razem nadaje plikom nową datę, więc porównanie po dacie wysyłało wszystko od nowa;
+# 2. strony i pliki bez skrótu w nazwie (HTML, sw.js, xml, txt, webmanifest) — zawsze w całości.
+#    Z DEPLOY_DELETE=1 krok 2 obejmuje cały public/ (z usuwaniem).
+BEZ_SKROTU="--exclude '\.html$' --exclude '^sw\.js$' --exclude '\.(xml|txt|webmanifest)$'"
+TYLKO_STRONY="--include '\.html$' --include '^sw\.js$' --include '\.(xml|txt|webmanifest)$'"
+krok1() { echo "mirror -R --ignore-time --no-perms --parallel=${PARALLEL} ${1:-} $EXCLUDES $BEZ_SKROTU --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/"; }
+krok2() {
+  if [ -n "$DELETE" ]; then echo "mirror -R --no-perms --parallel=${PARALLEL} ${1:-} $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/"
+  else echo "mirror -R --no-perms --parallel=${PARALLEL} ${1:-} $TYLKO_STRONY --exclude '^\.htaccess$' $EXCLUDES public/ ${DEPLOY_DIR}/"; fi
+}
+
 # Plan: pełny mirror albo tylko zmienione pliki.
 TRYB=$(node scripts/deploy-plan.mjs)
 if [ "${DEPLOY_FULL:-0}" = "1" ] || [ -n "$DELETE" ]; then TRYB="PELNY"; fi
@@ -75,10 +88,7 @@ fi
 
 if [ -n "$DRY" ]; then
   if [ "$RODZAJ" = "PELNY" ]; then
-    lftp_run <<LFTP
-mirror -R --only-newer --no-perms --parallel=${PARALLEL} --dry-run $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
-mirror -R --no-perms --parallel=${PARALLEL} --dry-run $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
-LFTP
+    printf '%s\n%s\n' "$(krok1 --dry-run)" "$(krok2 --dry-run)" | lftp_run
   else
     sed 's/^/  wyślij: /' "$STAN_DIR/zmienione-assety.txt" "$STAN_DIR/zmienione-strony.txt"
   fi
@@ -97,15 +107,15 @@ LFTP
 
 # 1–2. Assety, potem strony. Błąd któregokolwiek kroku przerywa deploy przed .htaccess.
 if [ "$RODZAJ" = "PELNY" ]; then
-  POLECENIA="mirror -R --only-newer --no-perms --parallel=${PARALLEL} $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
-mirror -R --no-perms --parallel=${PARALLEL} $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/"
+  POLECENIA="$(krok1)
+$(krok2)"
 else
   POLECENIA="$(wyslij_liste "$STAN_DIR/zmienione-assety.txt")
 $(wyslij_liste "$STAN_DIR/zmienione-strony.txt")"
 fi
 if ! printf '%s\n%s\n' "$POLECENIA" "$REMOVE" | lftp_run; then
   echo "✗ Deploy przerwany: błąd wysyłki. .htaccess nie został zmieniony."
-  echo "  Uruchom ponownie — w trybie pełnym pliki, które już doszły, nie pójdą drugi raz."
+  echo "  Uruchom ponownie — assety, które już doszły (ten sam rozmiar), nie pójdą drugi raz."
   exit 1
 fi
 
