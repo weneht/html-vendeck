@@ -8,18 +8,17 @@ import { T as LEAD, field, label, err, aria, input, step } from './leadform.mjs'
 const S = {
   pl: {
     itemTitle: 'O Waszej stoczni',
-    itemHelp: 'Napisz, jakie łodzie budujecie i ile ich powstaje w roku.',
+    itemHelp: 'Napiszcie, jakie łodzie budujecie i ile ich powstaje w roku.',
     company: 'Stocznia (nazwa firmy)',
     boatModels: 'Modele łodzi i ilości w roku',
     boatModelsHelp: 'Np. model A — 20 szt., model B — 8 szt.',
     contactTitle: 'Kto się z Wami skontaktuje?',
     send: 'Wyślij zapytanie',
-    sendHelp: 'Rysunki pokładów możesz przesłać w odpowiedzi na nasz mail z potwierdzeniem.',
     consent: 'Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zapytania.',
-    summary: 'Twoje zapytanie',
+    summary: 'Wasze zapytanie',
     summaryCompany: 'Stocznia',
     summaryCountry: 'Kraj',
-    failed: 'Nie udało się wysłać zapytania. Spróbuj za chwilę ponownie albo zadzwoń do nas: {phone}.',
+    failed: 'Nie udało się wysłać zapytania. Spróbujcie za chwilę ponownie albo zadzwońcie do nas: {phone}.',
     sent: 'Zapytanie wysłane',
     thanks: 'Dziękujemy — odezwiemy się w sprawie współpracy',
     thanksText: 'Zapytanie dotarło do nas. Sprawdzimy dane i odezwiemy się w sprawie współpracy.',
@@ -32,7 +31,6 @@ const S = {
     boatModelsHelp: 'E.g. model A — 20 pcs, model B — 8 pcs.',
     contactTitle: 'Who should we contact?',
     send: 'Send the enquiry',
-    sendHelp: 'You can send the deck drawings in reply to our confirmation email.',
     consent: 'I agree to the processing of my data for the purpose of handling this enquiry.',
     summary: 'Your enquiry',
     summaryCompany: 'Shipyard',
@@ -50,7 +48,6 @@ const S = {
     boatModelsHelp: 'Z. B. Modell A — 20 Stk., Modell B — 8 Stk.',
     contactTitle: 'Wer ist Ihr Ansprechpartner?',
     send: 'Anfrage senden',
-    sendHelp: 'Die Deckzeichnungen können Sie als Antwort auf unsere Bestätigungs-E-Mail senden.',
     consent: 'Ich stimme der Verarbeitung meiner Daten zur Bearbeitung dieser Anfrage zu.',
     summary: 'Ihre Anfrage',
     summaryCompany: 'Werft',
@@ -68,7 +65,6 @@ const S = {
     boatModelsHelp: 'Např. model A — 20 ks, model B — 8 ks.',
     contactTitle: 'Kdo vás bude kontaktovat?',
     send: 'Odeslat poptávku',
-    sendHelp: 'Výkresy palub nám můžete poslat v odpovědi na naši potvrzovací zprávu.',
     consent: 'Souhlasím se zpracováním svých údajů za účelem vyřízení této poptávky.',
     summary: 'Vaše poptávka',
     summaryCompany: 'Loděnice',
@@ -104,7 +100,6 @@ export function shipyardForm(ctx) {
   </div>`;
 
   const send = `<div class="space-y-5">
-    <p class="text-base text-muted">${esc(t.sendHelp)}</p>
     <div><label for="yf-notes" class="${label}">${esc(t.notes)}</label><textarea id="yf-notes" name="notes" rows="4" class="${field}" ${aria('notes')}></textarea>${err('notes')}</div>
     <label class="flex cursor-pointer items-start gap-3 text-base"><input type="checkbox" name="consent_rodo" value="on" x-model="consent" class="mt-1 size-5 shrink-0 accent-navy" ${aria('consent_rodo')}><span>${esc(t.consent)} <span class="text-muted" aria-hidden="true">*</span></span></label>${err('consent_rodo')}
     ${privacy ? `<p class="text-base text-muted">${t.privacy(privacy.url)}</p>` : ''}

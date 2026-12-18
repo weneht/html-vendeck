@@ -38,7 +38,7 @@ const S = {
   },
   cs: {
     message: 'Zpráva',
-    messageHelp: 'Napište, s čím vám můžeme pomoci. Nabídku na palubu nejsnáze zadáte přes formulář poptávky.',
+    messageHelp: 'Napište, s čím vám můžeme pomoci. Nabídku na palubu nejsnáze získáte přes formulář poptávky.',
     send: 'Odeslat zprávu',
     consent: 'Souhlasím se zpracováním svých údajů za účelem odpovědi na tuto zprávu.',
     failed: 'Zprávu se nepodařilo odeslat. Zkuste to prosím za chvíli znovu, nebo nám zavolejte: {phone}.',

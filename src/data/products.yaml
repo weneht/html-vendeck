@@ -37,7 +37,7 @@ items:
     field: &size
       label: { pl: "Wymiar maty: długość × szerokość (mm)" }
       placeholder: { pl: "np. 600 × 400" }
-      help: { pl: "Prostokąt na wymiar. Rysunek możesz odesłać w odpowiedzi na mail z potwierdzeniem." }
+      help: { pl: "Prostokąt na wymiar." }
 
   - slug: rod-pad
     langs: [pl]
@@ -55,4 +55,4 @@ items:
     langs: [pl]
     name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej" }
     variant: *colors
-    note: { pl: "Mata wycięta według rysunku. Rysunek odeślesz w odpowiedzi na mail z potwierdzeniem." }
+    note: { pl: "Mata wycięta według rysunku." }

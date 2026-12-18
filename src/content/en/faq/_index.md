@@ -14,7 +14,7 @@ faqSchema: true
     <div class="lg:sticky lg:top-28" data-reveal>
       <p class="eyebrow">FAQ</p>
       <p class="subhead mt-5">Can't find<br><span class="text-muted">your answer?</span></p>
-      <p class="mt-6 text-lg leading-relaxed text-navy/70">Email or call us — we reply on working days.</p>
+      <p class="mt-6 text-lg leading-relaxed text-navy/70">Email or call us.</p>
       <div class="mt-8 flex flex-col items-start gap-4">
         <a href="{{ url key="contact" }}" class="btn-dark">Ask a question {{ icon name="arrow-right" class="size-4" }}</a>
         <a href="tel:{{ site path="contact.phoneHref" }}" class="text-xl font-medium tracking-tight text-navy underline decoration-brand decoration-2 underline-offset-8 hover:decoration-navy">{{ site path="contact.phone" }}</a>

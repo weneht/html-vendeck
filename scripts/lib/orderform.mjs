@@ -24,6 +24,7 @@ const O = {
     consent: 'Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zamówienia.',
     summary: 'Twoje zamówienie',
     summaryProduct: 'Produkt',
+    summaryVariant: 'Kolor i wymiar',
     summaryQuantity: 'Ilość',
     failed: 'Nie udało się wysłać zamówienia. Spróbuj za chwilę ponownie albo zadzwoń do nas: {phone}.',
     sent: 'Zamówienie wysłane',
@@ -32,7 +33,7 @@ const O = {
     back: 'Wróć do produktów',
     variantRequired: 'Wybierz kolor.',
     sizeRequired: 'Podaj wymiar.',
-    shipPl: 'Wysyłamy na terenie Polski.',
+    shipPl: '',
   },
   en: {
     productTitle: 'What would you like to order?',
@@ -51,6 +52,7 @@ const O = {
     consent: 'I agree to the processing of my data for the purpose of handling this order.',
     summary: 'Your order',
     summaryProduct: 'Product',
+    summaryVariant: 'Colour and size',
     summaryQuantity: 'Quantity',
     failed: 'We could not send your order. Please try again in a moment or call us: {phone}.',
     sent: 'Order sent',
@@ -78,6 +80,7 @@ const O = {
     consent: 'Ich stimme der Verarbeitung meiner Daten zur Bearbeitung dieser Bestellung zu.',
     summary: 'Ihre Bestellung',
     summaryProduct: 'Produkt',
+    summaryVariant: 'Farbe und Größe',
     summaryQuantity: 'Menge',
     failed: 'Die Bestellung konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal oder rufen Sie uns an: {phone}.',
     sent: 'Bestellung gesendet',
@@ -105,6 +108,7 @@ const O = {
     consent: 'Souhlasím se zpracováním svých údajů za účelem vyřízení této objednávky.',
     summary: 'Vaše objednávka',
     summaryProduct: 'Produkt',
+    summaryVariant: 'Barva a rozměr',
     summaryQuantity: 'Množství',
     failed: 'Objednávku se nepodařilo odeslat. Zkuste to prosím za chvíli znovu, nebo nám zavolejte: {phone}.',
     sent: 'Objednávka odeslána',
@@ -254,7 +258,7 @@ export function orderForm(ctx) {
         <p class="eyebrow-dark">${esc(t.summary)}</p>
         <dl class="mt-5 space-y-4 text-base">
           <div><dt class="text-white/60">${esc(t.summaryProduct)}</dt><dd class="mt-0.5 text-lg" x-text="productLabel || '—'">—</dd></div>
-          <div x-show="variantSummary" x-cloak><dt class="text-white/60">${esc(t.variant ?? 'Wariant')}</dt><dd class="mt-0.5 text-lg" x-text="variantSummary"></dd></div>
+          <div x-show="variantSummary" x-cloak><dt class="text-white/60">${esc(t.summaryVariant)}</dt><dd class="mt-0.5 text-lg" x-text="variantSummary"></dd></div>
           <div><dt class="text-white/60">${esc(t.summaryQuantity)}</dt><dd class="mt-0.5 text-lg" x-text="quantity || '—'">—</dd></div>
         </dl>
       </div>

@@ -7,11 +7,11 @@ import { T as LEAD, field, label, err, aria, input, step } from './leadform.mjs'
 
 const S = {
   pl: {
-    itemTitle: 'Czego potrzebujesz?',
-    itemHelp: 'Wybierz kolor i podaj liczbę arkuszy. Arkusz ma 6 mm grubości i format 2050 × 1030 mm.',
+    itemTitle: 'Czego potrzebujecie?',
+    itemHelp: 'Wybierzcie kolor i podajcie liczbę arkuszy. Arkusz ma 6 mm grubości i format 2050 × 1030 mm.',
     color: 'Kolor arkusza',
     choose: '— wybierz kolor —',
-    adviseColor: 'Doradźcie mi',
+    adviseColor: 'Doradźcie nam',
     quantity: 'Liczba arkuszy',
     contactTitle: 'Firma i kontakt',
     company: 'Firma',
@@ -20,11 +20,11 @@ const S = {
     notes: 'Uwagi',
     send: 'Wyślij zapytanie',
     consent: 'Wyrażam zgodę na przetwarzanie moich danych w celu obsługi zapytania.',
-    summary: 'Twoje zapytanie',
+    summary: 'Wasze zapytanie',
     summaryColor: 'Kolor',
     summaryQuantity: 'Liczba arkuszy',
     summaryCompany: 'Firma',
-    failed: 'Nie udało się wysłać zapytania. Spróbuj za chwilę ponownie albo zadzwoń do nas: {phone}.',
+    failed: 'Nie udało się wysłać zapytania. Spróbujcie za chwilę ponownie albo zadzwońcie do nas: {phone}.',
     sent: 'Zapytanie wysłane',
     thanks: 'Dziękujemy — odezwiemy się w sprawie arkuszy',
     thanksText: 'Zapytanie dotarło do nas. Sprawdzimy dane i odezwiemy się w sprawie oferty.',
