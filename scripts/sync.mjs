@@ -66,6 +66,7 @@ const changed = hash !== state?.hash;
 
 if (!changed && !FORCE) {
   console.log(`Sync: bez zmian w katalogu (ostatnie wdrożenie: ${state.deployedAt}).`);
+  console.log('Zmiany w kodzie lub treściach strony (menu, teksty, CSS) wysyła npm run deploy — sync reaguje tylko na katalog.');
   process.exit(0);
 }
 console.log(`Sync: ${changed ? 'katalog się zmienił' : 'wymuszone (--force)'}${state ? '' : ' (brak poprzedniego stanu)'}.`);

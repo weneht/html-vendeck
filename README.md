@@ -13,7 +13,9 @@ Własny build w Node (`scripts/`) składa strony z treści, generuje obrazy, SEO
 | `npm run catalog` | tylko pobranie katalogu łodzi z API (patrz „Katalog łodzi”) |
 | `npm run preview` | sam serwer podglądu `public/` |
 | `npm run images` | tylko przetworzenie grafik |
-| `npm run deploy` | build (z wymaganym katalogiem: `CATALOG_REQUIRED=1`) + wysyłka na serwer (`.env`, patrz niżej) |
+| `npm run deploy` | build (z wymaganym katalogiem: `CATALOG_REQUIRED=1`) + wysyłka **zmienionych plików** na serwer (`.env`, patrz niżej); po zmianie kodu lub treści strony — `npm run sync` tego nie wyśle |
+| `DEPLOY_FULL=1 npm run deploy` | pełny mirror zamiast samych zmian |
+| `npm run stare-pliki` | lista plików na serwerze, których nie ma w buildzie; `-- --usun <lista>` usuwa tylko je |
 | `DRY_RUN=1 npm run deploy` | pokazuje, co zostałoby wysłane |
 
 ## Struktura
