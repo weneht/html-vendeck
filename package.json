@@ -13,6 +13,7 @@
     "preview": "node scripts/serve.mjs",
     "sync": "node scripts/sync.mjs",
     "deploy": "CATALOG_REQUIRED=1 npm run build && bash scripts/deploy.sh",
+    "stare-pliki": "bash scripts/stare-pliki.sh",
     "theme": "node scripts/theme.mjs"
   },
   "devDependencies": {

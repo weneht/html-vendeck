@@ -31,12 +31,31 @@ Sprawdź katalog, wyszukiwarkę (działa na indeksie z buildu) i formularz wycen
 
 ## Wdrożenie
 
-1. Usuń starą stronę z katalogu domeny na kei.pl. Zostaw `stats/`, `logs/` i katalogi subdomen.
-2. Wykonaj:
-   ```bash
-   DRY_RUN=1 npm run deploy   # przejrzyj listę plików
-   npm run deploy
-   ```
+Starej strony nie usuwaj przed deployem — strona byłaby pusta do końca wysyłki. Stare pliki czyścisz po udanym deployu (niżej).
+
+```bash
+DRY_RUN=1 npm run deploy   # przejrzyj listę plików
+npm run deploy
+```
+
+Jak działa `deploy` (od 2026-12-18):
+
+1. **Protokół:** `DEPLOY_PROTOCOL=sftp` (zalecany — jedno połączenie SSH). FTP otwiera osobne szyfrowane połączenie dla każdego pliku: wolno, a przy 4 równoległych wysyłkach kei.pl odrzucał pliki (`DEPLOY_PARALLEL`, domyślnie 2).
+2. **Hasło** idzie do lftp w strumieniu poleceń (`user`), nie w argumentach — nie widać go w `ps`.
+3. **Kolejność:** assety i obrazy → strony HTML → `.htaccess` na końcu. Błąd wysyłki przerywa deploy przed `.htaccess`.
+4. **Kontrola i cofnięcie:** przed wysłaniem `.htaccess` skrypt pobiera z serwera obecny (`.cache/deploy/htaccess-poprzedni`). Po wysłaniu sprawdza adresy z `DEPLOY_CHECK_PATHS`; błąd 5xx → automatycznie wgrywa poprzedni `.htaccess`.
+5. **Tylko zmiany:** po udanym deployu stan (skróty plików) trafia do `.cache/deploy/wdrozone.json`; kolejne deploye wysyłają tylko pliki o zmienionej treści. Pełna wysyłka: `DEPLOY_FULL=1 npm run deploy` (także gdy na serwerze coś zmieniono ręcznie albo usunięto `.cache/`).
+6. **`.htaccess` na kei.pl:** bez bloków `<If>` — dają błąd 500 na całej domenie (sprawdzone 2026-12-18). Zamiast nich `SetEnvIf` + `Header … env=`.
+
+### Czyszczenie starych plików (po udanym deployu)
+
+```bash
+npm run stare-pliki                                          # lista plików na serwerze, których nie ma w public/
+# przejrzyj .cache/deploy/stare-pliki.txt (możesz usunąć z niej linie)
+npm run stare-pliki -- --usun .cache/deploy/stare-pliki.txt  # usuwa tylko pliki z listy, potem puste katalogi
+```
+
+Zawsze pomijane: plik weryfikacji Search Console (`google*.html`), `.htaccess`, `stats/`, `logs/` i wzorce z `DEPLOY_EXCLUDE`.
 
 ## Po
 

@@ -2,20 +2,17 @@
 # Wysyłka public/ na serwer (kei.pl) przez lftp. Konfiguracja w .env (patrz .env.example).
 # Użycie: npm run deploy            — build + wysyłka
 #         DRY_RUN=1 npm run deploy  — tylko pokaż, co by się zmieniło
+#         DEPLOY_FULL=1 npm run deploy — wyślij wszystko (np. po zmianach na serwerze poza deployem)
 # Zwykle wywoływany przez `npm run sync` (build tylko po zmianie katalogu + usuwanie starych stron katalogu).
+#
+# Kolejność (2026-12-18, po dwóch przerwanych próbach):
+#   1. assety i obrazy, 2. strony HTML, 3. .htaccess na końcu (kopia poprzedniego z serwera),
+#   4. kontrola adresów; błąd 5xx po .htaccess → automatyczny powrót do poprzedniego .htaccess.
+# Wysyłane są tylko pliki zmienione od ostatniego udanego deployu (scripts/deploy-plan.mjs);
+# bez zapisanego stanu albo z DEPLOY_FULL=1 / DEPLOY_DELETE=1 — pełny mirror.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-
-[ -f .env ] || { echo "Brak pliku .env — skopiuj .env.example i uzupełnij."; exit 1; }
-set -a; source .env; set +a
-
-command -v lftp >/dev/null || { echo "Brak lftp. Zainstaluj: brew install lftp"; exit 1; }
-: "${DEPLOY_HOST:?Brak DEPLOY_HOST w .env}"
-: "${DEPLOY_USER:?Brak DEPLOY_USER w .env}"
-: "${DEPLOY_PASS:?Brak DEPLOY_PASS w .env}"
-: "${DEPLOY_DIR:?Brak DEPLOY_DIR w .env}"
-PROTO="${DEPLOY_PROTOCOL:-ftp}"      # ftp (z TLS) albo sftp
-PORT="${DEPLOY_PORT:-}"
+source scripts/lib/lftp.sh
 
 # Usuwanie plików, których nie ma lokalnie — tylko gdy DEPLOY_DELETE=1.
 # Uwaga: na hostingu współdzielonym w katalogu domeny mogą leżeć inne rzeczy (np. subdomeny) — dodaj je do DEPLOY_EXCLUDE.
@@ -23,6 +20,10 @@ DELETE=""; [ "${DEPLOY_DELETE:-0}" = "1" ] && DELETE="--delete"
 DRY=""; [ "${DRY_RUN:-0}" = "1" ] && DRY="--dry-run"
 EXCLUDES="--exclude-glob .DS_Store"
 for e in ${DEPLOY_EXCLUDE:-}; do EXCLUDES="$EXCLUDES --exclude-glob $e"; done
+CHECK_URL="${DEPLOY_CHECK_URL:-https://vendeck.com}"
+CHECK_PATHS="${DEPLOY_CHECK_PATHS:-/ /kontakt/ /en/ /de/ /cs/}"
+STAN_DIR=.cache/deploy
+mkdir -p "$STAN_DIR"
 
 # Strony katalogu usunięte z fabostore (lista z `npm run sync`): kasowane z serwera po wysyłce nowych plików.
 # Dozwolone tylko ścieżki /a/b/ (minimum dwa człony, bez „..”) — nigdy katalog główny ani sam język.
@@ -33,61 +34,103 @@ if [ -n "${DEPLOY_REMOVE_LIST:-}" ] && [ -s "$DEPLOY_REMOVE_LIST" ]; then
     echo "  usuń: ${DEPLOY_DIR}${p}"
     [ -z "$DRY" ] && REMOVE="${REMOVE}rm -rf ${DEPLOY_DIR}${p}"$'\n'
   done < "$DEPLOY_REMOVE_LIST"
+  # brak strony na serwerze to nie błąd deployu
+  [ -n "$REMOVE" ] && REMOVE="set cmd:fail-exit no"$'\n'"${REMOVE}"
 fi
 
-# lftp drukuje w wyniku (zwłaszcza przy dry-run) pełne adresy z loginem i hasłem —
-# maskujemy je, żeby hasło nie trafiało na ekran ani do logów.
-maskuj_haslo() {
-  python3 -c '
-import os, sys, re
-from urllib.parse import quote
-haslo = os.environ.get("DEPLOY_PASS", "")
-warianty = {haslo, quote(haslo, safe=""), quote(haslo)} - {""}
-for linia in sys.stdin:
-    linia = re.sub(r"((?:s?ftp)://[^:/@\s]+):[^@\s]*@", r"\1:***@", linia)  # hasło w adresie URL
-    for w in sorted(warianty, key=len, reverse=True):
-        linia = linia.replace(w, "***")
-    sys.stdout.write(linia)
-'
+# Polecenia lftp wysyłające pliki z listy (ścieżki względem public/), z tworzeniem katalogów.
+wyslij_liste() {
+  local lista=$1
+  [ -s "$lista" ] || return 0
+  echo "lcd public"
+  while IFS= read -r f; do echo "mput -d -O $(q "${DEPLOY_DIR}") $(q "$f")"; done < "$lista"
+  echo "lcd .."
 }
 
-# .htaccess wysyłany osobno, jako ostatni (2026-12-18: wgrany w kroku 1 dał 500 na całej domenie przed wgraniem HTML)
-HTACCESS=""
-if [ -f public/.htaccess ]; then
-  if [ -z "$DRY" ]; then HTACCESS="put public/.htaccess -o ${DEPLOY_DIR}/.htaccess"; else echo "  .htaccess: wysłany jako ostatni (dry run — bez wysyłki)"; fi
-fi
+# Kontrola adresów: 0 = wszystkie bez błędu 5xx i odpowiadają.
+kontrola() {
+  local zle=0 p kod
+  for p in $CHECK_PATHS; do
+    kod=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "${CHECK_URL}${p}" || true)
+    if [ "$kod" = "000" ] || [ "${kod:0:1}" = "5" ]; then
+      sleep 3; kod=$(curl -s -o /dev/null -w '%{http_code}' -m 20 "${CHECK_URL}${p}" || true)
+    fi
+    echo "  ${CHECK_URL}${p} → ${kod}"
+    { [ "$kod" = "000" ] || [ "${kod:0:1}" = "5" ]; } && zle=1
+  done
+  return $zle
+}
 
-# Równoległe wysyłki: kei.pl przy 4 połączeniach odrzucał pliki (2026-12-18: 114× „max-retries exceeded”).
-PARALLEL="${DEPLOY_PARALLEL:-2}"
+# Plan: pełny mirror albo tylko zmienione pliki.
+TRYB=$(node scripts/deploy-plan.mjs)
+if [ "${DEPLOY_FULL:-0}" = "1" ] || [ -n "$DELETE" ]; then TRYB="PELNY"; fi
+read -r RODZAJ N_ASSETY N_STRONY ZMIANA_HTACCESS <<<"$TRYB"
 
 echo "→ ${PROTO}://${DEPLOY_HOST}${DEPLOY_DIR} ${DRY:+(dry run)} ${DELETE:+(z usuwaniem)} (równolegle: ${PARALLEL})"
-# cmd:fail-exit: błąd któregokolwiek kroku przerywa lftp — HTML i .htaccess nie idą,
-# jeśli assety nie doszły w komplecie, więc strona zostaje w całości w poprzedniej wersji.
-# --no-perms: bez osobnego chmod dla każdego pliku (serwer nadaje domyślne uprawnienia).
-if ! lftp -u "$DEPLOY_USER","$DEPLOY_PASS" ${PORT:+-p "$PORT"} "${PROTO}://${DEPLOY_HOST}" 2>&1 <<LFTP | maskuj_haslo
-set cmd:fail-exit yes
-set ftp:ssl-force true
-set ftp:ssl-protect-data true
-set ssl:verify-certificate ${DEPLOY_VERIFY_CERT:-yes}
-set sftp:auto-confirm yes
-set net:max-retries 5
-set net:timeout 60
-set net:reconnect-interval-base 5
-set net:reconnect-interval-multiplier 2
-set net:reconnect-interval-max 60
-# 1. assety i obrazy (nazwy z hashem) — najpierw, żeby nowy HTML nie wskazywał na brakujące pliki
-mirror -R --only-newer --no-perms --parallel=${PARALLEL} $DRY $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
-# 2. HTML, service worker, sitemap (bez .htaccess)
-mirror -R --no-perms --parallel=${PARALLEL} $DRY $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
-# 3. .htaccess na samym końcu: zmienia działanie całej domeny, więc idzie po komplecie plików
-${HTACCESS}
-# 4. usunięcie stron katalogu, których już nie ma
-${REMOVE}
-bye
+if [ "$RODZAJ" = "PELNY" ]; then
+  echo "  tryb: pełny mirror"
+else
+  echo "  tryb: tylko zmiany — assety: ${N_ASSETY}, strony: ${N_STRONY}, .htaccess: $([ "$ZMIANA_HTACCESS" = 1 ] && echo zmieniony || echo bez zmian)"
+fi
+
+if [ -n "$DRY" ]; then
+  if [ "$RODZAJ" = "PELNY" ]; then
+    lftp_run <<LFTP
+mirror -R --only-newer --no-perms --parallel=${PARALLEL} --dry-run $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+mirror -R --no-perms --parallel=${PARALLEL} --dry-run $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
 LFTP
-then
-  echo "✗ Deploy przerwany: błąd wysyłki. Kolejne kroki (HTML, .htaccess) nie zostały wykonane."
-  echo "  Uruchom ponownie: pliki, które już doszły, nie pójdą drugi raz (--only-newer w kroku 1)."
+  else
+    sed 's/^/  wyślij: /' "$STAN_DIR/zmienione-assety.txt" "$STAN_DIR/zmienione-strony.txt"
+  fi
+  echo "  .htaccess: wysyłany jako ostatni, z kopią poprzedniego i kontrolą adresów (dry run — bez wysyłki)"
+  echo "✓ Dry run gotowy (nic nie wysłano)"
+  exit 0
+fi
+
+# 0. Kopia obecnego .htaccess z serwera (do automatycznego cofnięcia). Brak pliku na serwerze to nie błąd.
+rm -f "$STAN_DIR/htaccess-poprzedni"
+lftp_run <<LFTP >/dev/null || true
+set cmd:fail-exit no
+get ${DEPLOY_DIR}/.htaccess -o $STAN_DIR/htaccess-poprzedni
+LFTP
+[ -s "$STAN_DIR/htaccess-poprzedni" ] && echo "  kopia obecnego .htaccess: $STAN_DIR/htaccess-poprzedni" || echo "  na serwerze nie ma .htaccess (cofnięcie = usunięcie nowego)"
+
+# 1–2. Assety, potem strony. Błąd któregokolwiek kroku przerywa deploy przed .htaccess.
+if [ "$RODZAJ" = "PELNY" ]; then
+  POLECENIA="mirror -R --only-newer --no-perms --parallel=${PARALLEL} $EXCLUDES --exclude '\.html$' --exclude '^sw\.js$' --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/
+mirror -R --no-perms --parallel=${PARALLEL} $DELETE $EXCLUDES --exclude '^\.htaccess$' public/ ${DEPLOY_DIR}/"
+else
+  POLECENIA="$(wyslij_liste "$STAN_DIR/zmienione-assety.txt")
+$(wyslij_liste "$STAN_DIR/zmienione-strony.txt")"
+fi
+if ! printf '%s\n%s\n' "$POLECENIA" "$REMOVE" | lftp_run; then
+  echo "✗ Deploy przerwany: błąd wysyłki. .htaccess nie został zmieniony."
+  echo "  Uruchom ponownie — w trybie pełnym pliki, które już doszły, nie pójdą drugi raz."
   exit 1
 fi
+
+echo "Kontrola po wysyłce stron:"
+if ! kontrola; then
+  echo "✗ Błąd 5xx po wysłaniu stron (przed zmianą .htaccess). .htaccess nie został wysłany — sprawdź serwer."
+  exit 1
+fi
+
+# 3. .htaccess na końcu — zmienia działanie całej domeny.
+if [ -f public/.htaccess ]; then
+  printf 'put public/.htaccess -o %s\n' "$(q "${DEPLOY_DIR}/.htaccess")" | lftp_run
+  echo "Kontrola po wysłaniu .htaccess:"
+  if ! kontrola; then
+    echo "✗ Błąd 5xx po nowym .htaccess — przywracam poprzedni."
+    if [ -s "$STAN_DIR/htaccess-poprzedni" ]; then
+      printf 'put %s -o %s\n' "$STAN_DIR/htaccess-poprzedni" "$(q "${DEPLOY_DIR}/.htaccess")" | lftp_run
+    else
+      printf 'rm %s\n' "$(q "${DEPLOY_DIR}/.htaccess")" | lftp_run
+    fi
+    echo "Kontrola po przywróceniu:"
+    kontrola || echo "✗ Nadal błąd — interwencja ręczna."
+    exit 1
+  fi
+fi
+
+node scripts/deploy-plan.mjs --zatwierdz
 echo "✓ Gotowe"
