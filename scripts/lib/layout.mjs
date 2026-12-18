@@ -153,18 +153,16 @@ function desktopNav(ctx, id, dark) {
     }
     return `<a href="${pageUrl(ctx, item.key)}" ${cur ? 'aria-current="page" ' : ''}class="transition ${under}">${esc(item.label)}</a>`;
   });
-  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 whitespace-nowrap font-semibold xl:flex 2xl:gap-8">${items.join('')}</nav>`;
+  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="hidden items-center gap-6 whitespace-nowrap font-semibold xl:flex">${items.join('')}</nav>`;
 }
 
 function headerBar(ctx, id, dark) {
   const home = pageUrl(ctx, 'home');
   return `<div class="relative flex items-center justify-between gap-6 text-nav font-medium">
   ${desktopNav(ctx, id, dark)}
-  <a href="${home}" class="xl:order-first min-[2000px]:absolute min-[2000px]:left-1/2 min-[2000px]:order-none min-[2000px]:-translate-x-1/2" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
+  <a href="${home}" class="xl:order-first" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
   <div class="flex items-center gap-5 whitespace-nowrap">
     ${langSwitch(ctx, 'hidden sm:block', `${id}-lang`, { alignRight: true })}
-    ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="hidden transition hover:opacity-70 min-[1800px]:inline">${esc(l.label)}</a>`).join('')}
-    <a href="${pageUrl(ctx, 'contact')}" class="hidden underline decoration-1 underline-offset-4 transition hover:decoration-2 2xl:inline">${esc(ctx.t.quote.toUpperCase())}</a>
     <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition xl:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
   </div>
 </div>`;
