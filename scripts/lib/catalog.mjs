@@ -38,8 +38,6 @@ export const T = {
     howEyebrow: 'Od pomysłu do pokładu',
     howTitle: 'Prowadzimy Twój pokład <span class="text-navy/60">od początku do końca.</span>',
     how: [['Wybierasz', 'Kolor, wzór i styl krawędzi. Możesz dodać logo albo nazwę łodzi.'], ['Mierzymy', 'Skanujemy łódź u nas albo u Ciebie. Albo przysyłasz rysunki lub szablony.'], ['Widzisz projekt', 'Pokazujemy, jak będzie wyglądał pokład, zanim cokolwiek wytniemy.'], ['Montaż', 'Montujesz sam: bez fugowania i bez czekania, aż klej wyschnie.']],
-    modelIntro: (name, n, patterns, colours, scan) => `Pokład z pianki VENDECK do łodzi ${name}: ${n} w katalogu.${patterns.length ? ` ${patterns.length > 1 ? 'Wzory' : 'Wzór'}: ${patterns.join(', ')}.` : ''}${colours.length ? ` ${colours.length > 1 ? 'Kolory' : 'Kolor'}: ${colours.join('; ')}.` : ''} Wybierz projekt poniżej, ${scan ? 'zamów skanowanie albo zapytaj o wycenę' : 'zapytaj o wycenę'}.`,
-    brandIntro: (brand, list) => `Pokłady z pianki VENDECK do łodzi ${brand}: ${list}. Wybierz model, aby zobaczyć projekty pokładów, wzory i kolory.`,
     notListed: 'Nie ma Twojej łodzi w katalogu?',
     notListedText: 'Zamów skanowanie — przygotujemy pokład na wymiar.',
     searchLabel: 'Marka lub model łodzi',
@@ -82,8 +80,6 @@ export const T = {
     howEyebrow: 'From idea to deck',
     howTitle: 'Made to fit, <span class="text-navy/60">installed by you.</span>',
     how: [['You choose', "Colour, pattern and edge style. Add a logo or your boat's name."], ['You send the template', 'CAD drawings or foil templates, made with our instructions.'], ['You see the design', 'We show you how the deck will look before we cut anything.'], ['You install it', 'Self-adhesive panels, with no caulking and no waiting for glue to dry.']],
-    modelIntro: (name, n, patterns, colours) => `A VENDECK foam deck for the ${name}: ${n} in the catalogue.${patterns.length ? ` ${patterns.length > 1 ? 'Patterns' : 'Pattern'}: ${patterns.join(', ')}.` : ''}${colours.length ? ` ${colours.length > 1 ? 'Colours' : 'Colour'}: ${colours.join('; ')}.` : ''} Choose a design below and request a quote.`,
-    brandIntro: (brand, list) => `VENDECK foam decks for ${brand} boats: ${list}. Choose a model to see the deck designs, patterns and colours.`,
     notListed: "Can't find your boat in the catalogue?",
     notListedText: "Send us CAD drawings (.dxf, .dwg) or film templates — we'll design your deck to size, cut it and ship it for DIY installation.",
     searchLabel: 'Boat brand or model',
@@ -125,8 +121,6 @@ export const T = {
     howEyebrow: 'Von der Idee zum Deck',
     howTitle: 'Nach Maß gefertigt, <span class="text-navy/60">von Ihnen montiert.</span>',
     how: [['Sie wählen', 'Farbe, Muster und Kantenstil. Ergänzen Sie ein Logo oder den Namen Ihres Bootes.'], ['Sie senden die Vorlage', 'CAD-Zeichnungen oder Folienschablonen, erstellt nach unserer Anleitung.'], ['Sie sehen den Entwurf', 'Wir zeigen Ihnen, wie das Deck aussehen wird, bevor wir etwas schneiden.'], ['Sie montieren es', 'Selbstklebende Paneele, ohne Verfugen und ohne Warten, bis der Kleber trocknet.']],
-    modelIntro: (name, n, patterns, colours) => `VENDECK-Schaumstoffdeck für die ${name}: ${n} im Katalog.${patterns.length ? ` Muster: ${patterns.join(', ')}.` : ''}${colours.length ? ` ${colours.length > 1 ? 'Farben' : 'Farbe'}: ${colours.join('; ')}.` : ''} Wählen Sie unten einen Entwurf und fragen Sie ein Angebot an.`,
-    brandIntro: (brand, list) => `VENDECK-Schaumstoffdecks für ${brand}-Boote: ${list}. Wählen Sie ein Modell, um Deckentwürfe, Muster und Farben zu sehen.`,
     notListed: 'Ihr Boot ist nicht im Katalog?',
     notListedText: 'Senden Sie uns CAD-Zeichnungen (.dxf, .dwg) oder Folienschablonen — wir entwerfen Ihr Deck nach Maß, fräsen es und versenden es zur Selbstmontage.',
     searchLabel: 'Bootsmarke oder -modell',
@@ -168,8 +162,6 @@ export const T = {
     howEyebrow: 'Od nápadu k palubě',
     howTitle: 'Vyrobeno na míru, <span class="text-navy/60">namontujete sami.</span>',
     how: [['Vyberete si', 'Barvu, vzor a styl hran. Přidejte logo nebo jméno lodi.'], ['Pošlete předlohu', 'Výkresy CAD nebo šablony z fólie vyrobené podle našeho návodu.'], ['Uvidíte návrh', 'Ukážeme vám, jak bude paluba vypadat, dřív než cokoli vyřízneme.'], ['Namontujete ji', 'Samolepicí panely, bez spárování a bez čekání, až lepidlo zaschne.']],
-    modelIntro: (name, n, patterns, colours) => `Pěnová paluba VENDECK pro loď ${name}: ${n} v katalogu.${patterns.length ? ` ${patterns.length > 1 ? 'Vzory' : 'Vzor'}: ${patterns.join(', ')}.` : ''}${colours.length ? ` ${colours.length > 1 ? 'Barvy' : 'Barva'}: ${colours.join('; ')}.` : ''} Vyberte níže návrh a poptejte cenu.`,
-    brandIntro: (brand, list) => `Pěnové paluby VENDECK pro lodě ${brand}: ${list}. Vyberte model a uvidíte návrhy palub, vzory a barvy.`,
     notListed: 'Vaše loď v katalogu není?',
     notListedText: 'Pošlete nám výkresy CAD (.dxf, .dwg) nebo šablony z fólie — navrhneme palubu na míru, vyfrézujeme ji a pošleme k vlastní montáži.',
     searchLabel: 'Značka nebo model lodi',
@@ -341,17 +333,11 @@ function howSection(ctx) {
 </section>`;
 }
 
-/** Unikalne wartości z wariantów pokładów modelu (do zdania wprowadzającego z danych katalogu) */
-const uniq = (list) => [...new Set(list.filter(Boolean))];
-
 
 export function brandBody(ctx) {
   const { brand } = ctx.page.catalog;
   const cards = brand.models.map((m) => modelCard(ctx, brand, m, `${ctx.page.url}${m.slug}/`)).join('\n');
-  const t = T[ctx.lang];
-  const list = brand.models.map((m) => `${m.name} (${t.decks(m.decks_count)})`).join(', ');
-  return `<p class="max-w-3xl lead-text" data-reveal>${esc(t.brandIntro(brand.name, list))}</p>
-  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>${notListed(ctx)}${howSection(ctx)}`;
+  return `<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>${notListed(ctx)}${howSection(ctx)}`;
 }
 
 function swatch(hex, title) {
@@ -418,14 +404,12 @@ export function modelBody(ctx) {
       </div>`
     : '';
   const tall = model.decks.some((d) => d.variants.some((v) => isTall(imgRatio(ctx, v.image))));
-  const variantsAll = model.decks.flatMap((d) => d.variants);
-  const intro = model.description ? '' : t.modelIntro(`${brand.name} ${model.name}`, t.decks(model.decks.length), uniq(variantsAll.map((v) => v.pattern)), uniq(variantsAll.map((v) => v.colors_label)).slice(0, 6), scanOrQuote(ctx) === 'scan');
   const materials = ctx.catalog.langs[ctx.lang].materials;
   const quoteUrl = (m) => leadUrl(ctx, 'quote', { model: model.id, material: m.slug });
   return `<div x-data="{ filter: '' }">
-  ${model.description ? `<p class="max-w-2xl lead-text" data-reveal>${esc(model.description).replace(/\n/g, '<br>')}</p>` : `<p class="max-w-3xl lead-text" data-reveal>${esc(intro)}</p>`}
+  ${model.description ? `<p class="max-w-2xl lead-text" data-reveal>${esc(model.description).replace(/\n/g, '<br>')}</p>` : ''}
   ${filter}
-  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand, tall)).join('\n')}</div>
+  <div class="${model.description || filter ? 'mt-10 ' : ''}grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${model.decks.map((d) => deckCard(ctx, d, model, brand, tall)).join('\n')}</div>
   ${materials.length ? `<div class="mt-12 rounded-lg bg-white px-6 py-10 text-center md:px-12 md:py-12" data-reveal>
     <p class="mx-auto max-w-2xl text-lg text-muted">${esc(t.otherMaterial)}</p>
     <p class="mt-3 text-xl font-medium">${materials.map((m) => `<a href="${quoteUrl(m)}" class="text-navy underline decoration-brand decoration-2 underline-offset-4 hover:decoration-navy">${esc(m.name)}</a>`).join(' <span class="text-muted">·</span> ')}</p>
