@@ -447,7 +447,7 @@ export function boatSearch(ctx, a = {}) {
   <form action="${catalogPage.url}" method="get" role="search" class="flex gap-2 rounded-md ${box}" @submit.prevent="run(true)">
     <label for="${id}" class="sr-only">${esc(t.searchLabel)}</label>
     <input id="${id}" type="search" name="q" x-model="q" @input.debounce.300ms="run()" @focus="open = results.length > 0 || message !== ''" placeholder="${esc(t.searchPlaceholder)}" autocomplete="off"
-      class="min-w-0 flex-1 truncate rounded-sm bg-transparent px-4 py-3 text-lg outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
+      class="w-0 min-w-0 flex-1 truncate rounded-sm bg-transparent px-4 py-3 text-lg outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
     <button type="submit" class="btn-dark shrink-0 px-5" aria-label="${esc(t.search)}">${icon('arrow-right', 'size-4')}</button>
   </form>
   <div x-show="open" x-cloak x-transition.opacity class="absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">

@@ -154,14 +154,14 @@ export function sheetsForm(ctx) {
     t: Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.replaceAll('{phone}', ctx.site.contact.phone)])),
   };
 
-  const itemStep = `<div class="grid gap-5 sm:grid-cols-3">
+  const itemStep = `<div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
     <div class="sm:col-span-2"><label for="sf-sheet_color" class="${label}">${esc(t.color)} <span class="text-muted" aria-hidden="true">*</span></label>
       ${colorPicker(ctx, t, colors)}${err('sheet_color')}</div>
     <div><label for="sf-quantity" class="${label}">${esc(t.quantity)} <span class="text-muted" aria-hidden="true">*</span></label>
       <input id="sf-quantity" name="quantity" type="number" min="1" max="999" inputmode="numeric" x-model="quantity" class="${field}" ${aria('quantity')}>${err('quantity')}</div>
   </div>`;
 
-  const contact = `<div class="grid gap-5 sm:grid-cols-2">
+  const contact = `<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     ${input('company_name', t.company, { autocomplete: 'organization', cls: 'sm:col-span-2', required: true })}
     ${input('full_name', t.fullName, { autocomplete: 'name', cls: 'sm:col-span-2', required: true })}
     ${input('email', t.email, { type: 'email', autocomplete: 'email', inputmode: 'email' })}
@@ -170,7 +170,7 @@ export function sheetsForm(ctx) {
 
   const delivery = `<div class="space-y-5">
     ${input('country', t.country, { autocomplete: 'country-name', required: true })}
-    <div class="grid gap-5 sm:grid-cols-3">${input('postal_code', t.postal, { autocomplete: 'postal-code' })}${input('city', t.city, { autocomplete: 'address-level2', cls: 'sm:col-span-2' })}</div>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">${input('postal_code', t.postal, { autocomplete: 'postal-code' })}${input('city', t.city, { autocomplete: 'address-level2', cls: 'sm:col-span-2' })}</div>
   </div>`;
 
   const send = `<div class="space-y-5">

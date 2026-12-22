@@ -7,7 +7,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-paper font-sans text-navy antialiased;
+    @apply wrap-break-word bg-paper font-sans text-navy antialiased;
   }
   ::selection {
     @apply bg-brand text-navy;

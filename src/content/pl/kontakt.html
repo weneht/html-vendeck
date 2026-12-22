@@ -10,12 +10,7 @@ leaflet: true
 ---
 <div class="relative isolate overflow-x-clip">
   {{ deckArt class="deck-art -right-40 -top-16 w-[820px] rotate-[8deg]" }}
-  <div class="section-head" data-reveal>
-    <p class="eyebrow">Kontakt</p>
-    <h2 class="headline mt-5">Napisz<br><span class="text-muted">albo zadzwoń.</span></h2>
-  </div>
-
-  <div class="mt-16 grid gap-4 lg:grid-cols-2 md:mt-20">
+  <div class="grid gap-4 lg:grid-cols-2">
     <a href="mailto:{{ site path="contact.mail" }}" class="group card-hover flex min-h-40 flex-col justify-between gap-6 md:min-h-64 rounded-lg bg-white p-8 md:p-12" data-reveal>
       <span class="flex items-center justify-between"><span class="eyebrow">E-mail</span>{{ icon name="arrow-up-right" class="size-7 text-navy/30 transition group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-navy" }}</span>
       <span class="mt-10 block">

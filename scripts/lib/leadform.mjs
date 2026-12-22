@@ -339,7 +339,7 @@ export function leadForm(ctx, a = {}) {
     <input type="hidden" name="deck" :value="deck">
     ${brands.length ? `<label for="lf-boat_model" class="${label}">${esc(t.boatSelect)}</label>
     <select id="lf-boat_model" name="boat_model" x-model="boatModel" class="${field}" ${aria('boat_model')}><option value="">${esc(t.notOnList)}</option>${boatOptions}</select>${err('boat_model')}` : ''}
-    <div class="mt-5 grid gap-5 sm:grid-cols-2" x-show="!boatModel" x-transition>
+    <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2" x-show="!boatModel" x-transition>
       ${brands.length ? `<p class="text-base text-muted sm:col-span-2">${esc(t.typeBoat)}</p>` : ''}
       ${input('boat_brand_name', t.brand)}
       ${input('boat_model_name', t.model)}
@@ -360,16 +360,16 @@ export function leadForm(ctx, a = {}) {
       </label>
     </div>${err('material')}</fieldset>`;
 
-  const contact = `<div class="grid gap-5 sm:grid-cols-2">
+  const contact = `<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     ${input('full_name', t.fullName, { autocomplete: 'name', cls: 'sm:col-span-2', required: true })}
     ${input('email', t.email, { type: 'email', autocomplete: 'email', inputmode: 'email' })}
     ${input('phone', t.phone, { type: 'tel', autocomplete: 'tel', inputmode: 'tel' })}
   </div>`;
 
   const scan = scanAvailable ? `<section class="rounded-lg bg-white" aria-labelledby="lf-scan-title">
-    <button type="button" class="flex w-full items-start gap-4 p-6 text-left md:p-10" @click="toggleScan()" :aria-expanded="scanOpen.toString()" aria-controls="lf-scan">
+    <button type="button" class="flex w-full items-start gap-4 p-6 text-left max-[359px]:flex-wrap md:p-10" @click="toggleScan()" :aria-expanded="scanOpen.toString()" aria-controls="lf-scan">
       <span class="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-base font-medium tabular-nums">4</span>
-      <span class="grow"><span id="lf-scan-title" class="block text-2xl font-medium tracking-tight">${esc(t.scanTitle)}</span><span class="mt-1 block text-base text-muted">${esc(t.scanHelp)}</span></span>
+      <span class="min-w-0 flex-1 max-[359px]:basis-40"><span id="lf-scan-title" class="block text-2xl font-medium tracking-tight">${esc(t.scanTitle)}</span><span class="mt-1 block text-base text-muted">${esc(t.scanHelp)}</span></span>
       <span class="mt-1 shrink-0 rounded-full border border-navy/25 px-4 py-1.5 text-sm font-medium" x-text="scanOpen ? ${esc(JSON.stringify(t.scanRemove))} : ${esc(JSON.stringify(t.scanAdd))}">${esc(t.scanAdd)}</span>
     </button>
     <fieldset id="lf-scan" class="space-y-5 border-t border-line p-6 md:p-10 md:pl-23" x-show="scanOpen" :disabled="!scanOpen" x-transition${mode === 'scan' ? '' : ' x-cloak'}>

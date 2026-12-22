@@ -71,7 +71,7 @@ export function contactForm(ctx) {
     <div class="hidden" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <input type="hidden" name="topic" value="contact">
     <div class="space-y-5">
-      <div class="grid gap-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         ${input('full_name', t.fullName, { autocomplete: 'name', cls: 'sm:col-span-2', required: true })}
         ${input('email', t.email, { type: 'email', autocomplete: 'email', inputmode: 'email' })}
         ${input('phone', t.phone, { type: 'tel', autocomplete: 'tel', inputmode: 'tel' })}

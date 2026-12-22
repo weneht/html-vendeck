@@ -96,7 +96,7 @@ export function shipyardForm(ctx) {
       <p class="mt-2 text-sm text-muted">${esc(t.boatModelsHelp)}</p>${err('boat_models')}</div>
   </div>`;
 
-  const contact = `<div class="grid gap-5 sm:grid-cols-2">
+  const contact = `<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
     ${input('full_name', t.fullName, { autocomplete: 'name', cls: 'sm:col-span-2', required: true })}
     ${input('email', t.email, { type: 'email', autocomplete: 'email', inputmode: 'email' })}
     ${input('phone', t.phone, { type: 'tel', autocomplete: 'tel', inputmode: 'tel' })}

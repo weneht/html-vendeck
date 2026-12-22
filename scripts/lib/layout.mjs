@@ -272,7 +272,7 @@ function pageHero(ctx) {
   ${heroHeader(ctx)}
   <div class="px-5 pt-24 text-paper md:px-10 md:pt-36">
     <div class="flex justify-center">
-      <h1 class="text-balance pb-[.17em] text-center text-[clamp(44px,9vw,120px)] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
+      <h1 class="text-balance pb-[.17em] text-center text-[clamp(44px,9vw,120px)] max-[359px]:text-[38px] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
     </div>
   </div>
 </section>`;
