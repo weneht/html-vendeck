@@ -48,7 +48,7 @@ Nowy język = wpis w tych czterech miejscach + `src/content/<język>/` + obsług
    Przetwarzane są tylko nowe lub zmienione pliki.
 3. W treści: `{{ picture src="gallery/plik.jpg" alt="Opis" sizes="(min-width:1024px) 50vw, 100vw" }}`.
 
-**Hero podstron:** kadry 2,2:1 (2400 px) w `src/images/hero/`, temat na środku (widać środkowy pas), wskazane polem `hero:` w treści strony. Ton zdjęcia i nakładki jest wspólny ze stroną główną: `.hero-photo` i `.hero-shade` w `src/css/main.css`.
+**Hero podstron:** granatowy pas bez zdjęcia, tytuł w miejscu wyszukiwarki, wysokość jak w katalogu (`pageHero` w `scripts/lib/layout.mjs`). Pole `hero:` w treści strony wskazuje zdjęcie do podglądu linku w mediach społecznościowych (Open Graph); kadry w `src/images/hero/`.
 
 **Nowe zdjęcie w galerii:** plik do `src/images/gallery/` + wpis w `src/data/gallery.yaml`
 (opis w każdym języku, kategorie `classic` / `modern` / `logo`). Kolejność wpisów = kolejność w galerii.
@@ -59,7 +59,7 @@ Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_fr
 `{{ picture … }}`, `{{ url key="colors" }}`,
 `{{ doc href="/doc/plik.pdf" label="…" }}`, `{{ icon name="arrow-right" }}`, `{{ site path="contact.phone" }}`,
 `{{ t k="order" }}` (tekst z i18n.yaml), `{{ count what="colors" }}`, `{{ galleryGrid }}`, `{{ colorGrid }}`,
-`{{ colorMarquee }}`, `{{ stack … }}`, `{{ faqList }}`,
+`{{ colorMarquee }}`, `{{ planks … }}`, `{{ faqList }}`,
 `{{ boatSearch }}` (wyszukiwarka łodzi), `{{ catalogBrands }}` (lista marek), `{{ leadForm mode="scan|quote" }}` (formularz skanowania/wyceny).
 
 ### Strony robocze (`status: draft`)

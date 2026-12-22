@@ -8,6 +8,7 @@ import { T as LEAD, field, label, err, aria, input, step, photoPicker } from './
 
 const O = {
   pl: {
+    visual: 'Wizualizacja poglądowa',
     productTitle: 'Co zamawiasz?',
     productHelp: 'Wybierz produkt i podaj ilość.',
     product: 'Produkt',
@@ -39,6 +40,7 @@ const O = {
     shipPl: '',
   },
   en: {
+    visual: 'Illustrative visualisation',
     productTitle: 'What would you like to order?',
     productHelp: 'Choose a product and enter the quantity.',
     product: 'Product',
@@ -74,6 +76,7 @@ const O = {
     shipPl: '',
   },
   de: {
+    visual: 'Beispielvisualisierung',
     productTitle: 'Was möchten Sie bestellen?',
     productHelp: 'Wählen Sie ein Produkt und geben Sie die Menge an.',
     product: 'Produkt',
@@ -109,6 +112,7 @@ const O = {
     shipPl: '',
   },
   cs: {
+    visual: 'Ilustrativní vizualizace',
     productTitle: 'Co si objednáváte?',
     productHelp: 'Vyberte produkt a zadejte množství.',
     product: 'Produkt',
@@ -152,6 +156,13 @@ function thumbUrl(ctx, src) {
   return m ? `/img/${m.webp[0][0]}` : '';
 }
 
+/** Zdjęcie produktu do formularza: PNG (packshot na przezroczystym tle) pokazujemy w całości, JPG wypełnia kadr */
+function productImage(ctx, src, visual = false) {
+  const m = src ? ctx.manifest[src] : null;
+  if (!m) return null;
+  return { src: `/img/${m.fallback}`, srcset: m.webp.map(([f, w]) => `/img/${f} ${w}w`).join(', '), packshot: src.endsWith('.png'), visual };
+}
+
 /**
  * Wariant produktu (kolor) z miniaturami: grupy `[{ label, options: [{ value, name, thumb }] }]`.
  * Opcje z `options` (nazwa + `src`) albo `fromColors` — połączenia VENDECK z colors.yaml. Wartość = prefiks grupy + nazwa;
@@ -186,12 +197,23 @@ export function orderForm(ctx) {
     field: p.field ? { label: p.field.label[lang] ?? p.field.label.pl, placeholder: p.field.placeholder?.[lang] ?? p.field.placeholder?.pl ?? '', help: p.field.help?.[lang] ?? p.field.help?.pl ?? '' } : null,
     note: p.note?.[lang] ?? p.note?.pl ?? '',
   }));
+  const images = Object.fromEntries([
+    ...Object.entries(ctx.products?.apiImages ?? {}).map(([slug, src]) => [slug, productImage(ctx, src)]),
+    ...(ctx.products?.items ?? []).map((p) => [p.slug, productImage(ctx, p.image, p.visual)]),
+  ].filter(([, img]) => img));
   const config = {
-    api: ctx.api, lang, siteProducts,
+    api: ctx.api, lang, siteProducts, images,
     t: Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'string').map(([k, v]) => [k, v.replaceAll('{phone}', ctx.site.contact.phone)])),
   };
 
+  // Zdjęcie wybranego produktu: na komputerze nad podsumowaniem, na węższych ekranach w pierwszym kroku
+  const photo = (cls, sizes, when) => `<template x-if="image && ${when}"><figure class="${cls}">
+      <div class="overflow-hidden rounded-lg bg-white"><img :srcset="image.srcset" sizes="${sizes}" :src="image.src" :alt="productLabel" width="1152" height="864" decoding="async" class="aspect-[4/3] w-full" :class="image.packshot ? 'object-contain p-6 drop-shadow-lg' : 'object-cover'"></div>
+      <figcaption class="mt-2 text-sm text-muted" x-show="image.visual">${esc(t.visual)}</figcaption>
+    </figure></template>`;
+
   const productStep = `<div class="grid gap-5 sm:grid-cols-3">
+    ${photo('sm:col-span-3', '100vw', '!wide')}
     <div class="sm:col-span-2"><label for="of-product" class="${label}">${esc(t.product)} <span class="text-muted" aria-hidden="true">*</span></label>
       <select id="of-product" name="product" x-model="product" class="${field}" ${aria('product')}>
         <option value="">${esc(t.choose)}</option>
@@ -280,6 +302,7 @@ export function orderForm(ctx) {
       ${step(4, 'of-send', t.send, '', send)}
     </div>
     <aside class="lg:sticky lg:top-24" aria-label="${esc(t.summary)}">
+      ${photo('mb-4', '320px', 'wide')}
       <div class="rounded-lg bg-navy p-6 text-white">
         <p class="eyebrow-dark">${esc(t.summary)}</p>
         <dl class="mt-5 space-y-4 text-base">

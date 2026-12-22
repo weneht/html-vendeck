@@ -8,9 +8,20 @@
 # variant   — opcjonalny wybór z listy z miniaturami: grupy (label, prefix) z options (`src` = miniatura z src/images)
 #             albo `fromColors: true` (kolory VENDECK z colors.yaml); wartość `prefix + nazwa` trafia do `product_variant`
 # field     — opcjonalne pole tekstowe (np. wymiar); dopisywane do `product_variant`
+# image     — zdjęcie z src/images pokazywane przy formularzu; `visual: true` dodaje podpis „Wizualizacja poglądowa”
 # Ceny i terminy nie są podawane (zamówienie potwierdza zespół).
+
+# Zdjęcia produktów, których lista przychodzi z API fabostore (slug → plik)
+apiImages:
+  template-foil: products/template-kit.png
+  primer-3m: products/3m-primer-94.png
+  solve: products/vendeck-solve.png
+  flat-fenders: products/vendeck-flat-fenders.png
+
 items:
   - slug: fish-ruler
+    image: products/wedkarze-miarka.jpg
+    visual: true
     langs: [pl, en, de, cs]
     name: { pl: "Miarka na ryby z pianki (100 cm)", en: "Foam fish ruler (100 cm)", de: "Fischlineal aus Schaumstoff (100 cm)", cs: "Pěnové pravítko na ryby (100 cm)" }
     variant: &colors
@@ -31,6 +42,8 @@ items:
           fromColors: true   # wszystkie połączenia z src/data/colors.yaml (z miniaturami)
 
   - slug: cooler-pad
+    image: products/wedkarze-pad-skrzynia.jpg
+    visual: true
     langs: [pl, en, de, cs]
     name: { pl: "Pad na pokrywę skrzyni lub lodówki", en: "Pad for a box or cooler lid", de: "Pad für den Deckel von Kisten oder Kühlboxen", cs: "Podložka na víko boxu nebo chladicího boxu" }
     variant: *colors
@@ -40,18 +53,24 @@ items:
       help: { pl: "Prostokąt na wymiar.", en: "A rectangle cut to size.", de: "Rechteck nach Maß.", cs: "Obdélník na míru." }
 
   - slug: rod-pad
+    image: products/wedkarze-podkladka-wedziska.jpg
+    visual: true
     langs: [pl, en, de, cs]
     name: { pl: "Podkładka pod wędziska", en: "Rod rest pad", de: "Unterlage für Angelruten", cs: "Podložka pod pruty" }
     variant: *colors
     field: *size
 
   - slug: casting-mat
+    image: products/wedkarze-mata-rzucanie.jpg
+    visual: true
     langs: [pl, en, de, cs]
     name: { pl: "Mata pod nogi przy rzucaniu", en: "Casting mat for your feet", de: "Matte für die Füße beim Werfen", cs: "Rohož pod nohy při nahazování" }
     variant: *colors
     field: *size
 
   - slug: boat-mat
+    image: products/wedkarze-mata-ponton.jpg
+    visual: true
     langs: [pl, en, de, cs]
     name: { pl: "Mata do pontonu, kajaka lub łodzi wędkarskiej", en: "Mat for an inflatable, kayak or fishing boat", de: "Matte für Schlauchboot, Kajak oder Angelboot", cs: "Rohož do nafukovacího člunu, kajaku nebo rybářského člunu" }
     variant: *colors

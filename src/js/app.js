@@ -43,19 +43,6 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
-  // Karuzela "stos zdjęć" — strzałki, klawiatura, autoodtwarzanie (pauza na hover/focus)
-  Alpine.data('stack', (n) => ({
-    i: 0,
-    n,
-    pause: false,
-    init() {
-      if (reduced()) return;
-      setInterval(() => { if (!this.pause && !document.hidden) this.next(); }, 4500);
-    },
-    next() { this.i = (this.i + 1) % this.n; },
-    prev() { this.i = (this.i - 1 + this.n) % this.n; },
-  }));
-
   // Przewijany rząd kart — przyciski i strzałki
   Alpine.data('rail', () => ({
     by(dir) {
@@ -293,6 +280,9 @@ document.addEventListener('alpine:init', () => {
     maxPhotos: 10,
     get current() { return this.products.find((p) => p.slug === this.product); },
     get productLabel() { return this.current?.name ?? ''; },
+    // Zdjęcie jest w jednym z dwóch miejsc (nad podsumowaniem albo w pierwszym kroku), więc pobiera się raz
+    wide: matchMedia('(min-width: 1024px)').matches,
+    get image() { return (this.current && c.images[this.product]) || null; },
     // Wybrany kolor (z miniaturą) — do podglądu na przycisku listy wariantów
     get selectedOption() {
       return (this.current?.variant?.groups ?? []).flatMap((g) => g.options).find((o) => o.value === this.variant);
@@ -313,9 +303,14 @@ document.addEventListener('alpine:init', () => {
 
     async init() {
       const q = new URLSearchParams(location.search);
-      await this.loadConfig();
-      if (this.products.some((p) => p.slug === q.get('product'))) this.product = q.get('product');
+      matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { this.wide = e.matches; });
+      const fromUrl = () => { if (!this.product && this.products.some((p) => p.slug === q.get('product'))) this.product = q.get('product'); };
       this.$watch('product', () => { this.variant = ''; this.size = ''; });
+      // Produkty ze strony są znane od razu, pozostałe dopiero po odpowiedzi API
+      const loading = this.loadConfig();
+      fromUrl();
+      await loading;
+      fromUrl();
     },
 
     async loadConfig() {

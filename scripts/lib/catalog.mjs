@@ -6,7 +6,7 @@ import { foamHex } from './foam.mjs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { CACHE, esc } from './util.mjs';
-import { icon } from './components.mjs';
+import { icon, boatPlan } from './components.mjs';
 import { deckTile } from './deckproduct.mjs';
 
 export const T = {
@@ -397,7 +397,7 @@ export function catalogBrands(ctx) {
 </a>`).join('\n')}</div>`;
 }
 
-/** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strony właścicieli i wędkarzy) */
+/** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strona wędkarzy) */
 export function catalogBanner(ctx) {
   const t = T[ctx.lang];
   const catalogPage = ctx.byKey('catalog', ctx.lang);
@@ -407,6 +407,21 @@ export function catalogBanner(ctx) {
     <h2 id="catalog-banner-title" class="text-balance text-title font-medium leading-[1.05] tracking-tight lg:col-span-7 lg:row-start-2">${esc(t.bannerTitle)}</h2>
     <div class="relative z-20 mt-3 text-navy lg:col-span-5 lg:row-start-2 lg:mt-0">${boatSearch(ctx, { id: 'banner', compact: true })}</div>
     <p class="-mt-4 pl-3.5 text-base lg:col-span-5 lg:col-start-8 lg:row-start-3 lg:-mt-8 lg:self-start"><a href="${catalogPage.url}" class="text-white/80 underline decoration-brand decoration-2 underline-offset-4 hover:text-white">${esc(t.bannerAll)}</a></p>
+  </div>
+</section>`;
+}
+
+/** {{ ownerSearch }} — wyszukiwarka modeli na środku rzutu łodzi (strona właścicieli, zamiast banera) */
+export function ownerSearch(ctx) {
+  const t = T[ctx.lang];
+  return `<section class="relative z-20" data-reveal aria-labelledby="owner-search-title">
+  <h2 id="owner-search-title" class="mx-auto max-w-3xl text-balance text-center text-lead leading-snug text-navy/80">${esc(t.bannerTitle)}</h2>
+  <div class="relative mt-4 grid min-h-72 place-items-center md:min-h-[clamp(290px,31vw,440px)]">
+    <div class="pointer-events-none absolute inset-y-0 -inset-x-5 overflow-hidden md:inset-x-0">${boatPlan('absolute left-1/2 top-1/2 w-[820px] max-w-none -translate-x-1/2 -translate-y-1/2 text-navy/25 [mask-image:radial-gradient(closest-side,#000_50%,transparent_115%)] md:w-full')}</div>
+    <div class="relative w-full max-w-2xl text-center">
+      <div class="rounded-md text-left shadow-[0_22px_55px_-6px] shadow-navy/60">${boatSearch(ctx, { id: 'owner' })}</div>
+      <a href="${ctx.byKey('catalog', ctx.lang).url}" class="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 text-base font-medium text-white transition hover:bg-navy-deep">${esc(t.bannerAll)} ${icon('arrow-right', 'size-4')}</a>
+    </div>
   </div>
 </section>`;
 }

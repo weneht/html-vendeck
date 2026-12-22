@@ -85,8 +85,7 @@ ogTitle: Your dream deck, sooner than you think.
 
 <!-- TWÓJ WZÓR -->
 <section class="mx-auto max-w-[1400px] px-5 pb-24 md:px-8 md:pb-32">
-  {{ stack line1="Your boat," line2="your pattern" label="Sample patterns and graphics" items="gallery/vendeck-011.jpg, gallery/vendeck-015.jpg, gallery/vendeck-012.jpg, gallery/vendeck-013.jpg, gallery/vendeck-021.jpg, gallery/vendeck-002.jpg" }}
-  <div class="mx-auto mt-16 max-w-2xl text-center" data-reveal>
+  <div class="mx-auto max-w-2xl text-center" data-reveal>
     <p class="lead-text">Classic planks with a frame, geometric patterns, your logo or boat name — you see the design before we cut anything.</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a href="{{ url key="patterns" }}" class="btn-dark">Patterns {{ icon name="arrow-right" class="size-4" }}</a>
@@ -116,16 +115,9 @@ ogTitle: Your dream deck, sooner than you think.
 
 <!-- REALIZACJE -->
 <section class="mx-auto max-w-[1400px] px-5 py-24 md:px-8 md:py-32">
-  <div class="section-head mb-16" data-reveal>
-    <h2 class="headline" data-reveal>Projects</h2>
-    <a href="{{ url key="gallery" }}" class="btn-outline mt-8" data-reveal>All projects {{ icon name="arrow-right" class="size-4" }}</a>
+  <div class="mb-10 flex flex-col items-start gap-6 md:mb-12 md:flex-row md:items-end md:justify-between" data-reveal>
+    <h2 class="headline">Projects</h2>
+    <a href="{{ url key="gallery" }}" class="btn-outline shrink-0">All projects {{ icon name="arrow-right" class="size-4" }}</a>
   </div>
-  <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-3">
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:0"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-009.jpg" alt="Rinker — grey planks and logo on the swim platform" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Rinker — grey planks and logo on the swim platform</span></a>
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:1"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-017.jpg" alt="Cockpit and stern in Teak colour with the boat's name" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Cockpit and stern in Teak colour with the boat's name</span></a>
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:2"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-023.jpg" alt="Sailing yacht — foredeck in Teak colour" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Sailing yacht — foredeck in Teak colour</span></a>
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:0"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-019.jpg" alt="Bow deck — grey planks with black grooves" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Bow deck — grey planks with black grooves</span></a>
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:1"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-025.jpg" alt="Motorboat — black planks with light grooves" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Motorboat — black planks with light grooves</span></a>
-    <a href="{{ url key="gallery" }}" class="group block" data-reveal style="--d:2"><span class="block overflow-hidden rounded-lg">{{ picture src="gallery/vendeck-010.jpg" alt="Swim platform — grey planks with a coloured logo" img="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 50vw" }}</span><span class="mt-3 block text-base leading-snug text-navy/70" aria-hidden="true">Swim platform — grey planks with a coloured logo</span></a>
-  </div>
+  {{ planks open="1" items="gallery/vendeck-009.jpg | 50% 80%, gallery/vendeck-017.jpg | 50% 70%, gallery/vendeck-023.jpg | 50% 100%, gallery/vendeck-019.jpg | 45% 50%, gallery/vendeck-025.jpg | 55% 50%, gallery/vendeck-011.jpg | 52% 50%, gallery/vendeck-010.jpg | 45% 60%" }}
 </section>

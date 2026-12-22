@@ -155,15 +155,16 @@ function desktopNav(ctx, id, dark) {
     }
     return `<a href="${pageUrl(ctx, item.key)}" ${cur ? 'aria-current="page" ' : ''}class="transition ${under}">${esc(item.label)}</a>`;
   });
-  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="order-last hidden w-full items-center justify-center gap-x-3.5 whitespace-nowrap text-[15px] lg:gap-x-6 font-semibold md:flex xl:order-none xl:w-auto xl:gap-6 xl:text-nav">${items.join('')}</nav>`;
+  return `<nav aria-label="${esc(ctx.t.mainNav)}" class="order-last hidden w-full items-center justify-center gap-x-3.5 whitespace-nowrap text-[15px] lg:gap-x-6 font-semibold md:flex xl:order-none xl:w-auto xl:gap-[18px] xl:text-nav min-[1360px]:gap-6">${items.join('')}</nav>`;
 }
 
+/** Od xl logo i przełącznik języka zajmują równe boki (flex-1), dzięki temu menu stoi na środku banera */
 function headerBar(ctx, id, dark) {
   const home = pageUrl(ctx, 'home');
   return `<div class="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-nav font-medium">
   ${desktopNav(ctx, id, dark)}
-  <a href="${home}" class="xl:order-first" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a>
-  <div class="flex items-center gap-5 whitespace-nowrap">
+  <div class="xl:order-first xl:flex-1"><a href="${home}" class="inline-block align-middle" aria-label="VENDECK — ${esc(ctx.t.home)}" style="view-transition-name:${id}-logo">${logo(cx('w-auto', dark ? 'h-7 text-navy' : 'h-8 text-white md:h-9'))}</a></div>
+  <div class="flex items-center gap-5 whitespace-nowrap xl:flex-1 xl:justify-end">
     ${langSwitch(ctx, 'hidden sm:block', `${id}-lang`, { alignRight: true })}
     <button type="button" @click="$dispatch('menu-open')" class="${cx('grid size-11 place-items-center rounded-full transition md:hidden', dark ? 'bg-navy text-white' : 'bg-white text-navy')}" aria-label="${esc(ctx.t.menuOpen)}" aria-controls="mobile-menu">${icon('menu')}</button>
   </div>
@@ -279,19 +280,14 @@ function breadcrumbs(ctx) {
 }
 
 /* ---------- Hero podstron ---------- */
+/** Granatowy pas jak w katalogu, tytuł w miejscu wyszukiwarki (min-h = wysokość jej pola, żeby oba pasy były równe) */
 function pageHero(ctx) {
-  const d = ctx.page.data;
-  // Przycinanie (zaokrąglenie, kenburns) tylko na warstwie tła — rozwijane menu nie może być ucinane przez niskie hero
-  return `<section class="relative isolate rounded-xl md:rounded-2xl">
-  <div class="absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl">
-    ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0', img: 'h-full w-full hero-photo animate-kenburns', sizes: '100vw', priority: true })}
-    <div class="hero-shade absolute inset-0"></div>
-  </div>
-  ${heroHeader(ctx)}
-  <div class="px-5 pt-16 text-paper md:px-10 md:pt-26 lg:pt-29">
-    <div class="flex justify-center">
-      <h1 class="text-balance pb-[.17em] text-center text-[clamp(36px,6vw,84px)] max-[359px]:text-[32px] font-medium leading-[.92] tracking-[-0.045em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
-    </div>
+  const title = ctx.page.data.heading ?? ctx.page.data.title;
+  // Długie pytania z FAQ mniejszym stopniem, żeby pas nie rósł
+  const size = title.length > 45 ? 'text-[clamp(22px,2.5vw,34px)]' : 'text-[clamp(28px,4vw,52px)]';
+  return `<section class="relative isolate z-10 rounded-xl bg-navy pb-5 md:rounded-2xl md:pb-6">${heroHeader(ctx)}
+  <div class="mt-5 flex min-h-17 items-center justify-center px-5 md:px-10">
+    <h1 class="text-balance text-center ${size} font-medium leading-none tracking-heading text-paper">${esc(title)}</h1>
   </div>
 </section>`;
 }
@@ -384,10 +380,10 @@ export const LAYOUTS = {
 
   page: (ctx, body) => isCatalogPage(ctx.page) ? shell(ctx, `<div class="relative z-10 p-2 md:p-3">${catalogHero(ctx)}${breadcrumbs(ctx)}</div>
 <main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-6 md:px-8 md:pb-32">${catalogTitle(ctx)}${body}</main>`) : shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
-<main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-10 md:px-8 md:pb-32 md:pt-16">${body}</main>`),
+<main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-6 md:px-8 md:pb-32 md:pt-10">${body}</main>`),
 
   deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
-<main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 pb-20 pt-10 md:px-8 md:pb-32 md:pt-16 lg:grid-cols-12 lg:gap-20">
+<main id="main" class="mx-auto grid max-w-[1400px] gap-16 px-5 pb-20 pt-6 md:px-8 md:pb-32 md:pt-10 lg:grid-cols-12 lg:gap-20">
   <div class="order-first lg:order-last lg:col-span-9">${body}</div>
   ${deckAside(ctx)}
 </main>`),

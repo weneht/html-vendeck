@@ -40,6 +40,47 @@ export function deckArt(cls = '') {
 <g clip-path="url(#deck-in)">${planks}</g></svg>`;
 }
 
+/** Rzut z góry umownej łodzi z panelami pokładu (dziób w prawo), szkic ołówkiem — tło wyszukiwarki na stronie właścicieli.
+ *  Kształt jest wymyślony: rzutu prawdziwej łodzi nie pokazujemy w wektorze (skill deck-drawing-protection). */
+export function boatPlan(cls = '') {
+  const n = (v) => +v.toFixed(1);
+  // Połowa szerokości: rufa lekko zwężona, największa szerokość przy x = 560, pełny, zaokrąglony dziób
+  const nose = (x, from, to, w, p, q) => w * Math.max(0, 1 - ((x - from) / (to - from)) ** p) ** q;
+  const half = (x) => (x < 560 ? 192 - 20 * ((560 - x) / 410) ** 2 : nose(x, 560, 1362, 192, 2.5, 0.6));
+  const range = (a, b, count = 60) => Array.from({ length: count + 1 }, (_, i) => a + (b - a) * Math.sin((i / count) * Math.PI / 2)); // gęściej przy dziobie
+  const mirror = (xs, w) => `M${[...xs.map((x) => [x, 260 - w(x)]), ...xs.toReversed().map((x) => [x, 260 + w(x)])].map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
+  const rect = (x1, x2, h, r, rr = r) => { // r — narożniki od rufy, rr — od dziobu
+    const [t, b] = [260 - h, 260 + h];
+    return `M${x1 + r} ${t}H${x2 - rr}Q${x2} ${t} ${x2} ${t + rr}V${b - rr}Q${x2} ${b} ${x2 - rr} ${b}H${x1 + r}Q${x1} ${b} ${x1} ${b - r}V${t + r}Q${x1} ${t} ${x1 + r} ${t}Z`;
+  };
+  // Kadłub z zaokrąglonymi narożnikami rufy; d — odsunięcie do środka (listwa burtowa)
+  const hull = (d) => mirror([150 + d, 152 + d, 158 + d, 168 + d, 182 + d, ...range(200, 1362 - d * 1.6, 90)], (x) => {
+    const k = Math.min(1, (x - 150 - d) / 34);
+    return Math.max(0, (x < 560 ? half(x) : nose(x, 560, 1362 - d * 1.6, 192, 2.5, 0.6)) - d - 34 * (1 - Math.sqrt(1 - (1 - k) ** 2)));
+  });
+  const side = (s) => (i) => {
+    const outer = (x) => half(x) - 22 - i;
+    const xs = range(196 + i, 1130, 70).filter((x) => outer(x) - (122 + i) > 1);
+    return `M${[...xs.map((x) => [x, 260 + s * outer(x)]), ...xs.toReversed().map((x) => [x, 260 + s * (122 + i)])].map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
+  };
+  const bow = (i) => mirror(range(930 + i, 1290 - i * 1.5), (x) => nose(x, 930, 1290 - i * 1.5, 106, 2.5, 0.58) - (x > 1289 - i * 1.5 ? 0 : i * 0.9));
+  const panels = [
+    (i) => rect(44 + i, 138 - i, 150 - i, 44 - i, 14 - i / 2), side(-1), side(1),
+    (i) => rect(196 + i, 322 - i, 106 - i, 24 - i, 12 - i / 2), (i) => rect(336 + i, 806 - i, 106 - i, 12 - i / 2, 30 - i), bow,
+  ];
+  const planks = Array.from({ length: 25 }, (_, i) => `M30 ${80 + i * 15}H1300`).join('');
+  const helm = `${rect(826, 908, 88, 16, 30)}M818 122Q902 260 818 398M838 192h38q12 0 12 12v26q0 12-12 12h-38zM838 278h38q12 0 12 12v26q0 12-12 12h-38z`;
+  const outline = `${hull(0)}${hull(10)}`;
+  const inner = panels.map((p) => p(8)).join('');
+  // Ołówek: linia lekko drży, a ziarno papieru przerywa grafit; drugie, bledsze pociągnięcie obok pierwszego
+  const pencil = (id, seed, shake) => `<filter id="${id}" x="0" y="0" width="1400" height="520" filterUnits="userSpaceOnUse"><feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="1" seed="${seed}" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="${shake}" xChannelSelector="R" yChannelSelector="G" result="l"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${seed}" result="g"/><feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.5" result="m"/><feComposite in="l" in2="m" operator="in"/></filter>`;
+  return `<svg class="${cls}" viewBox="0 0 1400 520" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<defs><clipPath id="boat-in"><path d="${inner}"/></clipPath>${pencil('pencil-1', 4, 6)}${pencil('pencil-2', 11, 12)}</defs>
+<path class="fill-white/30" stroke="none" d="${hull(0)}"/>
+<g filter="url(#pencil-1)"><path stroke-width="2" d="${outline}"/><path stroke-width="1.4" d="${panels.map((p) => p(0)).join('')}${helm}"/><path stroke-width="1" opacity=".7" d="${inner}"/><path clip-path="url(#boat-in)" stroke-width="1" opacity=".6" d="${planks}"/></g>
+<g filter="url(#pencil-2)" opacity=".5"><path stroke-width="1.4" d="${outline}"/><path stroke-width="1" d="${panels.map((p) => p(0)).join('')}"/><path stroke-width="1" d="M10 260H1392M560 40V480M150 62V458M930 70V450"/></g></svg>`;
+}
+
 export const facebookIcon = (cls = 'size-5') =>
   `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>`;
 
@@ -56,7 +97,7 @@ export async function loadLogo() {
 }
 // viewBox przycięty do faktycznej grafiki
 export const logo = (cls = 'h-8 w-auto') =>
-  `<svg class="${cls}" viewBox="0 26 330 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VENDECK">${LOGO.replace('</svg>', '')}</svg>`;
+  `<svg class="${cls}" viewBox="0 26 266 58" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VENDECK">${LOGO.replace('</svg>', '')}</svg>`;
 
 /* ---------- Obrazy responsywne ---------- */
 export function picture(ctx, src, { alt = '', cls = '', img = 'w-full h-auto', sizes = '100vw', priority = false, lazy = true } = {}) {
@@ -175,27 +216,33 @@ function colorMarquee(ctx) {
 </div>`;
 }
 
-/* ---------- Karuzela "stos zdjęć" (strona główna) ---------- */
-function stack(ctx, a) {
-  const srcs = a.items.split(',').map((s) => s.trim());
-  const items = srcs.map((src) => ctx.gallery.items.find((g) => g.src === src) ?? { src, pl: '', en: '' });
-  const imgs = items.map((it, i) => `<figure class="absolute inset-0 transition duration-700 ease-out-soft" :class="i === ${i} ? 'opacity-100 rotate-[7deg] scale-100' : (i === ${(i + 1) % items.length} ? 'opacity-0 rotate-[16deg] scale-95' : 'opacity-0 -rotate-6 scale-95')" ${i ? 'x-cloak' : ''} :aria-hidden="i !== ${i}">
-    ${picture(ctx, it.src, { alt: it[ctx.lang], cls: 'h-full w-full', img: 'h-full w-full rounded-xl object-cover shadow-2xl shadow-navy/30 ring-8 ring-paper md:rounded-2xl', sizes: '(min-width:768px) 320px, 200px' })}
-  </figure>`).join('');
-  const caps = items.map((it, i) => `<span x-show="i === ${i}" ${i ? 'x-cloak' : ''}>${esc(it[ctx.lang])}</span>`).join('');
-  return `<div x-data="stack(${items.length})" class="relative" role="region" aria-roledescription="carousel" aria-label="${esc(a.label ?? '')}" tabindex="0"
-  @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()" @mouseenter="pause = true" @mouseleave="pause = false" @focusin="pause = true" @focusout="pause = false">
-  <div class="relative py-10 md:py-0">
-    <div class="pointer-events-none select-none text-center text-[16vw] font-medium leading-[.9] tracking-[-0.045em] lg:text-[150px]" aria-hidden="true">
-      <div class="text-subtle">${esc(a.line1)}</div><div>${esc(a.line2)}</div>
-    </div>
-    <div class="absolute left-1/2 top-1/2 h-[48vw] w-[36vw] -translate-x-1/2 -translate-y-1/2 md:h-[420px] md:w-[320px]">${imgs}</div>
-  </div>
-  <div class="mt-10 flex items-center justify-center gap-4 md:mt-14 md:gap-[300px] lg:gap-[360px]">
-    <button type="button" @click="prev()" class="grid size-12 place-items-center rounded-full border border-navy/30 transition hover:bg-navy hover:text-white" aria-label="${esc(ctx.t.prev)}">${icon('chevron-left')}</button>
-    <button type="button" @click="next()" class="grid size-12 place-items-center rounded-full bg-navy text-white transition hover:bg-navy-deep" aria-label="${esc(ctx.t.next)}">${icon('chevron-right')}</button>
-  </div>
-  <p class="mt-4 text-center text-sm text-muted" aria-live="polite">${caps}</p>
+/* ---------- Realizacje jako klepki (strona główna): jedna otwarta, reszta to wąskie paski ---------- */
+// Mysz i klawiatura otwierają klepkę od razu, dotyk — stuknięciem; klik w otwartą pokazuje lightbox.
+// items: "zdjęcie | object-position", podpisy z gallery.yaml ("Tytuł — opis"), open: numer klepki otwartej na starcie
+function planks(ctx, a) {
+  const open = Number(a.open ?? 0);
+  const items = a.items.split(',').map((x) => {
+    const [src, pos = '50% 50%'] = x.split('|').map((v) => v.trim());
+    const it = ctx.gallery.items.find((g) => g.src === src);
+    if (!it) throw new Error(`planks: brak ${src} w gallery.yaml`);
+    const [title, ...rest] = it[ctx.lang].split(' — ');
+    return { src, pos, caption: it[ctx.lang], title, desc: rest.join(' — ') };
+  });
+  return `<div x-data="{ i: ${open} }" class="flex h-[760px] flex-col gap-1.5 md:h-[480px] md:flex-row md:gap-2 lg:h-[600px]" data-reveal>
+${items.map((it, k) => {
+    const f = fullImage(ctx, it.src);
+    return `<a href="${f.href}" data-lb="home" data-srcset="${f.srcset}" data-caption="${esc(it.caption)}" data-w="${f.w}" data-h="${f.h}" data-on="${k === open}" :data-on="i === ${k}"
+  @pointerenter="$event.pointerType === 'mouse' && (i = ${k})" @focus="$el.matches(':focus-visible') && (i = ${k})" @click="if (i !== ${k}) { $event.preventDefault(); $event.stopPropagation(); i = ${k} }"
+  class="group relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-lg bg-navy text-white transition-[flex-grow] duration-700 ease-out-soft data-[on=true]:grow-[5.5] md:rounded-xl md:data-[on=true]:grow-[7.5]">
+  ${picture(ctx, it.src, { alt: it.caption, cls: 'absolute inset-0', img: `h-full w-full object-cover [object-position:${it.pos.replace(/\s+/g, '_')}]`, sizes: '(min-width:768px) 800px, 100vw' })}
+  <span class="absolute inset-0 bg-linear-to-r from-navy-deep/90 from-25% to-navy-deep/15 transition-opacity duration-500 group-data-[on=true]:opacity-0 md:bg-linear-to-t md:from-navy-deep/90 md:from-0% md:to-navy-deep/25" aria-hidden="true"></span>
+  <span class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-navy-deep/85 to-transparent opacity-0 transition-opacity duration-500 group-data-[on=true]:opacity-100" aria-hidden="true"></span>
+  <span class="absolute inset-y-0 left-5 right-5 flex items-center text-lg font-medium transition-opacity duration-300 group-data-[on=true]:opacity-0 md:inset-y-auto md:bottom-6 md:left-1/2 md:right-auto md:-translate-x-1/2 md:rotate-180 md:[writing-mode:vertical-rl]" aria-hidden="true"><span class="truncate md:whitespace-nowrap">${esc(it.title)}</span></span>
+  <span class="absolute bottom-5 left-5 right-20 opacity-0 transition-opacity duration-300 group-data-[on=true]:opacity-100 group-data-[on=true]:delay-300 md:bottom-7 md:left-8 md:right-24 md:w-[300px] lg:w-[480px]" aria-hidden="true"><span class="block text-2xl font-medium leading-tight tracking-tight lg:text-4xl">${esc(it.title)}</span><span class="mt-1.5 block text-base leading-snug text-white/85 lg:text-lg">${esc(it.desc)}</span></span>
+  <span class="absolute bottom-5 right-5 grid size-12 place-items-center rounded-full bg-white text-navy opacity-0 transition-opacity duration-300 group-data-[on=true]:opacity-100 group-data-[on=true]:delay-300 md:bottom-7 md:right-7" aria-hidden="true">${icon('plus', 'size-5')}</span>
+  <span class="sr-only">${esc(ctx.t.enlarge)}</span>
+</a>`;
+  }).join('\n')}
 </div>`;
 }
 
@@ -275,7 +322,7 @@ const SHORTCODES = {
   galleryGrid,
   colorGrid,
   colorMarquee,
-  stack,
+  planks,
   faqList,
   styleCards,
   faqOthers,

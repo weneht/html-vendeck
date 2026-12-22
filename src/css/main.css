@@ -40,7 +40,7 @@
 }
 
 @layer components {
-  /* Ton hero — jeden dla strony głównej i podstron: zdjęcie przyciemnione do czerni, granatu tylko tyle, ile trzeba pod tekst */
+  /* Ton hero strony głównej (podstrony mają granatowy pas bez zdjęcia): zdjęcie przyciemnione do czerni, granatu tylko tyle, ile trzeba pod tekst */
   .hero-photo { @apply object-cover brightness-[.55] contrast-[1.15] saturate-[1.2]; }
   .hero-shade { @apply bg-linear-to-b from-navy-deep/45 via-navy-deep/10 via-45% to-navy-deep/75; }
 

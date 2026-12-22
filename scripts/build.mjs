@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
 import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
 import { deckBody } from './lib/deckproduct.mjs';
-import { loadCatalog, catalogPages, searchIndex, brandBody, modelBody, catalogBrands, boatSearch, catalogBanner, notListed } from './lib/catalog.mjs';
+import { loadCatalog, catalogPages, searchIndex, brandBody, modelBody, catalogBrands, boatSearch, catalogBanner, ownerSearch, notListed } from './lib/catalog.mjs';
 import { leadForm } from './lib/leadform.mjs';
 import { orderForm } from './lib/orderform.mjs';
 import { sheetsForm } from './lib/sheetsform.mjs';
@@ -39,7 +39,7 @@ const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.jso
 // Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
 const catalog = await loadCatalog(Object.keys(site.languages));
 const api = (process.env.VENDECK_API_URL ?? site.api).replace(/\/$/, '');
-registerShortcodes({ catalogBrands, boatSearch, catalogBanner, notListed, leadForm, orderForm, sheetsForm, shipyardForm, contactForm });
+registerShortcodes({ catalogBrands, boatSearch, catalogBanner, ownerSearch, notListed, leadForm, orderForm, sheetsForm, shipyardForm, contactForm });
 await loadLogo();
 
 /* ---------- Czysty katalog wyjściowy ---------- */
@@ -239,7 +239,7 @@ const sm = indexable.map((p) => {
     `<xhtml:link rel="alternate" hreflang="x-default" href="${base}${(alts.find((a) => a.lang === 'pl') ?? alts[0]).url}"/>` : '';
   const imgs = p.data.key === 'gallery'
     ? gallery.items.map((g) => `<image:image><image:loc>${base}/img/${manifest[g.src].fallback}</image:loc></image:image>`).join('')
-    : `<image:image><image:loc>${base}/img/${manifest[p.data.hero].fallback}</image:loc></image:image>`;
+    : p.data.layout === 'home' ? `<image:image><image:loc>${base}/img/${manifest[p.data.hero].fallback}</image:loc></image:image>` : '';
   return `<url><loc>${base}${p.url}</loc><lastmod>${p.mtime.toISOString().slice(0, 10)}</lastmod>${links}${imgs}</url>`;
 }).join('\n');
 await write(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
