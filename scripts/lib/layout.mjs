@@ -1,6 +1,8 @@
 // Layouty stron: <head> + SEO, nagłówek, menu, hero podstron, stopka, lightbox
 import { esc, cx, stripTags } from './util.mjs';
 import { icon, facebookIcon, logo, picture, pageUrl, imageUrl, renderShortcodes } from './components.mjs';
+import { catalogBar, isCatalogPage } from './catalog.mjs';
+import { deckModal } from './deckproduct.mjs';
 
 // Jedyny inline skrypt (klasa .js przed renderem) — jego hash trafia do CSP w .htaccess (scripts/build.mjs)
 export const JS_FLAG = "document.documentElement.classList.add('js')";
@@ -211,18 +213,23 @@ function lightbox(ctx) {
   @keydown.escape.prevent="close()" @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(items.length - 1)"
   @touchstart.passive="tx = $event.touches[0].clientX" @touchend.passive="swipe($event.changedTouches[0].clientX)"
   x-transition.opacity.duration.300ms role="dialog" aria-modal="true" :aria-label="current.caption"
-  class="fixed inset-0 z-[60] flex flex-col bg-navy/95 text-white backdrop-blur-sm">
-  <div class="flex items-center justify-between px-5 py-4 text-sm md:px-8">
-    <span x-text="(i + 1) + ' / ' + items.length" aria-live="polite"></span>
-    <span class="hidden text-white/70 md:inline">${esc(ctx.t.galleryHint)}</span>
-    <button type="button" @click="close()" class="grid size-11 place-items-center rounded-full bg-white text-navy" aria-label="${esc(ctx.t.close)}">${icon('x')}</button>
+  class="fixed inset-0 z-[60] flex flex-col bg-white text-navy">
+  <button type="button" @click="close()" class="absolute right-5 top-3 z-10 grid size-11 place-items-center rounded-full bg-navy text-white transition hover:bg-navy-deep md:right-8" aria-label="${esc(ctx.t.close)}">${icon('x')}</button>
+  <div class="flex min-h-0 flex-1 items-center justify-center px-5 pb-4 pt-18 md:px-24 md:pb-6 md:pt-10" @click.self="close()">
+    <img :src="current.src" :srcset="current.srcset" sizes="90vw" :alt="current.caption" :width="current.w" :height="current.h" @load="loaded = true" :class="loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'" class="max-h-full w-auto max-w-full rounded-lg object-contain transition duration-500 ease-out-soft">
   </div>
-  <div class="flex min-h-0 flex-1 items-center justify-between gap-3 px-3 md:gap-6 md:px-8" @click.self="close()">
-    <button type="button" @click="prev()" class="hidden size-14 shrink-0 place-items-center rounded-full border border-white/30 transition hover:bg-white hover:text-navy md:grid" aria-label="${esc(ctx.t.prev)}">${icon('chevron-left', 'size-6')}</button>
-    <img :src="current.src" :srcset="current.srcset" sizes="90vw" :alt="current.caption" :width="current.w" :height="current.h" @load="loaded = true" :class="loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'" class="mx-auto max-h-full w-auto max-w-full rounded-md object-contain transition duration-500 ease-out-soft">
-    <button type="button" @click="next()" class="hidden size-14 shrink-0 place-items-center rounded-full bg-white text-navy transition hover:bg-brand md:grid" aria-label="${esc(ctx.t.next)}">${icon('chevron-right', 'size-6')}</button>
+  <div class="mx-5 grid items-center gap-4 border-t border-navy/10 py-5 md:mx-8 md:grid-cols-[1fr_minmax(0,auto)_1fr] md:gap-6 md:py-6">
+    <div class="min-w-0 text-center md:col-start-2" aria-live="polite">
+      <p class="text-lg font-medium leading-tight tracking-tight md:text-2xl" x-text="heading"></p>
+      <p class="mt-1 text-base leading-snug text-navy/70 md:text-lg" x-show="detail" x-text="detail"></p>
+      <p class="mt-1.5 text-sm text-muted" x-show="current.note" x-text="current.note"></p>
+    </div>
+    <div class="flex items-center justify-center gap-3 md:col-start-3 md:justify-end" x-show="items.length > 1">
+      <span class="mr-2 whitespace-nowrap text-base tabular-nums text-muted"><span class="font-medium text-navy" x-text="i + 1"></span> / <span x-text="items.length"></span></span>
+      <button type="button" @click="prev()" class="grid size-12 place-items-center rounded-full border border-navy/30 transition hover:bg-navy hover:text-white" aria-label="${esc(ctx.t.prev)}">${icon('chevron-left')}</button>
+      <button type="button" @click="next()" class="grid size-12 place-items-center rounded-full bg-navy text-white transition hover:bg-navy-deep" aria-label="${esc(ctx.t.next)}">${icon('chevron-right')}</button>
+    </div>
   </div>
-  <p class="px-6 py-5 text-center text-sm md:text-base" x-text="current.caption"></p>
 </div>`;
 }
 
@@ -269,6 +276,16 @@ function pageHero(ctx) {
     </div>
   </div>
 </section>`;
+}
+
+/** Katalog: niski granatowy pas z menu i wyszukiwarką; z-10, żeby lista wyników zasłaniała treść pod nim */
+const catalogHero = (ctx) => `<section class="relative isolate z-10 rounded-xl bg-navy pb-5 md:rounded-2xl md:pb-6">${heroHeader(ctx)}${catalogBar(ctx)}</section>`;
+
+/** Tytuł strony katalogu pod hero: na liście marek tylko dla czytników i wyszukiwarek, na stronie pokładu jest w karcie produktu */
+function catalogTitle(ctx) {
+  const { catalog, data } = ctx.page;
+  if (catalog?.kind === 'deck') return '';
+  return `<h1 class="${catalog ? 'mb-6 text-balance text-center text-2xl font-medium tracking-tight md:text-3xl' : 'sr-only'}">${esc(data.heading ?? data.title)}</h1>`;
 }
 
 /* ---------- Stopka ---------- */
@@ -322,6 +339,7 @@ ${ctx.page.data.layout === 'plain' ? '' : stickyHeader(ctx)}
 ${mobileMenu(ctx)}
 ${main}
 ${footer(ctx)}
+${ctx.page.catalog?.kind === 'model' ? deckModal(ctx) : ''}
 ${lightbox(ctx)}
 </body>
 </html>`;
@@ -346,7 +364,8 @@ function deckAside(ctx) {
 export const LAYOUTS = {
   home: (ctx, body) => shell(ctx, `<main id="main">${body}</main>`),
 
-  page: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
+  page: (ctx, body) => isCatalogPage(ctx.page) ? shell(ctx, `<div class="relative z-10 p-2 md:p-3">${catalogHero(ctx)}${breadcrumbs(ctx)}</div>
+<main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-6 md:px-8 md:pb-32">${catalogTitle(ctx)}${body}</main>`) : shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>
 <main id="main" class="mx-auto max-w-[1400px] px-5 pb-20 pt-10 md:px-8 md:pb-32 md:pt-16">${body}</main>`),
 
   deck: (ctx, body) => shell(ctx, `<div class="p-2 md:p-3">${pageHero(ctx)}${breadcrumbs(ctx)}</div>

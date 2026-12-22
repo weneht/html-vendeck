@@ -77,7 +77,12 @@ Katalog pokładów i leady obsługuje backend fabostore przez dwa osobne API:
 
 - **Build** (`npm run catalog`, część `npm run build`): pobiera z API buildu `catalog/?lang=…` dla każdego języka z `site.yaml`, grafiki pokładów kopiuje do
   `src/images/catalog/<marka>/<model>/` (dalej zwykły potok obrazów), zapisuje `.cache/catalog/catalog.json`.
-  Z katalogu powstają statyczne strony marek i modeli pod `/katalog/` i `/en/catalogue/` (`scripts/lib/catalog.mjs`).
+  Z katalogu powstają statyczne strony marek, modeli i pokładów pod `/katalog/` i `/en/catalogue/` (`scripts/lib/catalog.mjs`, pokłady: `scripts/lib/deckproduct.mjs`).
+  Strona pokładu to karta produktu z wyborem koloru (`colors.yaml`), wzoru i stylu (`patterns.yaml`); wybór trafia do uwag w formularzu (`?color=…&pattern=…&style=…`).
+  Na stronie modelu pokład otwiera się w pełnoekranowym oknie (`deckModal` w `app.js`), adres w pasku to adres strony pokładu.
+  **Podmiana koloru:** gdy katalog nie ma gotowej grafiki wybranego zestawienia, `tint` w `app.js` koloruje mapę kolorów wzoru (`color_maps` z API) w przeglądarce.
+  Mapy idą do `.cache/catalog/maps/` i bez zmian do `public/img/catalog-maps/` — nie przepuszczać ich przez potok obrazów (kompresja stratna psuje kolory).
+  Bez mapy albo przy błędzie widać próbki. Hex kolorów VENDECK: `03_produkty/linie-produktowe/kolory-vendeck.json` w repo marki (`scripts/lib/foam.mjs`), nie z API.
   API niedostępne albo brak/zły klucz → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.
   Przy okazji powstaje indeks wyszukiwarki `public/_frag/catalog/<język>.json` (zbudowane strony modeli).
 - **Aktualizacja po zmianie katalogu**: `npm run sync` (build + deploy tylko gdy katalog się zmienił, plus usunięcie stron

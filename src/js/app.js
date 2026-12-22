@@ -189,6 +189,12 @@ document.addEventListener('alpine:init', () => {
         this.form.elements.namedItem('boat_brand_name').value = params.get('brand') ?? '';
         this.form.elements.namedItem('boat_model_name').value = params.get('name') ?? '';
       }
+      // Konfiguracja wybrana na stronie pokładu → uwagi (widoczne i do zmiany); przyjmujemy tylko znane formaty
+      const config = [['Color', /^[\p{L} ]+ \(\d+\) \/ [\p{L} ]+ \(\d+\)$/u], ['Pattern', /^P\d{1,2}$/], ['Style', /^S\d$/]]
+        .map(([k, re]) => [c.t[`config${k}`], params.get(k.toLowerCase()) ?? '', re])
+        .filter(([, v, re]) => v.length < 80 && re.test(v)).map(([label, v]) => `${label}: ${v}`);
+      const notes = this.form.elements.namedItem('notes');
+      if (config.length && notes && !notes.value) notes.value = config.join('\n');
       this.$watch('boatModel', () => { if (!this.deckLabel) this.deck = ''; this.$nextTick(() => this.refresh()); });
       await this.loadConfig();
       if (this.materials.some((m) => m.slug === params.get('material'))) this.material = params.get('material');
@@ -605,6 +611,150 @@ document.addEventListener('alpine:init', () => {
     };
   });
 
+  // Mapa kolorów z fabo → wizualizacja w wybranych kolorach. Kanały mapy: R = wierzch, G = dno fugi, B = światło
+  // (opis: fabostore/docs/API_FABO.md §2.7). `pixels` to dane mapy, zostają bez zmian.
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  async function tint(pixels, [topHex, grooveHex]) {
+    const top = rgb(topHex);
+    const groove = rgb(grooveHex);
+    const { data: src, width, height } = pixels;
+    const out = new ImageData(width, height);
+    for (let i = 0; i < src.length; i += 4) {
+      const alpha = src[i + 3];
+      if (!alpha) continue;
+      const light = src[i + 2];
+      const a = Math.max(0, src[i] - light) / 255;
+      const b = Math.max(0, src[i + 1] - light) / 255;
+      for (let k = 0; k < 3; k++) out.data[i + k] = a * top[k] + b * groove[k] + light;
+      out.data[i + 3] = alpha;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').putImageData(out, 0, 0);
+    // Obraz zamiast canvasa na stronie: przeglądarka zmniejsza go bez rwania cienkich fug
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    await img.decode();
+    return { src: img.src, w: width, h: height };
+  }
+  async function loadPixels(src) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    return g.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  // Strona pokładu: wybór koloru, wzoru i stylu. Podgląd (`view`): gotowa grafika wariantu („render”),
+  // inaczej mapa kolorów wzoru („map”), a gdy jej nie ma albo się nie wczyta — próbki („samples”)
+  Alpine.data('deckProduct', (c) => {
+    const maps = {}; // wzór → Promise z pikselami; poza stanem Alpine (proxy spowalnia tablice)
+    return {
+    color: c.variants[0]?.color ?? '',
+    pattern: c.variants[0]?.pattern ?? '',
+    style: c.variants[0]?.style ?? '',
+    photo: null,
+    view: 'render',
+    shown: 0,
+    job: 0,
+    tinted: { src: '', w: 0, h: 0 },
+    init() { this.refresh(); },
+    destroy() { URL.revokeObjectURL(this.tinted.src); },
+    async refresh() {
+      const job = ++this.job;
+      const i = this.variant;
+      if (i >= 0 && c.variants[i].image) { this.shown = i; this.view = 'render'; return; }
+      const { pattern } = this;
+      const hex = c.hex[this.color];
+      if (!c.maps[pattern] || !hex) { this.view = 'samples'; return; }
+      try {
+        const pixels = await (maps[pattern] ??= loadPixels(c.maps[pattern]));
+        if (job !== this.job) return; // w międzyczasie wybrano coś innego
+        const next = await tint(pixels, hex);
+        if (job !== this.job) { URL.revokeObjectURL(next.src); return; }
+        URL.revokeObjectURL(this.tinted.src);
+        this.tinted = next;
+        this.view = 'map';
+      } catch {
+        delete maps[pattern];
+        if (job === this.job) this.view = 'samples';
+      }
+    },
+    get variant() {
+      return c.variants.findIndex((v) => v.color === this.color && v.pattern === this.pattern && (!v.style || !this.style || v.style === this.style));
+    },
+    get patternLabel() { return [this.pattern, c.names[this.pattern]].filter(Boolean).join(' — '); },
+    get summary() { return [this.color, this.pattern, this.style].filter(Boolean).join(' · '); },
+    img(kind) { return c.images[kind][this[kind]] ?? null; },
+    pick(kind, value) {
+      this[kind] = kind === 'style' && this.style === value ? '' : value; // styl można odznaczyć
+      this.photo = null;
+      this.refresh();
+    },
+    useVariant(i) {
+      const v = c.variants[i];
+      this.color = v.color;
+      this.pattern = v.pattern;
+      if (v.style) this.style = v.style;
+      this.photo = null;
+      this.refresh();
+    },
+    leadHref(base) {
+      const q = new URLSearchParams(Object.entries({ color: this.color, pattern: this.pattern, style: this.style }).filter(([, v]) => v));
+      return String(q) ? `${base}&${q}` : base;
+    },
+    };
+  });
+
+  // Pełnoekranowe okno pokładu na stronie modelu: treść ze strony pokładu, adres w pasku = adres tej strony (wstecz zamyka okno)
+  Alpine.data('deckModal', () => ({
+    open: false,
+    loading: false,
+    title: '',
+    request: 0,
+    init() {
+      const pageTitle = document.title;
+      this.hide = () => { this.request++; this.open = false; document.title = pageTitle; };
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[data-deck]');
+        if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        history.pushState({ deck: true }, '', a.href);
+        this.show(a.href);
+      });
+      window.addEventListener('deck-route', (e) => (e.detail ? this.show(e.detail) : this.hide()));
+    },
+    async show(url) {
+      const id = ++this.request;
+      this.title = '';
+      this.$refs.body.replaceChildren();
+      this.loading = true;
+      this.open = true;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(res.status);
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const product = doc.getElementById('deck-product');
+        if (!product) throw new Error('brak #deck-product');
+        if (id !== this.request) return;
+        this.title = product.dataset.title;
+        document.title = doc.title;
+        this.$refs.body.replaceChildren(document.importNode(product, true));
+        this.$refs.panel.scrollTop = 0;
+        this.loading = false;
+      } catch {
+        if (id === this.request) window.location.reload(); // adres to już strona pokładu — zwykłe wczytanie
+      }
+    },
+    close() { if (this.open) history.back(); },
+  }));
+
   // Lightbox: zbiera elementy [data-lb="grupa"] w chwili otwarcia (działa też z doładowanymi przez htmx)
   Alpine.data('lightbox', () => ({
     open: false,
@@ -613,10 +763,13 @@ document.addEventListener('alpine:init', () => {
     tx: 0,
     loaded: false,
     get current() { return this.items[this.i] ?? {}; },
+    // Podpis dwutonowy: część przed pierwszym „ — ” i reszta
+    get heading() { return (this.current.caption ?? '').split(' — ')[0]; },
+    get detail() { return (this.current.caption ?? '').split(' — ').slice(1).join(' — '); },
     show(el) {
       const group = el.dataset.lb;
       const nodes = [...document.querySelectorAll(`[data-lb="${group}"]`)].filter((n) => n.offsetParent !== null);
-      this.items = nodes.map((n) => ({ src: n.getAttribute('href'), srcset: n.dataset.srcset, caption: n.dataset.caption, w: n.dataset.w, h: n.dataset.h }));
+      this.items = nodes.map((n) => ({ src: n.getAttribute('href'), srcset: n.dataset.srcset, caption: n.dataset.caption, note: n.dataset.note, w: n.dataset.w, h: n.dataset.h }));
       this.go(Math.max(0, nodes.indexOf(el)));
       this.open = true;
     },
@@ -633,6 +786,17 @@ document.addEventListener('alpine:init', () => {
       if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
     },
   }));
+});
+
+// Wstecz/dalej między stroną modelu a oknem pokładu. Po odświeżeniu na adresie pokładu dokument jest już inny niż wpis
+// w historii, a przeglądarka zgłasza tylko popstate — wtedy trzeba wczytać właściwą stronę.
+const documentPath = location.pathname;
+window.addEventListener('popstate', (e) => {
+  const modal = document.querySelector('[x-data="deckModal"]');
+  const route = (detail) => window.dispatchEvent(new CustomEvent('deck-route', { detail }));
+  if (location.pathname === documentPath) { if (modal) route(null); }
+  else if (modal && e.state?.deck) route(location.href);
+  else location.reload();
 });
 
 // Otwieranie lightboxa — delegacja zdarzeń (bez JS link prowadzi do pełnego zdjęcia)

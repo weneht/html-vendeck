@@ -1,0 +1,17 @@
+# Wzory i style frezowania do wyboru na stronie pokładu (scripts/lib/deckproduct.mjs).
+# Nazwy jak na stronach „Wzory” (src/content/<język>/…, key: patterns) — zmiana nazwy w obu miejscach. P18 nie ma jeszcze nazwy.
+patterns:
+  - { code: P1, src: patterns/vendeck-pattern-p1.png, pl: Ramka, en: Frame, de: Rahmen, cs: Rámeček }
+  - { code: P2, src: patterns/vendeck-pattern-p2.png, pl: Klepka, en: Planks, de: Stäbe, cs: Lamely }
+  - { code: P3, src: patterns/vendeck-pattern-p3.png, pl: Klepka z ramką, en: Planks with a frame, de: Stäbe mit Rahmen, cs: Lamely s rámečkem }
+  - { code: P4, src: patterns/vendeck-pattern-p4.png, pl: Przeplatanka, en: Interlace, de: Flechtmuster, cs: Proplétané }
+  - { code: P6, src: patterns/vendeck-pattern-p6.png, pl: Mozaika, en: Mosaic, de: Mosaik, cs: Mozaika }
+  - { code: P12, src: patterns/vendeck-pattern-p12.png, pl: Mapa głębin, en: Depth chart, de: Tiefenkarte, cs: Hloubková mapa }
+  - { code: P18, src: patterns/vendeck-pattern-p18.png }
+  - { code: P21, src: patterns/vendeck-pattern-p21.png, pl: Labirynt, en: Maze, de: Labyrinth, cs: Labyrint }
+styles:
+  - { code: S1, src: styles/vendeck-style-s1.png }
+  - { code: S2, src: styles/vendeck-style-s2.png }
+  - { code: S3, src: styles/vendeck-style-s3.png }
+  - { code: S4, src: styles/vendeck-style-s4.png }
+  - { code: S5, src: styles/vendeck-style-s5.png }

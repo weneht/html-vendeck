@@ -42,13 +42,14 @@ async function catalogHash() {
   return hash.digest('hex');
 }
 
-/** Adresy stron katalogu po buildzie: modele z indeksu _frag/catalog/<lang>.json + marki (katalog nadrzędny modelu). */
+/** Adresy stron katalogu po buildzie: modele i pokłady z indeksu _frag/catalog/<lang>.json + marki (katalog nadrzędny modelu). */
 async function builtPages() {
   const pages = new Set();
   for (const lang of LANGS) {
     const index = (await readJSON(path.join(OUT, `_frag/catalog/${lang}.json`))) ?? [];
-    for (const { url } of index) {
+    for (const { url, decksUrls } of index) {
       pages.add(url);
+      for (const deck of decksUrls) pages.add(deck);
       pages.add(url.replace(/[^/]+\/$/, '')); // strona marki
     }
   }

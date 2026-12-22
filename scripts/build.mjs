@@ -7,6 +7,7 @@ import { marked } from 'marked';
 import sharp from 'sharp';
 import { ROOT, SRC, OUT, CACHE, esc, readYaml, write } from './lib/util.mjs';
 import { loadLogo, galleryFragments, renderShortcodes, registerShortcodes } from './lib/components.mjs';
+import { deckBody } from './lib/deckproduct.mjs';
 import { loadCatalog, catalogPages, searchIndex, brandBody, modelBody, catalogBrands, boatSearch, catalogBanner, notListed } from './lib/catalog.mjs';
 import { leadForm } from './lib/leadform.mjs';
 import { orderForm } from './lib/orderform.mjs';
@@ -32,6 +33,7 @@ site.backgroundColor = C.paper;
 const i18n = await readYaml(path.join(SRC, 'data/i18n.yaml'));
 const gallery = await readYaml(path.join(SRC, 'data/gallery.yaml'));
 const colors = await readYaml(path.join(SRC, 'data/colors.yaml'));
+const options = await readYaml(path.join(SRC, 'data/patterns.yaml'));
 const products = await readYaml(path.join(SRC, 'data/products.yaml'));
 const manifest = JSON.parse(await fs.readFile(path.join(CACHE, 'img/manifest.json'), 'utf8'));
 // Katalog pokładów z API fabostore (scripts/catalog.mjs) i adres API dla przeglądarki (wyszukiwarka, formularz)
@@ -70,6 +72,15 @@ for (const sub of ['latin', 'latin-ext'])
 /* ---------- Obrazy, pliki statyczne ---------- */
 await fs.cp(path.join(CACHE, 'img'), path.join(OUT, 'img'), { recursive: true, filter: (f) => !f.endsWith('manifest.json') });
 await fs.cp(path.join(SRC, 'static'), OUT, { recursive: true });
+// Mapy kolorów pokładów (podmiana koloru w przeglądarce) — kopia bez zmian, hash treści w nazwie
+const colorMaps = {};
+for (const [url, file] of Object.entries(catalog.maps ?? {})) {
+  const buf = await fs.readFile(path.join(CACHE, 'catalog/maps', file));
+  const { width, height } = await sharp(buf).metadata();
+  const src = `/img/catalog-maps/${hash(buf)}${path.extname(file)}`;
+  await write(path.join(OUT, src), buf);
+  colorMaps[url] = { src, width, height };
+}
 
 /* ---------- Strony ---------- */
 const pages = await loadPages(site);
@@ -126,8 +137,8 @@ async function ogImage(page) {
 /* ---------- Renderowanie ---------- */
 function makeCtx(page) {
   return {
-    site, lang: page.lang, t: i18n[page.lang], page, pages, manifest, gallery, colors, products, assets,
-    byKey, translations, faqItems, layoutCodes, catalog, api, leafletIcons,
+    site, lang: page.lang, t: i18n[page.lang], page, pages, manifest, gallery, colors, options, products, assets,
+    byKey, translations, faqItems, layoutCodes, catalog, colorMaps, api, leafletIcons,
   };
 }
 
@@ -145,7 +156,7 @@ for (const p of pages.filter((p) => p.isFaqItem)) p.html = renderBody(p);
 for (const page of pages) {
   const ctx = makeCtx(page);
   ctx.ogImage = await ogImage(page);
-  let body = page.catalog ? (page.catalog.kind === 'brand' ? brandBody(ctx) : modelBody(ctx)) : (page.html ?? renderBody(page));
+  let body = page.catalog ? { brand: brandBody, model: modelBody, deck: deckBody }[page.catalog.kind](ctx) : (page.html ?? renderBody(page));
   if (page.isFaqItem) {
     body = `<div class="grid gap-16 lg:grid-cols-12">
   <article class="content faq-answer lg:col-span-7">${body}</article>

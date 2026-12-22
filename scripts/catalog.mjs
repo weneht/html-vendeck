@@ -17,6 +17,8 @@ const REQUIRED = process.env.CATALOG_REQUIRED === '1';
 const DIR = path.join(CACHE, 'catalog');
 const SNAPSHOT = path.join(DIR, 'catalog.json');
 const IMG_DIR = path.join(SRC, 'images/catalog');
+// Mapy kolorów pokładów: poza potokiem obrazów, bo muszą zostać bezstratne
+const MAP_DIR = path.join(DIR, 'maps');
 const TIMEOUT = 20000;
 
 const fail = (msg) => { console.error(`Katalog: ${msg}`); process.exit(1); };
@@ -45,9 +47,15 @@ function imageKeys(langs) {
   return keys;
 }
 
+/** Adresy map kolorów → nazwa pliku w MAP_DIR */
+function mapKeys(langs) {
+  const urls = Object.values(langs).flatMap((data) => data.brands.flatMap((b) => b.models.flatMap((m) => m.decks.flatMap((d) => (d.color_maps ?? []).map((c) => c.image)))));
+  return Object.fromEntries([...new Set(urls)].map((url) => [url, `${createHash('sha1').update(new URL(url).pathname).digest('hex').slice(0, 10)}${path.extname(new URL(url).pathname)}`]));
+}
+
 /** Pobiera grafikę (warunkowo po ETag). Zwraca nowy wpis cache albo null przy błędzie. */
-async function download(url, key, prev) {
-  const file = path.join(SRC, 'images', key);
+async function download(url, key, prev, dir) {
+  const file = path.join(dir, key);
   const have = prev?.key === key && (await exists(file));
   const headers = have && prev.etag ? { 'If-None-Match': prev.etag } : {};
   try {
@@ -60,6 +68,24 @@ async function download(url, key, prev) {
     warn(`grafika ${url}: ${e.message}${have ? ' — zostaje poprzednia wersja' : ''}`);
     return have ? prev : null;
   }
+}
+
+/** Pobiera nowe i zmienione pliki (6 naraz), usuwa z `clean` te, których nie ma już w katalogu */
+async function mirror(keys, cacheFile, dir, clean) {
+  const prevCache = (await readJSON(cacheFile)) ?? {};
+  const cache = {};
+  const entries = Object.entries(keys);
+  for (let i = 0; i < entries.length; i += 6) {
+    const batch = await Promise.all(entries.slice(i, i + 6).map(async ([url, key]) => [url, await download(url, key, prevCache[url], dir)]));
+    for (const [url, entry] of batch) if (entry) cache[url] = entry;
+  }
+  const missing = entries.length - Object.keys(cache).length;
+  if (missing && REQUIRED) fail(`nie udało się pobrać ${missing} grafik.`);
+  const keep = new Set(Object.values(cache).map((c) => path.join(dir, c.key)));
+  let removed = 0;
+  for (const f of await walk(clean)) if (!keep.has(f)) { await fs.unlink(f); removed++; }
+  await write(cacheFile, JSON.stringify(cache, null, 1));
+  return { files: Object.fromEntries(Object.entries(cache).map(([url, c]) => [url, c.key])), missing, removed };
 }
 
 async function main() {
@@ -83,32 +109,14 @@ async function main() {
     return;
   }
 
-  // Grafiki: pobranie nowych i zmienionych (6 naraz)
-  const keys = imageKeys(langs);
-  const prevCache = (await readJSON(path.join(DIR, 'images.json'))) ?? {};
-  const cache = {};
-  const entries = Object.entries(keys);
-  for (let i = 0; i < entries.length; i += 6) {
-    const batch = await Promise.all(entries.slice(i, i + 6).map(async ([url, key]) => [url, await download(url, key, prevCache[url])]));
-    for (const [url, entry] of batch) if (entry) cache[url] = entry;
-  }
-  const missing = entries.length - Object.keys(cache).length;
-  if (missing && REQUIRED) fail(`nie udało się pobrać ${missing} grafik.`);
-
-  // Usunięcie grafik, których nie ma już w katalogu
-  const keep = new Set(Object.values(cache).map((c) => path.join(SRC, 'images', c.key)));
-  let removed = 0;
-  for (const f of await walk(IMG_DIR)) if (!keep.has(f)) { await fs.unlink(f); removed++; }
+  const images = await mirror(imageKeys(langs), path.join(DIR, 'images.json'), path.join(SRC, 'images'), IMG_DIR);
   await pruneEmptyDirs(IMG_DIR);
+  const maps = await mirror(mapKeys(langs), path.join(DIR, 'maps.json'), MAP_DIR, MAP_DIR);
 
-  await write(path.join(DIR, 'images.json'), JSON.stringify(cache, null, 1));
-  await write(SNAPSHOT, JSON.stringify({
-    fetchedAt: new Date().toISOString(), api: API, langs,
-    images: Object.fromEntries(Object.entries(cache).map(([url, c]) => [url, c.key])),
-  }));
+  await write(SNAPSHOT, JSON.stringify({ fetchedAt: new Date().toISOString(), api: API, langs, images: images.files, maps: maps.files }));
   const models = langs[LANGS[0]].brands.reduce((n, b) => n + b.models.length, 0);
-  console.log(`Katalog: ${langs[LANGS[0]].brands.length} marek, ${models} modeli, grafiki: ${Object.keys(cache).length}` +
-    `${missing ? ` (brak ${missing})` : ''}, usunięte: ${removed} (${((Date.now() - t0) / 1000).toFixed(1)} s) ← ${API}`);
+  console.log(`Katalog: ${langs[LANGS[0]].brands.length} marek, ${models} modeli, grafiki: ${Object.keys(images.files).length}, mapy kolorów: ${Object.keys(maps.files).length}` +
+    `${images.missing + maps.missing ? ` (brak ${images.missing + maps.missing})` : ''}, usunięte: ${images.removed + maps.removed} (${((Date.now() - t0) / 1000).toFixed(1)} s) ← ${API}`);
 }
 
 // Usuwa puste foldery po grafikach modeli, których nie ma już w katalogu (bez samego katalogu głównego).

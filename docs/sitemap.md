@@ -32,7 +32,7 @@ Stan 2026-12-10. Menu: Pokłady VENDECK ▾ · Stocznie · Właściciele łodzi 
 | order | `/zamowienie/` | `/en/order/` | `/de/bestellung/` | `/cs/objednavka/` |
 | FAQ — 7 odpowiedzi | `/faq/…/` | `/en/faq/…/` | `/de/faq/…/` | `/cs/faq/…/` |
 
-Katalog: `<katalog>/<marka>/` i `<katalog>/<marka>/<model>/` — generowane w buildzie z API, w każdym języku pod adresem strony katalogu.
+Katalog: `<katalog>/<marka>/`, `<katalog>/<marka>/<model>/` i `<katalog>/<marka>/<model>/<pokład>/` — generowane w buildzie z API, w każdym języku pod adresem strony katalogu.
 
 Uwaga: w adresach URL bez znaków diakrytycznych (ü → ue, ř → r).
 
