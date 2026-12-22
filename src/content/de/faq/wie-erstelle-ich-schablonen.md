@@ -3,6 +3,7 @@ key: faq-templates
 title: Wie erstelle ich Schablonen?
 description: So bereiten Sie Schablonen für ein Schaumstoffdeck vor — Anleitung als PDF, maximale Elementgröße 2000 × 1000 mm.
 weight: 2
+hero: hero/jak-pracujemy.jpg
 ---
 Die Anleitung zum Erstellen von Schablonen gibt es als PDF:
 

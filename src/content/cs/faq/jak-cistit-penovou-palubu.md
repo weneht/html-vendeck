@@ -3,6 +3,7 @@ key: faq-cleaning
 title: Jak čistit pěnovou palubu?
 description: "Čištění pěnové paluby VENDECK: vysát, namočit, umýt měkkým kartáčem s čisticím prostředkem a opláchnout. Bez acetonu, bělidel a rozpouštědel."
 weight: 10
+hero: hero/czyszczenie.jpg
 ---
 Stačí čisticí prostředek a měkký kartáč: vysát, namočit, umýt, opláchnout.
 

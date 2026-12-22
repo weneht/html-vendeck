@@ -3,6 +3,7 @@ key: faq-warranty
 title: Is there a warranty?
 description: "Yes — VENDECK deck foam comes with a warranty. See what it covers: download the general warranty terms as a PDF."
 weight: 100
+hero: hero/dokumenty.jpg
 ---
 Yes. VENDECK foam comes with a 24-month warranty from the date of purchase.
 

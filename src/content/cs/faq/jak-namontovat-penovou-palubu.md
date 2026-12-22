@@ -3,6 +3,7 @@ key: faq-install
 title: Jak namontovat pěnovou palubu?
 description: "Panely VENDECK jsou samolepicí — palubu namontujete sami. Nejdůležitější je přítlak gumovým válečkem. Návod k montáži v PDF."
 weight: 4
+hero: gallery/vendeck-001.jpg
 ---
 Panely VENDECK jsou samolepicí — namontujete je sami. Bez spárování a bez čekání, až lepidlo zaschne.
 

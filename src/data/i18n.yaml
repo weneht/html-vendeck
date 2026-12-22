@@ -15,7 +15,10 @@ pl:
   close: Zamknij
   prev: Poprzednie
   next: Następne
-  galleryHint: "← → przełączanie · Esc zamyka"
+  keysNavigate: Przełączanie
+  zoom: Zbliżenie
+  zoomIn: Przybliż
+  zoomOut: Oddal
   enlarge: Powiększ zdjęcie
   download: Pobierz PDF
   order: Zamów
@@ -56,7 +59,10 @@ en:
   close: Close
   prev: Previous
   next: Next
-  galleryHint: "← → navigate · Esc closes"
+  keysNavigate: Navigate
+  zoom: Zoom
+  zoomIn: Zoom in
+  zoomOut: Zoom out
   enlarge: Enlarge photo
   download: Download PDF
   order: Order
@@ -97,7 +103,10 @@ de:
   close: Schließen
   prev: Zurück
   next: Weiter
-  galleryHint: "← → blättern · Esc schließt"
+  keysNavigate: Blättern
+  zoom: Zoom
+  zoomIn: Vergrößern
+  zoomOut: Verkleinern
   enlarge: Foto vergrößern
   download: PDF herunterladen
   order: Bestellen
@@ -138,7 +147,10 @@ cs:
   close: Zavřít
   prev: Předchozí
   next: Další
-  galleryHint: "← → přepínání · Esc zavře"
+  keysNavigate: Přepínání
+  zoom: Přiblížení
+  zoomIn: Přiblížit
+  zoomOut: Oddálit
   enlarge: Zvětšit fotografii
   download: Stáhnout PDF
   order: Objednat

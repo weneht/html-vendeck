@@ -6,6 +6,8 @@ import { colors as C } from './tokens.mjs';
 
 /* ---------- Ikony (stroke, 24×24) ---------- */
 const ICONS = {
+  'zoom-in': '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>',
+  'zoom-out': '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/>',
   'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
   'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
@@ -136,7 +138,6 @@ function galleryGrid(ctx) {
 ${list.slice(0, GALLERY_PAGE).map((it, i) => galleryItem(ctx, it, i)).join('\n')}
   </div>
   ${galleryMore(ctx, 'all', 2, list.length - GALLERY_PAGE)}
-  <p class="mt-6 text-center text-base text-muted">${esc(ctx.t.galleryHint)}</p>
 </div>`;
 }
 

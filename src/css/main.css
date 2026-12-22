@@ -40,6 +40,10 @@
 }
 
 @layer components {
+  /* Ton hero — jeden dla strony głównej i podstron: zdjęcie przyciemnione do czerni, granatu tylko tyle, ile trzeba pod tekst */
+  .hero-photo { @apply object-cover brightness-[.55] contrast-[1.15] saturate-[1.2]; }
+  .hero-shade { @apply bg-linear-to-b from-navy-deep/45 via-navy-deep/10 via-45% to-navy-deep/75; }
+
   /* Hasło w hero strony głównej: wypełnia szerokość od marginesu do marginesu.
      --one / --two: szerokość całego hasła / dłuższego słowa w em, --left: światło przed pierwszą literą (zmierzone dla Inter Tight 500, tracking -.035em) */
   .hero-claim {
@@ -65,6 +69,9 @@
   .step:nth-child(even) .step-body { @apply md:justify-self-end; }
   .step-curve { @apply mx-auto my-10 block h-auto w-32 text-brand md:my-6 md:w-56 md:col-span-2 md:order-3; }
   .step:nth-child(even) .step-curve { @apply -scale-x-100; }
+
+  /* Klawisz w podpowiedzi skrótów (lightbox) */
+  .key { @apply inline-grid h-8 min-w-8 place-items-center rounded-md border border-b-[3px] border-navy/20 bg-paper px-2 font-sans text-sm font-medium leading-none text-navy; }
 
   /* Subtelny rysunek panelu w tle sekcji */
   .deck-art { @apply pointer-events-none absolute -z-10 h-auto text-navy/[.06]; }

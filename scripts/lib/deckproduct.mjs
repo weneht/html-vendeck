@@ -9,28 +9,28 @@ const T = {
   pl: {
     colour: 'Kolor', pattern: 'Wzór', style: 'Styl frezowania', choose: 'do wyboru',
     colourHint: 'Kolor wierzchu / kolor fugi', config: 'Twoja konfiguracja', views: 'Podgląd pokładu',
-    noPreview: 'Tego zestawienia nie mamy jeszcze na wizualizacji tej łodzi. Pokażemy je w projekcie, zanim cokolwiek wytniemy.',
+    noPreview: 'Twoje zestawienie pokażemy w projekcie, zanim cokolwiek wytniemy.', shown: 'Na podglądzie',
     screen: 'Kolory na ekranie mają charakter poglądowy.',
     close: 'Zamknij', loading: 'Wczytuję pokład…', see: 'Zobacz pokład i opcje',
   },
   en: {
     colour: 'Colour', pattern: 'Pattern', style: 'Milling style', choose: 'your choice',
     colourHint: 'Top colour / groove colour', config: 'Your configuration', views: 'Deck preview',
-    noPreview: "We don't have a visualisation of this boat in this combination yet. We'll show it in the design before we cut anything.",
+    noPreview: "We'll show your combination in the design before we cut anything.", shown: 'Shown here',
     screen: 'Colours on screen are for illustration only.',
     close: 'Close', loading: 'Loading the deck…', see: 'See the deck and options',
   },
   de: {
     colour: 'Farbe', pattern: 'Muster', style: 'Frässtil', choose: 'frei wählbar',
     colourHint: 'Deckfarbe / Fugenfarbe', config: 'Ihre Konfiguration', views: 'Deckvorschau',
-    noPreview: 'Für diese Kombination gibt es noch keine Visualisierung dieses Bootes. Wir zeigen sie Ihnen im Entwurf, bevor wir etwas schneiden.',
+    noPreview: 'Ihre Kombination zeigen wir Ihnen im Entwurf, bevor wir etwas schneiden.', shown: 'In der Vorschau',
     screen: 'Die Farben auf dem Bildschirm dienen nur zur Orientierung.',
     close: 'Schließen', loading: 'Deck wird geladen…', see: 'Deck und Optionen ansehen',
   },
   cs: {
     colour: 'Barva', pattern: 'Vzor', style: 'Styl frézování', choose: 'na výběr',
     colourHint: 'Barva povrchu / barva spáry', config: 'Vaše konfigurace', views: 'Náhled paluby',
-    noPreview: 'Tuto kombinaci zatím nemáme na vizualizaci této lodi. Ukážeme ji v návrhu, dřív než cokoli vyřízneme.',
+    noPreview: 'Vaši kombinaci ukážeme v návrhu, dřív než cokoli vyřízneme.', shown: 'Na náhledu',
     screen: 'Barvy na obrazovce jsou pouze orientační.',
     close: 'Zavřít', loading: 'Načítám palubu…', see: 'Zobrazit palubu a možnosti',
   },
@@ -67,7 +67,6 @@ export function deckBody(ctx) {
   const t = T[ctx.lang];
   const ct = CT[ctx.lang];
   const title = deckTitle(brand, model, deck);
-  const webp = (src) => fullImage(ctx, src).href;
 
   // Opcje dotyczą pianki VENDECK; pokład innej marki pokazuje tylko swoje warianty
   const own = deck.variants.some((v) => v.deck_brand === 'vendeck');
@@ -89,11 +88,6 @@ export function deckBody(ctx) {
     variants,
     maps,
     hex: Object.keys(maps).length ? Object.fromEntries(colours.filter((c) => c.hex.every(Boolean)).map((c) => [c.name, c.hex])) : {},
-    images: {
-      color: Object.fromEntries(colours.filter((c) => c.src).map((c) => [c.name, webp(c.src)])),
-      pattern: Object.fromEntries(patterns.filter((p) => p.src).map((p) => [p.code, webp(p.src)])),
-      style: Object.fromEntries(styles.map((s) => [s.code, webp(s.src)])),
-    },
     names: Object.fromEntries(patterns.map((p) => [p.code, p.name])),
   };
 
@@ -106,18 +100,11 @@ export function deckBody(ctx) {
   };
   const main = deck.variants.map((v, i) => `<div class="absolute inset-0" x-show="photo === null && view === 'render' && shown === ${i}"${i ? ' x-cloak' : ''}>${zoom(v.image, `${title} — ${v.label}`, true)}</div>`).join('')
     + deck.realization_images.map((url, i) => `<div class="absolute inset-0" x-show="photo === ${i}" x-cloak>${zoom(url, ct.realization(title, i + 1), false)}</div>`).join('');
-  // Zestawienie bez gotowej wizualizacji: próbki wybranego koloru, wzoru i stylu
-  const sample = (kind, cls) => `<img x-show="img('${kind}')" :src="img('${kind}')" :alt="${kind}" class="${cls}">`;
-  const samples = `<div class="absolute inset-0 flex flex-col p-6 md:p-10" x-show="photo === null && view === 'samples'" x-cloak>
-      <div class="grid min-h-0 flex-1 grid-cols-2 place-items-center gap-6">
-        ${sample('color', 'max-h-full w-full max-w-64 object-contain')}
-        <div class="flex w-full flex-col items-center gap-6">${sample('pattern', 'w-full max-w-80 object-contain')}${sample('style', 'w-3/4 max-w-56 object-contain')}</div>
-      </div>
-      <p class="mx-auto mt-4 max-w-lg text-center text-base text-muted" aria-live="polite">${esc(t.noPreview)}</p>
-    </div>`;
+  // Wybranego zestawienia nie ma na grafice (np. wzór bez mapy kolorów): pokład zostaje, a podpis mówi, co na nim widać
+  const note = `<p class="mt-3 text-balance text-center text-base text-muted" aria-live="polite" x-show="photo === null && !exact" x-cloak>${esc(t.shown)}: <span class="font-medium text-navy" x-text="[seen.color, seen.pattern].filter(Boolean).join(' · ')"></span>. ${esc(t.noPreview)}</p>`;
 
   // Wybrane zestawienie pokolorowane z mapy; obraz składa app.js (tint)
-  const label = `${esc(JSON.stringify(`${title} — VENDECK · `))} + color + ' · ' + pattern`;
+  const label = `${esc(JSON.stringify(`${title} — VENDECK · `))} + seen.color + ' · ' + seen.pattern`;
   const tinted = Object.keys(maps).length ? `<div class="absolute inset-0" x-show="photo === null && view === 'map'" x-cloak>
       <a :href="tinted.src" data-lb="deck-${deck.id}" :data-w="tinted.w" :data-h="tinted.h" :data-caption="${label}" data-note="${esc(ct.illustrative)}" :aria-label="${esc(JSON.stringify(`${ct.enlarge}: `))} + ${label}" class="block size-full cursor-zoom-in p-4 pb-10 md:p-8 md:pb-12"><img :src="tinted.src" alt="" class="size-full object-contain"></a>${illustrative(ctx)}
     </div>` : '';
@@ -151,7 +138,8 @@ export function deckBody(ctx) {
   return `<div id="deck-product" data-title="${esc(title)}" x-data="deckProduct(${esc(JSON.stringify(config))})" class="grid gap-8 md:grid-cols-12 lg:gap-12">
   <div class="md:col-span-6 lg:col-span-7">
     <div class="md:sticky md:top-24">
-      <div class="relative aspect-square w-full overflow-hidden rounded-lg bg-white md:aspect-auto md:h-[min(74vh,780px)]">${main}${tinted}${samples}</div>
+      <div class="relative aspect-square w-full overflow-hidden rounded-lg bg-white md:aspect-auto md:h-[min(74vh,780px)]">${main}${tinted}</div>
+      ${note}
       ${thumbs}
     </div>
   </div>

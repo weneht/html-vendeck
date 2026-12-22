@@ -48,6 +48,8 @@ Nowy język = wpis w tych czterech miejscach + `src/content/<język>/` + obsług
    Przetwarzane są tylko nowe lub zmienione pliki.
 3. W treści: `{{ picture src="gallery/plik.jpg" alt="Opis" sizes="(min-width:1024px) 50vw, 100vw" }}`.
 
+**Hero podstron:** kadry 2,2:1 (2400 px) w `src/images/hero/`, temat na środku (widać środkowy pas), wskazane polem `hero:` w treści strony. Ton zdjęcia i nakładki jest wspólny ze stroną główną: `.hero-photo` i `.hero-shade` w `src/css/main.css`.
+
 **Nowe zdjęcie w galerii:** plik do `src/images/gallery/` + wpis w `src/data/gallery.yaml`
 (opis w każdym języku, kategorie `classic` / `modern` / `logo`). Kolejność wpisów = kolejność w galerii.
 Galeria pokazuje 12 zdjęć, kolejne doładowuje htmx (statyczne fragmenty `/_frag/gallery/…`).
@@ -82,7 +84,7 @@ Katalog pokładów i leady obsługuje backend fabostore przez dwa osobne API:
   Na stronie modelu pokład otwiera się w pełnoekranowym oknie (`deckModal` w `app.js`), adres w pasku to adres strony pokładu.
   **Podmiana koloru:** gdy katalog nie ma gotowej grafiki wybranego zestawienia, `tint` w `app.js` koloruje mapę kolorów wzoru (`color_maps` z API) w przeglądarce.
   Mapy idą do `.cache/catalog/maps/` i bez zmian do `public/img/catalog-maps/` — nie przepuszczać ich przez potok obrazów (kompresja stratna psuje kolory).
-  Bez mapy albo przy błędzie widać próbki. Hex kolorów VENDECK: `03_produkty/linie-produktowe/kolory-vendeck.json` w repo marki (`scripts/lib/foam.mjs`), nie z API.
+  Podgląd zawsze pokazuje pokład: wybrany wzór bez mapy → pokład we wzorze, który ją ma, w wybranym kolorze; błąd mapy → gotowa grafika. Pod podglądem jest wtedy podpis, co na nim widać. Hex kolorów VENDECK: `03_produkty/linie-produktowe/kolory-vendeck.json` w repo marki (`scripts/lib/foam.mjs`), nie z API.
   API niedostępne albo brak/zły klucz → ostatnia kopia z `.cache/` (albo pusty katalog, z ostrzeżeniem); `CATALOG_REQUIRED=1` zamienia to w błąd.
   Przy okazji powstaje indeks wyszukiwarki `public/_frag/catalog/<język>.json` (zbudowane strony modeli).
 - **Aktualizacja po zmianie katalogu**: `npm run sync` (build + deploy tylko gdy katalog się zmienił, plus usunięcie stron

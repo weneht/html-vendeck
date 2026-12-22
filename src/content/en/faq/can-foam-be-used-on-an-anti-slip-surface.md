@@ -3,6 +3,7 @@ key: faq-antislip
 title: Can foam be used on an anti-slip surface?
 description: VENDECK foam can be applied to decks with an anti-slip surface. When to sand it down and when to use 3M Primer.
 weight: 1
+hero: hero/faq.jpg
 ---
 Yes, VENDECK foam can also be used on decks with anti-slip surfaces.
 

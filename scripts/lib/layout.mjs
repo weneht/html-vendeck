@@ -208,17 +208,35 @@ function mobileMenu(ctx) {
 }
 
 /* ---------- Lightbox (wspólny dla galerii i kolorów) ---------- */
+// tabindex="-1": po kliknięciu w zdjęcie fokus zostaje w oknie, więc klawisze dalej działają
+// aria-disabled zamiast disabled: wyłączony przycisk zgubiłby fokus, a z nim klawisze
+const zoomButton = (click, off, label, name) => `<button type="button" @click="${click}" :aria-disabled="${off}" :class="${off} ? 'opacity-40' : 'hover:bg-navy hover:text-white'" class="grid size-11 place-items-center rounded-full border border-navy/30 bg-white transition" aria-label="${esc(label)}">${icon(name)}</button>`;
+
 function lightbox(ctx) {
   return `<div x-data="lightbox" @lb-open.window="show($event.detail)" x-show="open" x-cloak x-trap.inert.noscroll="open"
-  @keydown.escape.prevent="close()" @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(items.length - 1)"
+  @keydown="zoomKey($event)" @resize.window="place(x, y)"
+  @keydown.escape.prevent="z > 1 ? unzoom() : close()" @keydown.arrow-right.prevent="next()" @keydown.arrow-left.prevent="prev()" @keydown.home.prevent="go(0)" @keydown.end.prevent="go(items.length - 1)"
   @touchstart.passive="tx = $event.touches[0].clientX" @touchend.passive="swipe($event.changedTouches[0].clientX)"
-  x-transition.opacity.duration.300ms role="dialog" aria-modal="true" :aria-label="current.caption"
-  class="fixed inset-0 z-[60] flex flex-col bg-white text-navy">
-  <button type="button" @click="close()" class="absolute right-5 top-3 z-10 grid size-11 place-items-center rounded-full bg-navy text-white transition hover:bg-navy-deep md:right-8" aria-label="${esc(ctx.t.close)}">${icon('x')}</button>
-  <div class="flex min-h-0 flex-1 items-center justify-center px-5 pb-4 pt-18 md:px-24 md:pb-6 md:pt-10" @click.self="close()">
-    <img :src="current.src" :srcset="current.srcset" sizes="90vw" :alt="current.caption" :width="current.w" :height="current.h" @load="loaded = true" :class="loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]'" class="max-h-full w-auto max-w-full rounded-lg object-contain transition duration-500 ease-out-soft">
+  x-transition.opacity.duration.300ms role="dialog" aria-modal="true" tabindex="-1" :aria-label="current.caption"
+  class="fixed inset-0 z-[60] flex flex-col bg-white text-navy outline-none">
+  <div class="absolute right-5 top-3 z-10 flex flex-row-reverse gap-2 md:right-8 md:flex-col">
+    <button type="button" @click="close()" class="grid size-11 place-items-center rounded-full bg-navy text-white transition hover:bg-navy-deep" aria-label="${esc(ctx.t.close)}">${icon('x')}</button>
+    ${zoomButton('zoomStep(1)', 'z >= zMax', ctx.t.zoomIn, 'zoom-in')}
+    ${zoomButton('zoomStep(-1)', 'z <= 1', ctx.t.zoomOut, 'zoom-out')}
+  </div>
+  <div x-ref="stage" class="relative flex min-h-0 flex-1 touch-none select-none items-center justify-center overflow-hidden px-5 pb-4 pt-18 md:px-24 md:pb-6 md:pt-10" @click.self="if (!moved) close()"
+    @pointerdown="grab($event)" @pointermove="drag($event)" @pointerup="release($event)" @pointercancel="release($event)" @wheel.prevent="wheel($event)"
+    @gesturestart.prevent="pinch($event)" @gesturechange.prevent="pinch($event)">
+    <img x-ref="img" draggable="false" @click="tap($event)" :src="current.src" :srcset="current.srcset" :sizes="z > 1 ? '270vw' : '90vw'" :alt="current.caption" :width="current.w" :height="current.h" @load="loaded = true"
+      :class="[loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[.98]', live ? 'transition-none' : 'transition duration-500 ease-out-soft', z > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in']"
+      :style="{ transform: 'translate(' + x + 'px, ' + y + 'px) scale(' + z + ')' }" class="max-h-full w-auto max-w-full rounded-lg object-contain">
   </div>
   <div class="mx-5 grid items-center gap-4 border-t border-navy/10 py-5 md:mx-8 md:grid-cols-[1fr_minmax(0,auto)_1fr] md:gap-6 md:py-6">
+    <div class="hidden flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted lg:pointer-fine:flex" aria-hidden="true">
+      <span class="flex items-center gap-1.5" x-show="items.length > 1"><kbd class="key">${icon('chevron-left', 'size-4')}</kbd><kbd class="key">${icon('chevron-right', 'size-4')}</kbd><span class="ml-1">${esc(ctx.t.keysNavigate)}</span></span>
+      <span class="hidden items-center gap-1.5 min-[1360px]:flex"><kbd class="key">+</kbd><kbd class="key">−</kbd><span class="ml-1">${esc(ctx.t.zoom)}</span></span>
+      <span class="flex items-center gap-1.5"><kbd class="key">Esc</kbd><span class="ml-1">${esc(ctx.t.close)}</span></span>
+    </div>
     <div class="min-w-0 text-center md:col-start-2" aria-live="polite">
       <p class="text-lg font-medium leading-tight tracking-tight md:text-2xl" x-text="heading"></p>
       <p class="mt-1 text-base leading-snug text-navy/70 md:text-lg" x-show="detail" x-text="detail"></p>
@@ -266,8 +284,8 @@ function pageHero(ctx) {
   // Przycinanie (zaokrąglenie, kenburns) tylko na warstwie tła — rozwijane menu nie może być ucinane przez niskie hero
   return `<section class="relative isolate rounded-xl md:rounded-2xl">
   <div class="absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl">
-    ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0', img: 'h-full w-full object-cover animate-kenburns', sizes: '100vw', priority: true })}
-    <div class="absolute inset-0 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
+    ${picture(ctx, d.hero, { alt: '', cls: 'absolute inset-0', img: 'h-full w-full hero-photo animate-kenburns', sizes: '100vw', priority: true })}
+    <div class="hero-shade absolute inset-0"></div>
   </div>
   ${heroHeader(ctx)}
   <div class="px-5 pt-16 text-paper md:px-10 md:pt-26 lg:pt-29">

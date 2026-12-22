@@ -3,6 +3,7 @@ key: faq-templates
 title: How to make templates?
 description: How to prepare templates for a foam deck — PDF instructions, maximum element size 2000 × 1000 mm.
 weight: 2
+hero: hero/jak-pracujemy.jpg
 ---
 Instructions for preparing templates are available as a PDF:
 

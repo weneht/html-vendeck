@@ -6,7 +6,7 @@ seoTitle: FAQ — otázky k pěnové palubě | VENDECK
 heading: Časté otázky
 description: Časté otázky k palubní pěně VENDECK — montáž, příprava povrchu, šablony, čištění a záruka.
 lead: Nenašli jste odpověď? Napište nám.
-hero: gallery/vendeck-018.jpg
+hero: hero/faq.jpg
 faqSchema: true
 ---
 <div data-reveal>

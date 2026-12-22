@@ -3,6 +3,7 @@ key: faq-warranty
 title: Czy udzielana jest gwarancja?
 description: "Tak — na piankę pokładową VENDECK udzielamy gwarancji. Sprawdź, co obejmuje: ogólne warunki gwarancji pobierzesz w PDF."
 weight: 100
+hero: hero/dokumenty.jpg
 ---
 Tak. Na piankę VENDECK udzielamy gwarancji na 24 miesiące od zakupu.
 

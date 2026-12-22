@@ -6,7 +6,7 @@ seoTitle: FAQ — foam boat decking questions | VENDECK
 heading: Frequently asked questions
 description: Frequently asked questions about VENDECK deck foam — installation, surface preparation, templates, cleaning and warranty.
 lead: Can't find your answer here? Get in touch.
-hero: gallery/vendeck-018.jpg
+hero: hero/faq.jpg
 faqSchema: true
 ---
 <div data-reveal>

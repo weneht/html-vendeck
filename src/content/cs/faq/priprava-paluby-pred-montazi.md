@@ -3,6 +3,7 @@ key: faq-surface
 title: Jak připravit palubu před montáží pěny?
 description: Příprava povrchu před lepením pěnové paluby — čištění, odmašťování a separátory na nových lodích.
 weight: 3
+hero: hero/faq.jpg
 ---
 Povrch musí být důkladně očištěný, odmaštěný a rovný.
 

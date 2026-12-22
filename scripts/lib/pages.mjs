@@ -26,7 +26,7 @@ export async function loadPages(site) {
         isHome: data.key === 'home',
         isFaqItem,
         mtime: (await fs.stat(file)).mtime,
-        data: { layout: 'page', hero: 'gallery/vendeck-019.jpg', ...(isFaqItem ? { parent: 'faq' } : {}), ...data },
+        data: { layout: 'page', hero: 'hero/faq.jpg', ...(isFaqItem ? { parent: 'faq' } : {}), ...data },
       });
     }
   }

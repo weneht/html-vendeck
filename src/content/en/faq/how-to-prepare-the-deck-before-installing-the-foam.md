@@ -3,6 +3,7 @@ key: faq-surface
 title: How to prepare the deck before installing the foam?
 description: Preparing the surface before gluing foam decking — cleaning, degreasing and mould release agents on new boats.
 weight: 3
+hero: hero/faq.jpg
 ---
 The surface should be thoroughly cleaned, degreased and flat.
 

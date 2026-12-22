@@ -6,7 +6,7 @@ seoTitle: FAQ — Fragen zum Schaumstoffdeck | VENDECK
 heading: Häufige Fragen
 description: Häufige Fragen zum VENDECK-Deckschaum — Montage, Vorbereitung des Untergrunds, Schablonen, Reinigung und Garantie.
 lead: Keine passende Antwort gefunden? Schreiben Sie uns.
-hero: gallery/vendeck-018.jpg
+hero: hero/faq.jpg
 faqSchema: true
 ---
 <div data-reveal>

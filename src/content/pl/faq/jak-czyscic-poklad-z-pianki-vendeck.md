@@ -3,6 +3,7 @@ key: faq-cleaning
 title: Jak czyścić pokład z pianki VENDECK?
 description: "Czyszczenie pokładu z pianki VENDECK: odkurz, namocz, umyj miękką szczotką z detergentem i spłucz. Bez acetonu, wybielaczy i rozpuszczalników."
 weight: 10
+hero: hero/czyszczenie.jpg
 ---
 Wystarczy detergent i miękka szczotka: odkurz, namocz, umyj, spłucz.
 

@@ -3,6 +3,7 @@ key: faq-install
 title: Wie montiere ich ein Schaumstoffdeck?
 description: "VENDECK-Paneele sind selbstklebend — das Deck montieren Sie selbst. Am wichtigsten ist der Andruck mit einer Gummiwalze. Montageanleitung als PDF."
 weight: 4
+hero: gallery/vendeck-001.jpg
 ---
 VENDECK-Paneele sind selbstklebend — Sie können sie selbst montieren. Kein Verfugen, kein Warten, bis der Kleber trocknet.
 

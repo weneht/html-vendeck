@@ -4,6 +4,7 @@ title: Kann Schaumstoff auf eine rutschfeste Oberfläche geklebt werden?
 seoTitle: Schaumstoff auf rutschfester Oberfläche? | VENDECK
 description: VENDECK-Schaumstoff eignet sich auch für Decks mit rutschfester Oberfläche. Wann abschleifen und wann 3M Primer verwenden.
 weight: 1
+hero: hero/faq.jpg
 ---
 Ja, VENDECK-Schaumstoff kann auch auf Decks mit rutschfester Oberfläche verwendet werden.
 

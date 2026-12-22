@@ -3,6 +3,7 @@ key: faq-install
 title: Jak zamontować pokład z pianki?
 description: "Panele VENDECK są samoprzylepne — pokład zamontujesz sam. Najważniejszy jest docisk gumowym wałkiem. Instrukcja montażu do pobrania w PDF."
 weight: 4
+hero: gallery/vendeck-001.jpg
 ---
 Panele VENDECK są samoprzylepne — z montażem poradzisz sobie sam. Nie trzeba fugować ani czekać, aż klej wyschnie.
 

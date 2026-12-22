@@ -3,6 +3,7 @@ key: faq-templates
 title: Jak vyrobit šablony?
 description: Jak připravit šablony pro pěnovou palubu — návod v PDF, maximální rozměr dílu 2000 × 1000 mm.
 weight: 2
+hero: hero/jak-pracujemy.jpg
 ---
 Návod na přípravu šablon je k dispozici v PDF:
 

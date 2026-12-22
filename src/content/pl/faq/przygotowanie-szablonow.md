@@ -3,6 +3,7 @@ key: faq-templates
 title: Jak wykonać szablony?
 description: Jak przygotować szablony pokładu z pianki — instrukcja PDF, maksymalny wymiar elementu 2000 × 1000 mm.
 weight: 2
+hero: hero/jak-pracujemy.jpg
 ---
 Instrukcję przygotowania szablonów udostępniamy do pobrania w formacie PDF:
 

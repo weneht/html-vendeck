@@ -3,6 +3,7 @@ key: faq-cleaning
 title: Wie reinige ich ein Schaumstoffdeck?
 description: "Reinigung eines VENDECK-Schaumstoffdecks: absaugen, einweichen, mit weicher Bürste waschen, abspülen. Ohne Aceton, Bleichmittel oder Lösungsmittel."
 weight: 10
+hero: hero/czyszczenie.jpg
 ---
 Sie brauchen nur Reinigungsmittel und eine weiche Bürste: absaugen, einweichen, waschen, abspülen.
 

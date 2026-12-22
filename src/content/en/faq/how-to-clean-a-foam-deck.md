@@ -3,6 +3,7 @@ key: faq-cleaning
 title: How to clean a foam deck?
 description: "Cleaning a VENDECK foam deck: vacuum, soak, wash with a soft brush and detergent, then rinse. No acetone, bleach or solvents."
 weight: 10
+hero: hero/czyszczenie.jpg
 ---
 All you need is detergent and a soft brush: vacuum, soak, wash, rinse.
 

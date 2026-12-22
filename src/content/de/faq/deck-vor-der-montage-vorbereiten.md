@@ -3,6 +3,7 @@ key: faq-surface
 title: Wie bereite ich das Deck auf die Montage vor?
 description: Vorbereitung des Untergrunds vor dem Verkleben des Schaumstoffdecks — Reinigen, Entfetten und Trennmittel bei neuen Booten.
 weight: 3
+hero: hero/faq.jpg
 ---
 Der Untergrund muss gründlich gereinigt, entfettet und eben sein.
 

@@ -3,6 +3,7 @@ key: faq-warranty
 title: Poskytujete záruku?
 description: "Ano — na palubní pěnu VENDECK poskytujeme záruku. Co pokrývá, najdete ve všeobecných záručních podmínkách v PDF."
 weight: 100
+hero: hero/dokumenty.jpg
 ---
 Ano. Na pěnu VENDECK poskytujeme záruku 24 měsíců od data nákupu.
 

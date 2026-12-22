@@ -3,6 +3,7 @@ key: faq-install
 title: How to install a foam deck?
 description: "VENDECK panels are self-adhesive — you can fit the deck yourself. Pressure with a rubber roller matters most. Installation instructions as a PDF."
 weight: 4
+hero: gallery/vendeck-001.jpg
 ---
 VENDECK panels are self-adhesive — you can fit them yourself. No grouting, no waiting for the adhesive to dry.
 

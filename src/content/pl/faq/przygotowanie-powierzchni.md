@@ -3,6 +3,7 @@ key: faq-surface
 title: Jak przygotować pokład przed montażem pianki?
 description: Przygotowanie powierzchni przed klejeniem pianki pokładowej — czyszczenie, odtłuszczanie i środki do odformowania na nowych łodziach.
 weight: 3
+hero: hero/faq.jpg
 ---
 Powierzchnia powinna być dobrze oczyszczona, odtłuszczona i płaska.
 

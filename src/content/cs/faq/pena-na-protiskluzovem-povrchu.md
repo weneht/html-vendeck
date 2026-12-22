@@ -3,6 +3,7 @@ key: faq-antislip
 title: Lze pěnu použít na protiskluzový povrch?
 description: Pěnu VENDECK lze použít i na paluby s protiskluzovým povrchem. Kdy brousit a kdy použít 3M Primer.
 weight: 1
+hero: hero/faq.jpg
 ---
 Ano, pěnu VENDECK lze použít i na paluby s protiskluzovým povrchem.
 

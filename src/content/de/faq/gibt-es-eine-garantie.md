@@ -3,6 +3,7 @@ key: faq-warranty
 title: Gibt es eine Garantie?
 description: "Ja — auf VENDECK-Deckschaum gibt es eine Garantie. Was sie umfasst, steht in den allgemeinen Garantiebedingungen als PDF."
 weight: 100
+hero: hero/dokumenty.jpg
 ---
 Ja. Auf VENDECK-Schaum geben wir 24 Monate Garantie ab Kaufdatum.
 

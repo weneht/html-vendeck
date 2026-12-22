@@ -6,7 +6,7 @@ seoTitle: FAQ — pytania o piankę na pokład | VENDECK
 heading: Najczęstsze pytania
 description: Najczęściej zadawane pytania o piankę pokładową VENDECK — montaż, przygotowanie powierzchni, szablony, czyszczenie i gwarancja.
 lead: Nie ma tu odpowiedzi na Twoje pytanie? Skontaktuj się z nami.
-hero: gallery/vendeck-018.jpg
+hero: hero/faq.jpg
 faqSchema: true
 ---
 <div data-reveal>

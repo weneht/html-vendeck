@@ -652,7 +652,8 @@ document.addEventListener('alpine:init', () => {
   }
 
   // Strona pokładu: wybór koloru, wzoru i stylu. Podgląd (`view`): gotowa grafika wariantu („render”),
-  // inaczej mapa kolorów wzoru („map”), a gdy jej nie ma albo się nie wczyta — próbki („samples”)
+  // inaczej mapa kolorów wzoru („map”). Zawsze widać pokład: wzór bez mapy pokazujemy na wzorze, który ją ma,
+  // a gdy mapa się nie wczyta — gotową grafikę. `seen` = co naprawdę jest na podglądzie
   Alpine.data('deckProduct', (c) => {
     const maps = {}; // wzór → Promise z pikselami; poza stanem Alpine (proxy spowalnia tablice)
     return {
@@ -664,15 +665,19 @@ document.addEventListener('alpine:init', () => {
     shown: 0,
     job: 0,
     tinted: { src: '', w: 0, h: 0 },
+    seen: { color: c.variants[0]?.color ?? '', pattern: c.variants[0]?.pattern ?? '' },
     init() { this.refresh(); },
     destroy() { URL.revokeObjectURL(this.tinted.src); },
     async refresh() {
       const job = ++this.job;
-      const i = this.variant;
-      if (i >= 0 && c.variants[i].image) { this.shown = i; this.view = 'render'; return; }
-      const { pattern } = this;
-      const hex = c.hex[this.color];
-      if (!c.maps[pattern] || !hex) { this.view = 'samples'; return; }
+      const { color } = this;
+      if (this.variant >= 0 && c.variants[this.variant].image) { this.render(this.variant); return; }
+      const pattern = [this.pattern, this.seen.pattern, ...Object.keys(c.maps)].find((p) => c.maps[p]);
+      // Zastępczy wzór może mieć gotową grafikę w tym kolorze
+      const ready = pattern === this.pattern ? -1 : c.variants.findIndex((v) => v.image && v.color === color && v.pattern === pattern);
+      if (ready >= 0) { this.render(ready); return; }
+      const hex = c.hex[color];
+      if (!pattern || !hex) { this.fallback(); return; }
       try {
         const pixels = await (maps[pattern] ??= loadPixels(c.maps[pattern]));
         if (job !== this.job) return; // w międzyczasie wybrano coś innego
@@ -680,18 +685,31 @@ document.addEventListener('alpine:init', () => {
         if (job !== this.job) { URL.revokeObjectURL(next.src); return; }
         URL.revokeObjectURL(this.tinted.src);
         this.tinted = next;
+        this.seen = { color, pattern };
         this.view = 'map';
       } catch {
         delete maps[pattern];
-        if (job === this.job) this.view = 'samples';
+        if (job === this.job) this.fallback();
       }
     },
+    render(i) {
+      const { color, pattern } = c.variants[i];
+      this.shown = i;
+      this.seen = { color, pattern };
+      this.view = 'render';
+    },
+    // Najbliższa gotowa grafika: ten sam wzór, potem ten sam kolor, potem dowolna
+    fallback() {
+      const find = (test) => c.variants.findIndex((v) => v.image && test(v));
+      const i = [find((v) => v.pattern === this.pattern), find((v) => v.color === this.color), find(() => true)].find((n) => n >= 0);
+      if (i !== undefined) this.render(i);
+    },
+    get exact() { return this.seen.color === this.color && this.seen.pattern === this.pattern; },
     get variant() {
       return c.variants.findIndex((v) => v.color === this.color && v.pattern === this.pattern && (!v.style || !this.style || v.style === this.style));
     },
     get patternLabel() { return [this.pattern, c.names[this.pattern]].filter(Boolean).join(' — '); },
     get summary() { return [this.color, this.pattern, this.style].filter(Boolean).join(' · '); },
-    img(kind) { return c.images[kind][this[kind]] ?? null; },
     pick(kind, value) {
       this[kind] = kind === 'style' && this.style === value ? '' : value; // styl można odznaczyć
       this.photo = null;
@@ -756,12 +774,26 @@ document.addEventListener('alpine:init', () => {
   }));
 
   // Lightbox: zbiera elementy [data-lb="grupa"] w chwili otwarcia (działa też z doładowanymi przez htmx)
-  Alpine.data('lightbox', () => ({
+  // Zbliżenie: `z` to skala, `x`/`y` przesunięcie zdjęcia; `live` wyłącza animację, gdy obraz idzie za palcem lub kółkiem
+  Alpine.data('lightbox', () => {
+    const pointers = new Map(); // aktywne palce / mysz: id → pozycja
+    let start = null;
+    let touch = false;
+    let lastTap = 0;
+    let pinchFrom = 1;
+    return {
     open: false,
     items: [],
     i: 0,
     tx: 0,
     loaded: false,
+    z: 1,
+    zMax: 3,
+    x: 0,
+    y: 0,
+    live: false,
+    moved: false,
+    multi: false,
     get current() { return this.items[this.i] ?? {}; },
     // Podpis dwutonowy: część przed pierwszym „ — ” i reszta
     get heading() { return (this.current.caption ?? '').split(' — ')[0]; },
@@ -770,11 +802,13 @@ document.addEventListener('alpine:init', () => {
       const group = el.dataset.lb;
       const nodes = [...document.querySelectorAll(`[data-lb="${group}"]`)].filter((n) => n.offsetParent !== null);
       this.items = nodes.map((n) => ({ src: n.getAttribute('href'), srcset: n.dataset.srcset, caption: n.dataset.caption, note: n.dataset.note, w: n.dataset.w, h: n.dataset.h }));
+      this.unzoom();
       this.go(Math.max(0, nodes.indexOf(el)));
       this.open = true;
     },
     go(i) {
       if (i === this.i && this.loaded) return;
+      this.unzoom();
       this.loaded = false;
       this.i = i;
     },
@@ -782,10 +816,105 @@ document.addEventListener('alpine:init', () => {
     prev() { this.go((this.i - 1 + this.items.length) % this.items.length); },
     close() { this.open = false; },
     swipe(x) {
+      if (this.z > 1 || this.multi) return; // przy zbliżeniu palec przesuwa kadr
       const dx = x - this.tx;
       if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
     },
-  }));
+
+    /* Zbliżenie */
+    unzoom() { this.live = false; this.z = 1; this.x = 0; this.y = 0; },
+    // Przesunięcie w granicach: zdjęcie większe od okna nie odsłania tła, mniejsze zostaje na środku
+    place(x, y) {
+      const { img, stage } = this.$refs;
+      const fit = (v, size, center, room) => {
+        const half = (size * this.z) / 2;
+        return half * 2 <= room ? 0 : Math.min(half - center, Math.max(room - center - half, v));
+      };
+      this.x = fit(x, img.offsetWidth, img.offsetLeft + img.offsetWidth / 2, stage.clientWidth);
+      this.y = fit(y, img.offsetHeight, img.offsetTop + img.offsetHeight / 2, stage.clientHeight);
+    },
+    // Skala wokół punktu ekranu — to, co pod kursorem lub palcami, zostaje na miejscu
+    zoomTo(z, clientX, clientY) {
+      const { img, stage } = this.$refs;
+      const box = stage.getBoundingClientRect();
+      const px = clientX - box.left - img.offsetLeft - img.offsetWidth / 2;
+      const py = clientY - box.top - img.offsetTop - img.offsetHeight / 2;
+      const next = Math.min(this.zMax, Math.max(1, z));
+      const k = next / this.z;
+      this.z = next;
+      this.place(px - (px - this.x) * k, py - (py - this.y) * k);
+    },
+    zoomStep(dir) {
+      const box = this.$refs.stage.getBoundingClientRect();
+      this.live = false;
+      this.zoomTo(this.z * 1.5 ** dir, box.left + box.width / 2, box.top + box.height / 2);
+    },
+    zoomKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; // zoom strony zostaje przeglądarce
+      if (e.key === '+' || e.key === '=') this.zoomStep(1);
+      else if (e.key === '-') this.zoomStep(-1);
+    },
+    wheel(e) {
+      this.live = true;
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      this.zoomTo(this.z * Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY);
+    },
+    // Szczypanie na touchpadzie w Safari (inne przeglądarki wysyłają wheel z ctrlKey); na iOS działają zdarzenia pointer
+    pinch(e) {
+      if (pointers.size) return;
+      if (e.type === 'gesturestart') pinchFrom = this.z;
+      this.live = true;
+      this.zoomTo(pinchFrom * e.scale, e.clientX, e.clientY);
+    },
+    grab(e) {
+      if (e.button) return;
+      if (!pointers.size) {
+        this.moved = false;
+        this.multi = false;
+        start = { x: e.clientX, y: e.clientY };
+        touch = e.pointerType === 'touch';
+      }
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size > 1) this.multi = this.moved = true;
+      e.target.setPointerCapture?.(e.pointerId);
+    },
+    drag(e) {
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const now = { x: e.clientX, y: e.clientY };
+      const other = [...pointers].find(([id]) => id !== e.pointerId)?.[1];
+      pointers.set(e.pointerId, now);
+      if (other) {
+        const span = (p) => Math.hypot(p.x - other.x, p.y - other.y) || 1;
+        this.live = true;
+        this.zoomTo(this.z * (span(now) / span(prev)), (now.x + other.x) / 2, (now.y + other.y) / 2);
+        this.place(this.x + (now.x - prev.x) / 2, this.y + (now.y - prev.y) / 2);
+        return;
+      }
+      if (!this.moved && Math.hypot(now.x - start.x, now.y - start.y) > (touch ? 10 : 4)) this.moved = true;
+      if (this.moved && this.z > 1) {
+        this.live = true;
+        this.place(this.x + now.x - prev.x, this.y + now.y - prev.y);
+      }
+    },
+    release(e) {
+      pointers.delete(e.pointerId);
+      if (!pointers.size && this.z < 1.05) this.unzoom();
+    },
+    // Mysz: klik przybliża i oddala; dotyk: podwójne stuknięcie
+    tap(e) {
+      if (this.moved) return;
+      if (touch) {
+        const quick = e.timeStamp - lastTap < 350;
+        lastTap = quick ? 0 : e.timeStamp;
+        if (!quick) return;
+      }
+      if (this.z > 1) { this.unzoom(); return; }
+      this.live = false;
+      this.zoomTo(2, e.clientX, e.clientY);
+    },
+    };
+  });
 });
 
 // Wstecz/dalej między stroną modelu a oknem pokładu. Po odświeżeniu na adresie pokładu dokument jest już inny niż wpis
