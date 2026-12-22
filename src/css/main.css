@@ -40,6 +40,18 @@
 }
 
 @layer components {
+  /* Hasło w hero strony głównej: wypełnia szerokość od marginesu do marginesu.
+     --one / --two: szerokość całego hasła / dłuższego słowa w em, --left: światło przed pierwszą literą (zmierzone dla Inter Tight 500, tracking -.035em) */
+  .hero-claim {
+    @apply select-none whitespace-nowrap font-medium uppercase leading-[.86] tracking-[-0.035em];
+    margin-left: calc(var(--left) * -1);
+    font-size: min(calc(100cqw / var(--two)), 104px);
+  }
+  .hero-claim span { @apply block md:inline; }
+  @variant md {
+    .hero-claim { font-size: min(calc(100cqw / var(--one)), 300px); }
+  }
+
   /* Kroki „Jak pracujemy” — zygzak z dużymi numerami jak na dotychczasowej vendeck.com */
   .steps { @apply relative mx-auto max-w-6xl; }
   .step { @apply relative grid items-center gap-x-16 gap-y-2 md:grid-cols-2; }

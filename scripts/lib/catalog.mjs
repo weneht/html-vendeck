@@ -397,20 +397,16 @@ export function catalogBrands(ctx) {
 </a>`).join('\n')}</div>`;
 }
 
-/** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strony stoczni, właścicieli, wędkarzy) */
+/** {{ catalogBanner }} — baner „Katalog” z wyszukiwarką (strony właścicieli i wędkarzy) */
 export function catalogBanner(ctx) {
   const t = T[ctx.lang];
   const catalogPage = ctx.byKey('catalog', ctx.lang);
   return `<section class="rounded-lg bg-navy p-8 text-white md:p-12" data-reveal aria-labelledby="catalog-banner-title">
-  <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
-    <div class="lg:col-span-6">
-      <p class="eyebrow-dark">${esc(catalogPage.data.title)}</p>
-      <h2 id="catalog-banner-title" class="mt-5 text-title font-medium leading-[1.05] tracking-tight">${esc(t.bannerTitle)}</h2>
-    </div>
-    <div class="relative z-20 text-navy lg:col-span-6">
-      ${boatSearch(ctx, { id: 'banner' })}
-      <p class="mt-4 text-base text-white"><a href="${catalogPage.url}" class="text-white/80 underline decoration-brand decoration-2 underline-offset-4 hover:text-white">${esc(t.bannerAll)}</a></p>
-    </div>
+  <div class="grid grid-cols-1 gap-y-5 lg:grid-cols-12 lg:items-center lg:gap-x-10">
+    <p class="eyebrow-dark lg:col-span-7">${esc(catalogPage.data.title)}</p>
+    <h2 id="catalog-banner-title" class="text-balance text-title font-medium leading-[1.05] tracking-tight lg:col-span-7 lg:row-start-2">${esc(t.bannerTitle)}</h2>
+    <div class="relative z-20 mt-3 text-navy lg:col-span-5 lg:row-start-2 lg:mt-0">${boatSearch(ctx, { id: 'banner', compact: true })}</div>
+    <p class="-mt-4 pl-3.5 text-base lg:col-span-5 lg:col-start-8 lg:row-start-3 lg:-mt-8 lg:self-start"><a href="${catalogPage.url}" class="text-white/80 underline decoration-brand decoration-2 underline-offset-4 hover:text-white">${esc(t.bannerAll)}</a></p>
   </div>
 </section>`;
 }
@@ -433,7 +429,7 @@ export function catalogBar(ctx) {
 </div>`;
 }
 
-/** {{ boatSearch variant="light|paper" }} — wyszukiwarka modeli na indeksie z buildu (bez API); bez JS formularz prowadzi do katalogu */
+/** {{ boatSearch variant="light|paper" }} (compact: niższe pole, baner) — wyszukiwarka modeli na indeksie z buildu (bez API); bez JS formularz prowadzi do katalogu */
 export function boatSearch(ctx, a = {}) {
   const t = T[ctx.lang];
   const id = `boat-q-${a.id ?? 'main'}`;
@@ -442,13 +438,13 @@ export function boatSearch(ctx, a = {}) {
     index: `/_frag/catalog/${ctx.lang}.json`,
     t: { tooShort: t.tooShort('%n'), notFound: t.notFound('%q'), error: t.searchError.replaceAll('{phone}', ctx.site.contact.phone), ...t.forms },
   };
-  const box = a.variant === 'paper' ? 'bg-paper p-1.5' : 'bg-white p-2 shadow-sm';
+  const box = a.variant === 'paper' ? 'bg-paper p-1.5' : `bg-white shadow-sm ${a.compact ? 'p-1.5' : 'p-2'}`;
   return `<div x-data="boatSearch(${esc(JSON.stringify(config))})" class="relative" @keydown.escape="open = false" @click.outside="open = false">
   <form action="${catalogPage.url}" method="get" role="search" class="flex gap-2 rounded-md ${box}" @submit.prevent="run(true)">
     <label for="${id}" class="sr-only">${esc(t.searchLabel)}</label>
     <input id="${id}" type="search" name="q" x-model="q" @input.debounce.300ms="run()" @focus="open = results.length > 0 || message !== ''" placeholder="${esc(t.searchPlaceholder)}" autocomplete="off"
-      class="w-0 min-w-0 flex-1 truncate rounded-sm bg-transparent px-4 py-3 text-lg outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
-    <button type="submit" class="btn-dark shrink-0 px-5" aria-label="${esc(t.search)}">${icon('arrow-right', 'size-4')}</button>
+      class="w-0 min-w-0 flex-1 truncate rounded-sm bg-transparent px-4 ${a.compact ? 'py-2 text-base' : 'py-3 text-lg'} outline-none" role="combobox" :aria-expanded="open" aria-controls="${id}-list" aria-autocomplete="list">
+    <button type="submit" class="btn-dark shrink-0 ${a.compact ? 'min-h-11 px-4 py-0' : 'px-5'}" aria-label="${esc(t.search)}">${icon('arrow-right', 'size-4')}</button>
   </form>
   <div x-show="open" x-cloak x-transition.opacity class="absolute inset-x-0 top-full z-30 mt-2 max-h-[60vh] overflow-y-auto rounded-md bg-white p-2 text-navy shadow-2xl shadow-navy/20">
     <p class="px-4 py-3 text-base text-muted" x-show="message" x-text="message" aria-live="polite"></p>

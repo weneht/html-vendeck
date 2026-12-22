@@ -204,9 +204,9 @@ function faqList(ctx) {
   // Numer w błękicie, pytanie dużym fontem, odpowiedź w jaśniejszym granacie — jak kroki na stronie głównej
   return `<div class="faq border-b border-navy/10">
 ${items.map((f, i) => `<details class="group border-t border-navy/10" ${i === 0 ? 'open' : ''} id="${f.slug}">
-  <summary class="grid cursor-pointer list-none grid-cols-[3rem_1fr_auto] items-center gap-4 py-7 md:grid-cols-[5rem_1fr_auto] md:gap-6 md:py-9">
+  <summary class="grid cursor-pointer list-none grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 py-7 md:grid-cols-[5rem_1fr_auto] md:gap-6 md:py-9">
     <span class="text-3xl font-light leading-none tracking-heading text-brand tabular-nums md:text-5xl" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-    <h2 class="text-pretty text-xl font-medium leading-snug tracking-tight text-navy/80 transition group-hover:text-navy group-open:text-navy md:text-[28px] md:leading-tight">${esc(f.data.title)}</h2>
+    <h2 class="hyphens-auto text-pretty wrap-anywhere text-xl font-medium leading-snug tracking-tight text-navy/80 transition group-hover:text-navy group-open:text-navy md:text-[28px] md:leading-tight">${esc(f.data.title)}</h2>
     <span class="grid size-12 shrink-0 place-items-center rounded-full border border-navy/15 text-navy transition duration-300 group-hover:border-navy group-open:rotate-45 group-open:border-brand group-open:bg-brand">${icon('plus', 'size-5')}</span>
   </summary>
   <div class="content max-w-3xl pb-10 pl-16 md:pl-[6.5rem]">${f.html}<p><a href="${f.url}" class="inline-flex items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-navy hover:underline">${esc(ctx.t.faqLink)} ${icon('arrow-right', 'size-4')}</a></p></div>
@@ -216,6 +216,28 @@ ${items.map((f, i) => `<details class="group border-t border-navy/10" ${i === 0 
 function faqOthers(ctx) {
   const items = ctx.faqItems(ctx.lang).filter((f) => f.url !== ctx.page.url);
   return `<ul class="mt-8 divide-y divide-navy/10 border-y border-navy/10">${items.map((f) => `<li><a href="${f.url}" class="flex items-center justify-between gap-4 py-5 text-lg font-medium text-navy/80 transition hover:pl-2 hover:text-navy">${esc(f.data.title)} ${icon('arrow-right', 'size-4 shrink-0')}</a></li>`).join('')}</ul>`;
+}
+
+/* ---------- Style frezowania: przekrój techniczny (wektor z karty PDF, S5 dorysowany na bazie S1) + zdjęcie próbki ---------- */
+const STYLE_CODES = ['S1', 'S2', 'S3', 'S4', 'S5'];
+const PROFILES = Object.fromEntries(await Promise.all(STYLE_CODES.map(async (c) =>
+  [c, (await fs.readFile(path.join(SRC, `images/styles/profile-${c.toLowerCase()}.svg`), 'utf8')).trim()])));
+
+/** {{ styleCards photo="Styl frezowania" profile="Przekrój stylu" }} — teksty to początki opisów alt; ostatnia karta na całą szerokość */
+function styleCards(ctx, a) {
+  return `<div class="mt-14 grid gap-4 md:mt-20 md:grid-cols-2">
+${STYLE_CODES.map((c, i) => {
+    const wide = i === STYLE_CODES.length - 1;
+    const profile = PROFILES[c].replace('<svg ', `<svg class="mx-auto h-auto w-full max-w-sm text-navy" role="img" aria-label="${esc(`${a.profile} ${c}`)}" `);
+    return `<section class="flex flex-col rounded-lg bg-white p-6 md:p-8${wide ? ' md:col-span-2' : ''}" data-reveal style="--d:${i % 2}">
+  <h2 class="text-4xl font-light leading-none tracking-heading text-brand">${c}</h2>
+  <div class="mt-6 grid flex-1 items-center gap-8${wide ? ' md:grid-cols-2 md:gap-12' : ''}">
+    ${profile}
+    <div class="${wide ? 'max-md:border-t md:border-l md:pl-12 max-md:pt-8' : 'border-t pt-8'} border-line">${picture(ctx, `styles/vendeck-style-${c.toLowerCase()}.png`, { alt: `${a.photo} ${c}`, img: 'mx-auto h-auto w-full max-w-sm', sizes: '(min-width:1024px) 30vw, 100vw' })}</div>
+  </div>
+</section>`;
+  }).join('\n')}
+</div>`;
 }
 
 /* ---------- Shortcody ---------- */
@@ -240,7 +262,7 @@ const SHORTCODES = {
   site: (ctx, a) => esc(get(ctx.site, a.path)),
   t: (ctx, a) => esc(ctx.t[a.k]),
   icon: (ctx, a) => icon(a.name, a.class ?? 'size-5'),
-  doc: (ctx, a) => `<a href="${a.href}" target="_blank" rel="noopener" class="${a.class ?? 'group inline-flex items-center gap-3 rounded-md bg-white px-5 py-4 font-medium no-underline shadow-sm transition hover:shadow-md'}"><span class="grid size-10 place-items-center rounded-sm bg-brand/20 text-navy">${icon('file')}</span><span>${esc(a.label)}<span class="block text-xs font-normal text-muted">PDF</span></span></a>`,
+  doc: (ctx, a) => `<a href="${a.href}" target="_blank" rel="noopener" class="${a.class ?? 'group inline-flex max-w-full items-center gap-3 rounded-md bg-white px-5 py-4 font-medium no-underline shadow-sm transition hover:shadow-md'}"><span class="grid size-10 shrink-0 place-items-center rounded-sm bg-brand/20 text-navy">${icon('file')}</span><span class="min-w-0 hyphens-auto wrap-anywhere">${esc(a.label)}<span class="block text-xs font-normal text-muted">PDF</span></span></a>`,
   count: (ctx, a) => {
     const n = a.what === 'colors' ? ctx.colors.items.length : ctx.gallery.items.length;
     if (!a.word) return String(n);
@@ -254,6 +276,7 @@ const SHORTCODES = {
   colorMarquee,
   stack,
   faqList,
+  styleCards,
   faqOthers,
   img: (ctx, a) => imageUrl(ctx, a.src),
   stepCurve: (ctx, a) => stepCurve(a.class ?? ''),

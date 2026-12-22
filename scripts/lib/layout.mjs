@@ -270,9 +270,9 @@ function pageHero(ctx) {
     <div class="absolute inset-0 bg-linear-to-b from-navy/70 via-navy/35 via-45% to-navy-deep/92"></div>
   </div>
   ${heroHeader(ctx)}
-  <div class="px-5 pt-24 text-paper md:px-10 md:pt-36">
+  <div class="px-5 pt-16 text-paper md:px-10 md:pt-26 lg:pt-29">
     <div class="flex justify-center">
-      <h1 class="text-balance pb-[.17em] text-center text-[clamp(44px,9vw,120px)] max-[359px]:text-[38px] font-medium leading-[.88] tracking-[-0.05em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
+      <h1 class="text-balance pb-[.17em] text-center text-[clamp(36px,6vw,84px)] max-[359px]:text-[32px] font-medium leading-[.92] tracking-[-0.045em]" data-reveal>${esc(d.heading ?? d.title)}</h1>
     </div>
   </div>
 </section>`;
@@ -350,10 +350,10 @@ function deckAside(ctx) {
   const decks = ctx.site.menu[ctx.lang].find((m) => m.key === 'decks');
   return `<aside class="lg:col-span-3">
   <div class="sticky top-24 space-y-3">
-    <nav aria-label="${esc(decks.label)}" class="space-y-1">
-      ${[...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''} class="flex items-center justify-between rounded-md px-4 py-3 text-lg text-navy/70 transition hover:bg-white hover:text-navy aria-[current=page]:bg-white aria-[current=page]:font-medium aria-[current=page]:text-navy">${esc(c.label)} ${icon('arrow-right', 'size-4 opacity-40')}</a>`).join('')}
+    <nav aria-label="${esc(decks.label)}" class="space-y-1 rounded-lg bg-white p-2">
+      ${[...(hubPage(ctx, decks) ? [decks] : []), ...decks.children].map((c) => `<a href="${pageUrl(ctx, c.key)}" ${c.key === ctx.page.data.key ? 'aria-current="page"' : ''} class="group flex items-center justify-between gap-3 rounded-md px-4 py-3 text-lg font-medium leading-snug text-navy transition hover:bg-paper aria-[current=page]:bg-navy aria-[current=page]:text-white">${esc(c.label)} ${icon('arrow-right', 'size-4 shrink-0 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-[current=page]:opacity-100')}</a>`).join('')}
     </nav>
-    ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="group mt-8 block border-t border-line pt-8">
+    ${catalogLinks(ctx).slice(0, 1).map((l) => `<a href="${l.url}" class="group mt-6 block px-6">
       <span class="eyebrow">${esc(ctx.t.catalogEyebrow)}</span>
       <span class="mt-2 flex items-center gap-2 text-xl font-medium tracking-tight">${esc(l.label)} ${icon('arrow-right', 'size-5 transition group-hover:translate-x-1')}</span>
     </a>`).join('')}
